@@ -48,6 +48,8 @@ import { WhatsNewDialog } from './whats-new/WhatsNewDialog';
 import { WhatsNewEntry } from './whats-new/WhatsNewEntry';
 import { useWhatsNew } from './whats-new/useWhatsNew';
 import { hasPersonalHistory } from './whats-new/presentation';
+import { SettingsPage } from './settings/SettingsPage';
+import { SettingsEntry } from './settings/SettingsEntry';
 
 const titles: Record<View, string> = {
   home: 'Visão geral',
@@ -60,6 +62,7 @@ const titles: Record<View, string> = {
   workouts: 'Treinos',
   rest: 'Descanso',
   knowledge: 'Conhecimento',
+  settings: 'Configurações',
 };
 const persistenceLabels: Record<Persistence['kind'], string> = {
   loading: 'Carregando registros protegidos…',
@@ -312,6 +315,11 @@ export function App() {
                   .
                 </span>
               </h1>
+              {view === 'settings' && (
+                <p className="mt-2 text-sm text-muted">
+                  Personalize sua experiência e gerencie seus dados.
+                </p>
+              )}
             </div>
           </div>
           <div className="view-content" key={view}>
@@ -453,10 +461,14 @@ export function App() {
                   onRestore={restoreBackup}
                   {...(copies ? { copyStore: copies } : {})}
                 />
+                <SettingsEntry onOpen={() => navigate('settings')} />
                 {whatsNew.release && (
                   <WhatsNewEntry onOpen={whatsNew.openManually} />
                 )}
               </div>
+            )}
+            {view === 'settings' && (
+              <SettingsPage onBack={() => navigate('profile')} />
             )}
           </div>
           <AchievementUnlockNotice

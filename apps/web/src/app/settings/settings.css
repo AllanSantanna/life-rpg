@@ -1,0 +1,105 @@
+/*
+ * Configurações. No computador o item fica no rodapé da navegação lateral,
+ * empurrado pela margem automática da coluna flexível (sem posição absoluta).
+ * No celular e no tablet o acesso fica no Perfil e a aba Perfil permanece
+ * destacada enquanto a tela está aberta.
+ */
+.sidebar-footer {
+  display: none;
+}
+.settings-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-foreground);
+  text-align: left;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+.settings-entry:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+.settings-entry:focus-visible,
+.settings-switch:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.settings-entry__icon {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-focus);
+}
+.settings-entry__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.settings-entry__text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-entry__text small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.settings-entry__chevron {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.settings-page {
+  display: grid;
+  gap: var(--space-section);
+  max-width: 760px;
+  min-width: 0;
+}
+.settings-back {
+  justify-self: start;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: var(--space-4);
+  }
+  /* Separação das opções principais e das Ações rápidas. */
+  .sidebar-footer::before {
+    content: '';
+    margin-bottom: var(--space-4);
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-foreground) 7%, transparent);
+  }
+  /* No computador o destaque é do item Configurações, não da aba Perfil. */
+  .nav-item.active[data-settings-parent] {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: var(--color-muted);
+  }
+  .nav-item.active[data-settings-parent]:hover {
+    color: var(--color-foreground);
+    background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+  }
+  .settings-entry,
+  .settings-back {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-entry {
+    transition: none;
+  }
+}
