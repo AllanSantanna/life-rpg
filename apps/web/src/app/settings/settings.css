@@ -23,8 +23,7 @@
 .settings-entry:hover {
   border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
-.settings-entry:focus-visible,
-.settings-switch:focus-within {
+.settings-entry:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -66,6 +65,27 @@
 .settings-back {
   justify-self: start;
 }
+.settings-section h2 {
+  margin: 0 0 var(--space-2);
+}
+.settings-list {
+  display: grid;
+}
+/* Linha inteira clicável, com alvo de toque confortável. */
+.settings-switch {
+  min-height: 64px;
+  padding: var(--space-3) 0;
+}
+.settings-switch + .settings-switch {
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-foreground) 7%, transparent);
+}
+.settings-switch > span:first-child {
+  min-width: 0;
+}
+.settings-section .record-error {
+  margin: var(--space-3) 0 0;
+}
 
 @media (min-width: 1024px) {
   .sidebar-footer {
@@ -99,7 +119,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-entry {
+  .settings-entry,
+  .settings-switch .strength-switch-track,
+  .settings-switch .strength-switch-track::after {
     transition: none;
   }
 }

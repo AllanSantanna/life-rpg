@@ -50,6 +50,7 @@ import { useWhatsNew } from './whats-new/useWhatsNew';
 import { hasPersonalHistory } from './whats-new/presentation';
 import { SettingsPage } from './settings/SettingsPage';
 import { SettingsEntry } from './settings/SettingsEntry';
+import { useInterfaceSettings } from './settings/interfaceSettings';
 
 const titles: Record<View, string> = {
   home: 'Visão geral',
@@ -94,6 +95,8 @@ export function App() {
     importBackup,
     whenSaved,
   } = usePlayerState(today);
+  // Preferências de apresentação (localStorage próprio, fora dos registros).
+  const interfaceSettings = useInterfaceSettings();
   // Remonta formulários locais do Perfil e a lista de cópias após restaurar
   // um backup, para não exibirem valores do estado substituído.
   const [dataEpoch, setDataEpoch] = useState(0);
@@ -468,7 +471,12 @@ export function App() {
               </div>
             )}
             {view === 'settings' && (
-              <SettingsPage onBack={() => navigate('profile')} />
+              <SettingsPage
+                settings={interfaceSettings.settings}
+                persisted={interfaceSettings.persisted}
+                onChange={interfaceSettings.update}
+                onBack={() => navigate('profile')}
+              />
             )}
           </div>
           <AchievementUnlockNotice
