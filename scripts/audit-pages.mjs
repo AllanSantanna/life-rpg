@@ -197,6 +197,11 @@ async function openSettings(page) {
   const footer = page
     .locator('.sidebar-footer')
     .getByRole('button', { name: 'Configurações' });
+  // Em janelas baixas, o balão de primeira utilização das Ações rápidas cobre
+  // o rodapé da navegação lateral até ser dispensado.
+  const intro = page.locator('.quick-actions__intro');
+  if (await intro.isVisible())
+    await intro.getByRole('button', { name: 'Entendi', exact: true }).click();
   if (await footer.isVisible()) await footer.click();
   else {
     await nav(page, 'Perfil');

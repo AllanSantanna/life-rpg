@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { auditStatistics } from './audit-statistics.mjs';
 import { auditMuscleMap } from './audit-muscle-map.mjs';
 import { auditTimePicker } from './audit-time-picker.mjs';
+import { auditSettings } from './audit-settings.mjs';
 
 // Opcional: Playwright pertence ao ambiente de auditoria, não ao bundle do app.
 let chromium;
@@ -605,6 +606,7 @@ try {
           treinos: '/treinos',
           descanso: '/descanso',
           conhecimento: '/conhecimento',
+          configuracoes: '/configuracoes',
         })) {
           await page.goto(base + route);
           await page.locator('main').waitFor();
@@ -641,17 +643,21 @@ try {
             const gaps = await page.evaluate(() => {
               const sections = [
                 ...document.querySelectorAll(
-                  '.profile-page > .character-sheet > section, .profile-page > section',
+                  '.profile-page > .character-sheet > section, .profile-page > section, .profile-page > .settings-entry',
                 ),
-              ].map((element) => element.getBoundingClientRect());
+              ]
+                .map((element) => element.getBoundingClientRect())
+                // O acesso a Configurações só aparece abaixo de 1024 px.
+                .filter((rect) => rect.height > 0);
               return sections
                 .slice(1)
                 .map((rect, index) => rect.top - sections[index].bottom);
             });
             check(
-              // Ficha, nome, conquistas, backup, cópias de segurança e
-              // Novidades da versão.
-              gaps.length === 5 && gaps.every((gap) => gap >= 16),
+              // Ficha, nome, conquistas, Configurações (abaixo de 1024 px) e
+              // Novidades da versão; o backup fica em Configurações.
+              gaps.length === (width < 1024 ? 4 : 3) &&
+                gaps.every((gap) => gap >= 16),
               'perfil-espacamento',
               width,
               `Vão entre seções do Perfil: ${gaps.join(', ')} px`,
@@ -689,6 +695,7 @@ try {
           }
         }
       }
+      await auditSettings({ page, base, width, capture, check });
       await page.goto(base + '/treinos');
       await page
         .getByRole('button', { name: 'Importar treino', exact: true })

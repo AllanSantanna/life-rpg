@@ -112,9 +112,10 @@ function previewRows(preview: BackupPreview): [string, string][] {
 }
 
 /**
- * Gerenciamento de dados nas Configurações: backup manual entre dispositivos. Exporta somente o estado confirmado no
- * IndexedDB e restaura por substituição completa, após validação e prévia.
- * Não sincroniza dispositivos nem usa servidor.
+ * Gerenciamento de dados nas Configurações: backup manual entre dispositivos.
+ * Exporta somente o estado confirmado no IndexedDB e restaura por substituição
+ * completa, após validação e prévia. Não sincroniza dispositivos nem usa
+ * servidor.
  */
 export function DataBackup({
   readSource,

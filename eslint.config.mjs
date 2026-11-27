@@ -31,6 +31,7 @@ export default tseslint.config(
       'scripts/audit-statistics.mjs',
       'scripts/audit-muscle-map.mjs',
       'scripts/audit-time-picker.mjs',
+      'scripts/audit-settings.mjs',
       'scripts/audit-storage-pwa.mjs',
       'scripts/audit-storage-helpers.mjs',
       'scripts/audit-indexed-storage.mjs',
