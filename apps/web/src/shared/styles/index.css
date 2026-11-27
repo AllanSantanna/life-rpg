@@ -4038,7 +4038,7 @@ input.custom-date-picker__validation {
   }
 }
 
-/* Backup manual de dados (Perfil). Reutiliza .record-section, .record-hint,
+/* Backup manual de dados (Configurações). Reutiliza .record-section, .record-hint,
    ActionButton e a confirmação inline .strength-confirm. */
 .data-backup {
   max-width: 880px;

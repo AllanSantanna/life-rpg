@@ -56,10 +56,11 @@
   color: var(--color-muted);
 }
 
+/* Mesmo vão entre seções do Perfil e dos pilares; largura do backup. */
 .settings-page {
   display: grid;
-  gap: var(--space-section);
-  max-width: 760px;
+  gap: var(--space-5);
+  max-width: 880px;
   min-width: 0;
 }
 .settings-back {

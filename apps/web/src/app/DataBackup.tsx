@@ -112,7 +112,7 @@ function previewRows(preview: BackupPreview): [string, string][] {
 }
 
 /**
- * Backup manual entre dispositivos. Exporta somente o estado confirmado no
+ * Gerenciamento de dados nas Configurações: backup manual entre dispositivos. Exporta somente o estado confirmado no
  * IndexedDB e restaura por substituição completa, após validação e prévia.
  * Não sincroniza dispositivos nem usa servidor.
  */
@@ -252,19 +252,17 @@ export function DataBackup({
       aria-labelledby="data-backup-title"
       aria-busy={busy || undefined}
     >
-      <h2 id="data-backup-title">Backup de dados</h2>
+      <h2 id="data-backup-title">Gerenciamento de dados</h2>
       <p className="record-hint">
         Os dispositivos não são sincronizados automaticamente. Para usar seus
-        registros em outro computador ou celular, exporte um backup aqui e
-        importe o arquivo no outro dispositivo. Tudo acontece neste navegador,
-        sem servidor.
+        registros em outro aparelho, exporte um backup aqui e importe o arquivo
+        no outro dispositivo, sem servidor.
       </p>
       <div className="data-backup__options">
         <div className="data-backup__option">
-          <h3>Exportar backup</h3>
+          <h3>Exportar dados</h3>
           <p className="record-hint">
-            Salve uma cópia dos seus dados para guardar ou transferir para outro
-            dispositivo.
+            Salve uma cópia de segurança dos seus registros.
           </p>
           <ActionButton
             icon="download"
@@ -275,10 +273,9 @@ export function DataBackup({
           </ActionButton>
         </div>
         <div className="data-backup__option">
-          <h3>Importar backup</h3>
+          <h3>Importar dados</h3>
           <p className="record-hint" id="data-backup-import-hint">
-            Restaure seus registros a partir de um arquivo de backup do Life
-            RPG.
+            Restaure seus registros a partir de um backup.
           </p>
           <ActionButton
             ref={importTrigger}
@@ -346,7 +343,7 @@ export function DataBackup({
         </div>
       )}
       {/* Mesmo padrão de StorageBackups: a mensagem só existe quando há algo a
-          anunciar, sem uma segunda região de status vazia no Perfil. */}
+          anunciar, sem uma segunda região de status vazia na tela. */}
       {message && (
         <p
           className={message.error ? 'record-error' : 'record-feedback'}

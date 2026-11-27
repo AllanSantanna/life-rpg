@@ -52,13 +52,22 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+/** Configurações: local principal do backup (rodapé da navegação lateral). */
+function openSettings() {
+  fireEvent.click(
+    within(document.querySelector<HTMLElement>('.sidebar-footer')!).getByRole(
+      'button',
+      { name: 'Configurações' },
+    ),
+  );
+  return screen.getByRole('region', { name: 'Gerenciamento de dados' });
+}
 function openProfile() {
   fireEvent.click(
     within(
       screen.getByRole('navigation', { name: 'Navegação principal' }),
     ).getByRole('button', { name: 'Perfil' }),
   );
-  return screen.getByRole('region', { name: 'Backup de dados' });
 }
 function choose(section: HTMLElement, text: string, name = 'backup.json') {
   const input = section.querySelector<HTMLInputElement>('input[type="file"]')!;
@@ -68,10 +77,10 @@ function choose(section: HTMLElement, text: string, name = 'backup.json') {
 }
 const preview = () => screen.findByRole('group', { name: 'Prévia do backup' });
 
-describe('Backup de dados no Perfil', () => {
+describe('Gerenciamento de dados nas Configurações', () => {
   it('apresenta exportação e importação e informa que não há sincronização', () => {
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     expect(
       within(section).getByText(
         /Os dispositivos não são sincronizados automaticamente/,
@@ -79,12 +88,12 @@ describe('Backup de dados no Perfil', () => {
     ).toBeInTheDocument();
     expect(
       within(section).getByText(
-        'Salve uma cópia dos seus dados para guardar ou transferir para outro dispositivo.',
+        'Salve uma cópia de segurança dos seus registros.',
       ),
     ).toBeInTheDocument();
     expect(
       within(section).getByText(
-        'Restaure seus registros a partir de um arquivo de backup do Life RPG.',
+        'Restaure seus registros a partir de um backup.',
       ),
     ).toBeInTheDocument();
     expect(
@@ -97,7 +106,7 @@ describe('Backup de dados no Perfil', () => {
 
   it('não exporta quando ainda não há registros confirmados', async () => {
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     fireEvent.click(
       within(section).getByRole('button', { name: 'Exportar dados' }),
     );
@@ -111,7 +120,7 @@ describe('Backup de dados no Perfil', () => {
     const player = syntheticPlayer();
     localStorage.setItem(PLAYER_STORAGE_KEY, envelope(player));
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     fireEvent.click(
       within(section).getByRole('button', { name: 'Exportar dados' }),
     );
@@ -130,7 +139,7 @@ describe('Backup de dados no Perfil', () => {
   it('cancelar a importação não altera nenhum dado', async () => {
     localStorage.setItem(PLAYER_STORAGE_KEY, envelope(syntheticPlayer()));
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     // Após a abertura (inclui a reconciliação de classe já existente).
     const current = stored();
     const other = syntheticPlayer();
@@ -159,7 +168,7 @@ describe('Backup de dados no Perfil', () => {
   it('Escape também cancela a prévia', async () => {
     localStorage.setItem(PLAYER_STORAGE_KEY, envelope(syntheticPlayer()));
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     choose(section, backupText(syntheticPlayer()));
     fireEvent.keyDown(await preview(), { key: 'Escape' });
     expect(
@@ -176,7 +185,7 @@ describe('Backup de dados no Perfil', () => {
     const previousRaw = envelope(previous);
     localStorage.setItem(PLAYER_STORAGE_KEY, previousRaw);
     render(<App />);
-    let section = openProfile();
+    let section = openSettings();
     // Um export real já contém a classe reconciliada pelo app.
     const raw = syntheticPlayer(4);
     const incoming = reconcileCharacter(raw, projectCharacter(raw, today));
@@ -190,18 +199,14 @@ describe('Backup de dados no Perfil', () => {
     fireEvent.click(
       within(group).getByRole('button', { name: 'Restaurar backup' }),
     );
-    section = screen.getByRole('region', { name: 'Backup de dados' });
+    section = screen.getByRole('region', { name: 'Gerenciamento de dados' });
     expect(await within(section).findByRole('status')).toHaveTextContent(
       'Backup restaurado',
     );
     const data = JSON.parse(stored()!).data as PlayerState;
     expect(data.records).toEqual(incoming.records);
     expect(data.goals).toEqual(incoming.goals);
-    // Formulário do Perfil remontado com o nome restaurado.
-    expect(
-      screen.getByRole('textbox', { name: 'Nome do jogador' }),
-    ).toHaveValue('Jogador Sintético');
-    // Cópia recuperável do estado anterior, visível no Perfil.
+    // Cópia recuperável do estado anterior, visível nas Configurações.
     const [copy] = listBackups(localStorage, PLAYER_STORAGE_KEY);
     expect(localStorage.getItem(copy!.key)).toBe(previousRaw);
     expect(
@@ -219,6 +224,11 @@ describe('Backup de dados no Perfil', () => {
     ) as BackupFileV1;
     const first = JSON.parse(original) as BackupFileV1;
     expect({ ...again, exportedAt: '' }).toEqual({ ...first, exportedAt: '' });
+    // Formulário do Perfil montado com o nome restaurado.
+    openProfile();
+    expect(
+      screen.getByRole('textbox', { name: 'Nome do jogador' }),
+    ).toHaveValue('Jogador Sintético');
   });
 
   it.each([
@@ -232,7 +242,7 @@ describe('Backup de dados no Perfil', () => {
   ])('recusa arquivo %s sem alterar os dados', async (_name, text, error) => {
     localStorage.setItem(PLAYER_STORAGE_KEY, envelope(syntheticPlayer()));
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     // Após a abertura (inclui a reconciliação de classe já existente).
     const current = stored();
     choose(section, text);
@@ -248,7 +258,7 @@ describe('Backup de dados no Perfil', () => {
   it('não sobrescreve dados alterados por outra aba durante a confirmação', async () => {
     localStorage.setItem(PLAYER_STORAGE_KEY, envelope(syntheticPlayer()));
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     choose(section, backupText(createInitialPlayerState()));
     const group = await preview();
     // Outra aba grava depois da prévia e antes da confirmação.
@@ -270,7 +280,7 @@ describe('Backup de dados no Perfil', () => {
   it('falha na restauração mantém o estado anterior íntegro', async () => {
     localStorage.setItem(PLAYER_STORAGE_KEY, envelope(syntheticPlayer()));
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     // Após a abertura (inclui a reconciliação de classe já existente).
     const current = stored();
     choose(section, backupText(createInitialPlayerState()));
@@ -297,7 +307,7 @@ describe('Backup de dados no Perfil', () => {
     const protectedRaw = envelope({ broken: true });
     localStorage.setItem(PLAYER_STORAGE_KEY, protectedRaw);
     render(<App />);
-    const section = openProfile();
+    const section = openSettings();
     fireEvent.click(
       within(section).getByRole('button', { name: 'Exportar dados' }),
     );

@@ -467,17 +467,6 @@ export function App() {
                   onExploreClasses={() => navigate('classes')}
                   highlightAchievements={section === 'conquistas'}
                 />
-                <DataBackup
-                  readSource={readBackupSource}
-                  beginImport={beginBackupImport}
-                  onImport={importBackup}
-                  onImported={() => setDataEpoch((n) => n + 1)}
-                />
-                <StorageBackups
-                  key={`copies-${dataEpoch}`}
-                  onRestore={restoreBackup}
-                  {...(copies ? { copyStore: copies } : {})}
-                />
                 <SettingsEntry onOpen={() => navigate('settings')} />
                 {whatsNew.release && (
                   <WhatsNewEntry onOpen={whatsNew.openManually} />
@@ -490,7 +479,21 @@ export function App() {
                 persisted={interfaceSettings.persisted}
                 onChange={interfaceSettings.update}
                 onBack={() => navigate('profile')}
-              />
+              >
+                {/* Local principal de backups: mesmos componentes e comandos
+                    que antes ficavam no Perfil, sem outro formato de arquivo. */}
+                <DataBackup
+                  readSource={readBackupSource}
+                  beginImport={beginBackupImport}
+                  onImport={importBackup}
+                  onImported={() => setDataEpoch((n) => n + 1)}
+                />
+                <StorageBackups
+                  key={`copies-${dataEpoch}`}
+                  onRestore={restoreBackup}
+                  {...(copies ? { copyStore: copies } : {})}
+                />
+              </SettingsPage>
             )}
           </div>
           <AchievementUnlockNotice

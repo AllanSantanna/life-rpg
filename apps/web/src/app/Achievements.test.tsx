@@ -302,14 +302,22 @@ describe('Notificação de desbloqueio', () => {
       () => undefined,
     );
     render(<App />);
-    openProfile();
+    // Backup nas Configurações (rodapé da navegação lateral).
+    fireEvent.click(
+      within(document.querySelector<HTMLElement>('.sidebar-footer')!).getByRole(
+        'button',
+        { name: 'Configurações' },
+      ),
+    );
     const raw = syntheticPlayer(4);
     const incoming = reconcileCharacter(raw, projectCharacter(raw, today));
     const text = createBackupFile(
       JSON.stringify({ version: PLAYER_STORAGE_VERSION, data: incoming }),
       new Date(2026, 10, 12, 9),
     ).content;
-    const backup = screen.getByRole('region', { name: 'Backup de dados' });
+    const backup = screen.getByRole('region', {
+      name: 'Gerenciamento de dados',
+    });
     fireEvent.change(
       backup.querySelector<HTMLInputElement>('input[type="file"]')!,
       {
@@ -328,9 +336,10 @@ describe('Notificação de desbloqueio', () => {
     );
     expect(
       await within(
-        screen.getByRole('region', { name: 'Backup de dados' }),
+        screen.getByRole('region', { name: 'Gerenciamento de dados' }),
       ).findByRole('status'),
     ).toHaveTextContent('Backup restaurado');
+    openProfile();
     // As conquistas foram recalculadas a partir do backup, sem apresentação.
     expect(
       galleryCards().some(
