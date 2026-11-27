@@ -91,39 +91,6 @@ export const releases: readonly Release[] = [
       },
     ],
   },
-  {
-    // Após a publicação de 2026-11-26: tela de Configurações, botões globais
-    // opcionais e backup centralizado em Configurações.
-    id: '2026-11-27',
-    groups: [
-      {
-        title: 'Configurações',
-        items: [
-          {
-            id: 'settings-screen',
-            title: 'Configurações',
-            description:
-              'Nova tela no Perfil, ou no rodapé do menu lateral no computador, para personalizar o aplicativo.',
-            icon: 'settings',
-          },
-          {
-            id: 'settings-global-buttons',
-            title: 'Botões + e de voz opcionais',
-            description:
-              'Escolha se quer ver o botão de Ações rápidas e o de Comando por voz. A escolha fica salva neste aparelho.',
-            icon: 'plus',
-          },
-          {
-            id: 'settings-data-backup',
-            title: 'Backup em Configurações',
-            description:
-              'Exportar e importar seus dados, e as cópias de segurança, agora ficam em Configurações.',
-            icon: 'download',
-          },
-        ],
-      },
-    ],
-  },
 ];
 
 /** Entrada mais recente do catálogo (a última), ou `undefined` se vazio. */
