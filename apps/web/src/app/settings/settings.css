@@ -119,6 +119,14 @@
   }
 }
 
+/* Sem Ações rápidas nem Comando por voz, o Início no celular reserva só a
+   navegação inferior (mesmo valor de pb-28), como as demais páginas. */
+@media (max-width: 639px) {
+  .app-shell[data-floating-actions='none'].view-home main {
+    padding-bottom: 112px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .settings-entry,
   .settings-switch .strength-switch-track,

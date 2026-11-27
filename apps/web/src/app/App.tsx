@@ -234,7 +234,10 @@ export function App() {
       </main>
     );
   return (
-    <div className={`app-shell view-${view}`}>
+    <div
+      className={`app-shell view-${view}`}
+      data-floating-actions={globalActions ? undefined : 'none'}
+    >
       <a className="skip-link" href="#main">
         Pular para o conteúdo
       </a>
