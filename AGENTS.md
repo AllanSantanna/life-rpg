@@ -44,6 +44,33 @@ explicitamente sua alteração. Uma instrução explícita do usuário prevalece
 sobre estas convenções. Divergências entre código e documentação devem ser
 apontadas e resolvidas no menor escopo possível.
 
+## Regra obrigatória: Novidades da versão
+
+Vale para Claude, Codex e qualquer pessoa ou IA que desenvolva ou integre
+mudanças destinadas a uma nova publicação do Life RPG. **Esta verificação é
+obrigatória mesmo quando o usuário não solicitar expressamente a atualização
+das novidades.** Guia completo: [Novidades da versão](docs/product/release-notes.md).
+
+- Verificar os commits desde a última versão publicada (`origin/main`).
+- Identificar funcionalidades, melhorias visuais e correções relevantes para os usuários.
+- Atualizar o catálogo [releases.ts](apps/web/src/app/whats-new/releases.ts)
+  antes da publicação.
+- Agrupar mudanças relacionadas em descrições curtas, claras e sem termos
+  técnicos desnecessários.
+- Não incluir commits exclusivamente de testes, documentação ou refatoração
+  sem impacto perceptível.
+- Não anunciar funcionalidades que ainda não estejam integradas na versão a publicar.
+- Não repetir novidades de versões anteriores.
+- Utilizar um novo identificador de release quando houver novidades inéditas.
+- Confirmar que a janela será apresentada uma única vez para os usuários
+  existentes e poderá ser fechada imediatamente.
+
+Se não houver mudanças relevantes para os usuários, não criar uma nova janela
+desnecessariamente: registrar a decisão em
+`docs/product/release-notes-decision.json`. `npm run release-notes:check`
+(também executado no CI de pull requests e antes do deploy da `main`) exige
+uma das duas decisões quando o código do aplicativo muda.
+
 ## Fluxo obrigatório de desenvolvimento e Git
 
 Estas regras valem para todas as IAs que trabalharem neste repositório. Consulte

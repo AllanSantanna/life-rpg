@@ -185,6 +185,25 @@ No relatório final, informe branch e base, arquivos alterados, verificações,
 commits com hashes, estado do Git, trabalho preexistente preservado e pendências.
 Apresente o resultado local e aguarde autorização para publicação ou integração.
 
+## Preparar uma publicação
+
+Toda integração à `main` publica o aplicativo (deploy do GitHub Pages). Antes
+do merge e do push, mesmo sem pedido do usuário, siga o
+[guia de Novidades da versão](../product/release-notes.md) e complete:
+
+- [ ] Comparar a versão anterior com a atualização
+      (`git log --oneline --no-merges origin/main..HEAD`).
+- [ ] Verificar mudanças relevantes para o usuário.
+- [ ] Atualizar Novidades da versão, quando aplicável, ou registrar em
+      `docs/product/release-notes-decision.json` que não há novidade relevante.
+- [ ] Conferir que o catálogo corresponde às funcionalidades realmente integradas.
+- [ ] Executar os testes relacionados e `npm run release-notes:check`.
+- [ ] Somente depois prosseguir com a publicação.
+
+O CI repete `release-notes:check` em pull requests e antes do deploy da `main`.
+Ele confirma que houve uma decisão, não a qualidade do texto. Mudanças só de
+testes, documentação, scripts ou CI não exigem entrada nem declaração.
+
 ## Integrar à main somente com autorização
 
 Publicar, abrir PR, integrar e excluir branch são operações distintas; não deduza
@@ -192,7 +211,8 @@ autorização para uma a partir de outra. Não faça merge ou rebase, em qualque
 branch, sem autorização explícita. Force push permanece proibido.
 
 Após a autorização correspondente, confira novamente remoto, branch, status,
-diff, commits e verificações. Para publicar, use push normal da branch da tarefa;
+diff, commits, verificações e o checklist de
+[preparação da publicação](#preparar-uma-publicação). Para publicar, use push normal da branch da tarefa;
 se for rejeitado, investigue sem forçar. Abra o PR com base `main` somente quando
 autorizado. Integre apenas alterações verificadas, com revisão e CI conferidos,
 pelo fluxo aprovado no repositório. Não implemente correções diretamente na `main`.

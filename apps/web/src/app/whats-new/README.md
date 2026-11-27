@@ -16,6 +16,10 @@ consulta ao GitHub.
 
 ## Como anunciar uma nova atualização
 
+A revisão do catálogo é obrigatória a cada publicação; o processo completo,
+inclusive quando não criar entrada e a verificação automática, está em
+[Novidades da versão](../../../../../docs/product/release-notes.md).
+
 1. Acrescente uma entrada **ao final** de `releases` em `releases.ts`.
 2. Use como `id` a data em que a entrada foi preparada, no formato `AAAA-MM-DD`
    (maior que a anterior). O rótulo visível (“Atualização de novembro de
