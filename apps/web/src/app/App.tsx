@@ -97,6 +97,8 @@ export function App() {
   } = usePlayerState(today);
   // Preferências de apresentação (localStorage próprio, fora dos registros).
   const interfaceSettings = useInterfaceSettings();
+  const { showQuickActions, showVoiceCommands } = interfaceSettings.settings;
+  const globalActions = showQuickActions || showVoiceCommands;
   // Remonta formulários locais do Perfil e a lista de cópias após restaurar
   // um backup, para não exibirem valores do estado substituído.
   const [dataEpoch, setDataEpoch] = useState(0);
@@ -237,30 +239,41 @@ export function App() {
         Pular para o conteúdo
       </a>
       <Navigation current={view} onNavigate={navigate}>
-        <div className="global-actions">
-          <QuickActions
-            records={state.records}
-            today={today}
-            onCommand={changeRecords}
-            whenSaved={whenSaved}
-            onNavigate={navigate}
-            openRequest={quickRequest}
-            onOpenSession={(sessionId) => {
-              setSessionFocus((previous) => ({
-                sessionId,
-                nonce: (previous?.nonce ?? 0) + 1,
-              }));
-              navigate('workouts');
-            }}
-          />
-          <VoiceCommandButton
-            records={state.records}
-            today={today}
-            onCommand={changeRecords}
-            whenSaved={whenSaved}
-            onOpenQuickActions={() => setQuickRequest((n) => n + 1)}
-          />
-        </div>
+        {/* Botões globais conforme as preferências; sem nenhum ativo, o grupo
+            não é montado e não reserva espaço. Desativar o Comando por voz
+            desmonta o botão, cuja limpeza encerra a escuta (`stopListening`). */}
+        {globalActions && (
+          <div className="global-actions">
+            {showQuickActions && (
+              <QuickActions
+                records={state.records}
+                today={today}
+                onCommand={changeRecords}
+                whenSaved={whenSaved}
+                onNavigate={navigate}
+                openRequest={quickRequest}
+                onOpenSession={(sessionId) => {
+                  setSessionFocus((previous) => ({
+                    sessionId,
+                    nonce: (previous?.nonce ?? 0) + 1,
+                  }));
+                  navigate('workouts');
+                }}
+              />
+            )}
+            {showVoiceCommands && (
+              <VoiceCommandButton
+                records={state.records}
+                today={today}
+                onCommand={changeRecords}
+                whenSaved={whenSaved}
+                {...(showQuickActions
+                  ? { onOpenQuickActions: () => setQuickRequest((n) => n + 1) }
+                  : {})}
+              />
+            )}
+          </div>
+        )}
       </Navigation>
       <div className="min-w-0 lg:ml-60">
         <header className="topbar flex items-center justify-between gap-4 border-b border-white/[0.06] px-5 py-4 sm:px-8 lg:px-10">
@@ -289,7 +302,8 @@ export function App() {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto max-w-[1480px] px-5 pb-44 pt-7 sm:px-8 lg:px-10 lg:pb-8 lg:pt-9"
+          // Espaço inferior para a navegação e, se houver, os botões flutuantes.
+          className={`mx-auto max-w-[1480px] px-5 ${globalActions ? 'pb-44' : 'pb-28'} pt-7 sm:px-8 lg:px-10 lg:pb-8 lg:pt-9`}
         >
           <StorageNotice
             persistence={persistence}

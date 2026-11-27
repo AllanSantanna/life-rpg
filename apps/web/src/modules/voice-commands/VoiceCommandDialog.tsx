@@ -131,7 +131,8 @@ export function VoiceCommandDialog({
   onBackToPreview: () => void;
   onConfirm: () => void;
   onRetrySave: () => void;
-  onQuickActions: () => void;
+  /** Ausente quando as Ações rápidas estão ocultas nas Configurações. */
+  onQuickActions?: (() => void) | undefined;
   onClose: () => void;
   run: (command: RecordCommand) => string | null;
   onFormSaved: () => void;
@@ -298,26 +299,30 @@ export function VoiceCommandDialog({
             </button>
           ))}
         </div>
-        <div className="record-actions voice-actions">
-          {canListen && (
-            <button
-              type="button"
-              className="filter-button"
-              data-voice-focus
-              onClick={onListen}
-            >
-              <Icon name="mic" size={16} /> Falar de novo
-            </button>
-          )}
-          <button
-            type="button"
-            className="filter-button"
-            {...(canListen ? {} : { 'data-voice-focus': true })}
-            onClick={onQuickActions}
-          >
-            Abrir ações rápidas
-          </button>
-        </div>
+        {(canListen || onQuickActions) && (
+          <div className="record-actions voice-actions">
+            {canListen && (
+              <button
+                type="button"
+                className="filter-button"
+                data-voice-focus
+                onClick={onListen}
+              >
+                <Icon name="mic" size={16} /> Falar de novo
+              </button>
+            )}
+            {onQuickActions && (
+              <button
+                type="button"
+                className="filter-button"
+                {...(canListen ? {} : { 'data-voice-focus': true })}
+                onClick={onQuickActions}
+              >
+                Abrir ações rápidas
+              </button>
+            )}
+          </div>
+        )}
         {editor}
       </>
     );
