@@ -23,7 +23,7 @@ Use a [arquitetura atual](../architecture/README.md), o
 - [ ] Falhas anteriores foram identificadas com evidência; testes não foram enfraquecidos nem apresentados como aprovados sem execução.
 - [ ] Supressões de lint são pontuais, justificadas e não escondem novas inconsistências.
 - [ ] Links e guias foram atualizados junto de qualquer mudança oficial de padrão.
-- [ ] As Novidades da versão anunciam só o que está integrado, sem repetir entradas anteriores, ou há declaração justificada de que não há novidade ([guia](../product/release-notes.md)).
+- [ ] Branches de funcionalidade não alteram o catálogo de Novidades da versão; numa publicação, há uma única entrada nova com o que está integrado, sem repetir entradas anteriores, ou declaração justificada de que não há novidade ([guia](../product/release-notes.md)).
 - [ ] Diff, staging e arquivos não rastreados relevantes foram revisados; commits incluem somente mudanças da tarefa e usam Conventional Commits por responsabilidade.
 - [ ] Não houve push, abertura de PR, merge/rebase ou exclusão de branches sem autorização explícita, nem comandos destrutivos ou force push.
 - [ ] O relatório final informa branch, arquivos alterados, verificações/limitações, commits com hashes, estado final do Git e pendências.

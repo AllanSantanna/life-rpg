@@ -187,22 +187,28 @@ Apresente o resultado local e aguarde autorização para publicação ou integra
 
 ## Preparar uma publicação
 
-Toda integração à `main` publica o aplicativo (deploy do GitHub Pages). Antes
-do merge e do push, mesmo sem pedido do usuário, siga o
-[guia de Novidades da versão](../product/release-notes.md) e complete:
+**Atualizar Novidades da versão faz parte do processo de publicação, não do
+processo de desenvolvimento.** Branches de funcionalidade não alteram o catálogo
+(salvo tarefas do próprio sistema de novidades), e nenhum commit ou Pull Request
+vira uma release por si só. Quando o usuário autorizar publicação, merge ou
+deploy na `main` (que publica no GitHub Pages), quem prepara a publicação,
+normalmente o Codex, segue o [guia de Novidades da versão](../product/release-notes.md)
+e completa, antes do commit final de publicação:
 
-- [ ] Comparar a versão anterior com a atualização
-      (`git log --oneline --no-merges origin/main..HEAD`).
-- [ ] Verificar mudanças relevantes para o usuário.
-- [ ] Atualizar Novidades da versão, quando aplicável, ou registrar em
-      `docs/product/release-notes-decision.json` que não há novidade relevante.
-- [ ] Conferir que o catálogo corresponde às funcionalidades realmente integradas.
-- [ ] Executar os testes relacionados e `npm run release-notes:check`.
-- [ ] Somente depois prosseguir com a publicação.
+- [ ] Identificar a última versão publicada.
+- [ ] Comparar os commits e alterações que serão publicados
+      (`git log --oneline --no-merges <publicada>..HEAD`).
+- [ ] Identificar novidades relevantes para os usuários.
+- [ ] Atualizar o catálogo de releases uma única vez para a publicação, se
+      necessário, ou registrar em `docs/product/release-notes-decision.json`
+      que não há novidade perceptível.
+- [ ] Verificar se a janela aparecerá somente uma vez para essa versão.
+- [ ] Executar os testes e auditorias, inclusive `npm run release-notes:check`.
+- [ ] Prosseguir com merge e deploy somente após as verificações.
 
-O CI repete `release-notes:check` em pull requests e antes do deploy da `main`.
-Ele confirma que houve uma decisão, não a qualidade do texto. Mudanças só de
-testes, documentação, scripts ou CI não exigem entrada nem declaração.
+O deploy da `main` (`pages.yml`) repete `release-notes:check` contra o commit
+publicado anteriormente. Ele só confirma que houve uma decisão; não escreve nem
+altera o catálogo e não roda durante o desenvolvimento ou em pull requests.
 
 ## Integrar à main somente com autorização
 

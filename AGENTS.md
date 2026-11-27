@@ -46,30 +46,43 @@ apontadas e resolvidas no menor escopo possível.
 
 ## Regra obrigatória: Novidades da versão
 
-Vale para Claude, Codex e qualquer pessoa ou IA que desenvolva ou integre
-mudanças destinadas a uma nova publicação do Life RPG. **Esta verificação é
-obrigatória mesmo quando o usuário não solicitar expressamente a atualização
-das novidades.** Guia completo: [Novidades da versão](docs/product/release-notes.md).
+**O catálogo de Novidades da versão
+([releases.ts](apps/web/src/app/whats-new/releases.ts)) só é atualizado na
+preparação de uma publicação no GitHub Pages, nunca durante o desenvolvimento
+individual de funcionalidades.** Atualizar as novidades faz parte do processo de
+publicação, não do processo de desenvolvimento. Guia completo:
+[Novidades da versão](docs/product/release-notes.md).
 
-- Verificar os commits desde a última versão publicada (`origin/main`).
-- Identificar funcionalidades, melhorias visuais e correções relevantes para os usuários.
-- Atualizar o catálogo [releases.ts](apps/web/src/app/whats-new/releases.ts)
-  antes da publicação.
-- Agrupar mudanças relacionadas em descrições curtas, claras e sem termos
-  técnicos desnecessários.
-- Não incluir commits exclusivamente de testes, documentação ou refatoração
-  sem impacto perceptível.
-- Não anunciar funcionalidades que ainda não estejam integradas na versão a publicar.
-- Não repetir novidades de versões anteriores.
-- Utilizar um novo identificador de release quando houver novidades inéditas.
-- Confirmar que a janela será apresentada uma única vez para os usuários
-  existentes e poderá ser fechada imediatamente.
+### Durante o desenvolvimento (Claude e qualquer agente que implemente)
 
-Se não houver mudanças relevantes para os usuários, não criar uma nova janela
-desnecessariamente: registrar a decisão em
-`docs/product/release-notes-decision.json`. `npm run release-notes:check`
-(também executado no CI de pull requests e antes do deploy da `main`) exige
-uma das duas decisões quando o código do aplicativo muda.
+- Desenvolver as funcionalidades normalmente, com commits organizados que
+  descrevam as mudanças.
+- Não modificar o catálogo de Novidades da versão para cada funcionalidade.
+- Não criar identificadores de release nem uma nova janela de novidades por feature.
+- Exceção: o catálogo pode ser modificado quando a tarefa for especificamente
+  corrigir ou desenvolver o próprio sistema de Novidades da versão.
+
+### Durante a publicação (Codex ou quem preparar a publicação)
+
+Quando o usuário solicitar publicação, merge ou deploy de uma nova versão,
+**mesmo que não peça expressamente a atualização das novidades**:
+
+1. Identificar a última versão efetivamente publicada.
+2. Examinar todas as alterações que serão publicadas desde essa versão.
+3. Analisar os commits e diffs relevantes.
+4. Agrupar funcionalidades relacionadas.
+5. Criar uma única entrada no catálogo para a publicação.
+6. Escrever descrições curtas, voltadas aos usuários.
+7. Evitar duplicações e funcionalidades já publicadas.
+8. Executar os testes relevantes e `npm run release-notes:check`.
+9. Incluir o catálogo atualizado na mesma publicação das funcionalidades, antes
+   do commit final de publicação.
+
+Não criar uma entrada para cada commit, branch ou Pull Request. Se não houver
+mudanças perceptíveis para os usuários, não criar entrada nova: registrar a
+decisão em `docs/product/release-notes-decision.json`. Nenhuma automação altera
+o catálogo; o deploy da `main` (`pages.yml`) apenas confirma que houve uma
+decisão. Etapas no [fluxo de Git](docs/ai/git-workflow.md#preparar-uma-publicação).
 
 ## Fluxo obrigatório de desenvolvimento e Git
 

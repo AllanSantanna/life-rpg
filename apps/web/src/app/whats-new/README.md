@@ -16,8 +16,9 @@ consulta ao GitHub.
 
 ## Como anunciar uma nova atualização
 
-A revisão do catálogo é obrigatória a cada publicação; o processo completo,
-inclusive quando não criar entrada e a verificação automática, está em
+O catálogo é atualizado **somente na preparação de uma publicação**, uma vez
+por publicação, nunca a cada funcionalidade. Quem atualiza, quando, como
+comparar versões e a verificação automática estão em
 [Novidades da versão](../../../../../docs/product/release-notes.md).
 
 1. Acrescente uma entrada **ao final** de `releases` em `releases.ts`.

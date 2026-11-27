@@ -28,5 +28,5 @@ e [catálogo visual](../design-system/components.md).
 - [ ] Os commits locais criados usam Conventional Commits e estão separados por responsabilidade, com testes/documentação correspondentes.
 - [ ] Não executei push, abertura de PR, merge/rebase ou exclusão de branches sem autorização explícita, nem comandos destrutivos ou force push.
 - [ ] Atualizei a documentação caso o padrão oficial tenha mudado.
-- [ ] Mudanças perceptíveis destinadas à publicação têm decisão sobre as [Novidades da versão](../product/release-notes.md) (entrada no catálogo ou declaração de que não há novidade).
+- [ ] Não alterei o catálogo de [Novidades da versão](../product/release-notes.md) durante o desenvolvimento (salvo tarefa do próprio sistema de novidades); isso ocorre só na preparação da publicação.
 - [ ] O relatório final informa branch, arquivos, verificações/limitações, commits com hashes, estado final do Git e pendências.
