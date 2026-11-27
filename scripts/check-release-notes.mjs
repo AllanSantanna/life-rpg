@@ -4,8 +4,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Verificação leve das Novidades da versão. Compara uma base publicada com o
- * HEAD e, quando há mudança no código entregue ao usuário, exige uma decisão
+ * Verificação leve das Novidades da versão, usada só na preparação de uma
+ * publicação (localmente e no deploy da main em pages.yml); não roda durante o
+ * desenvolvimento nem altera o catálogo. Compara a última versão publicada com
+ * o HEAD e, quando há mudança no código entregue ao usuário, exige uma decisão
  * explícita: atualizar o catálogo ou declarar que não há novidade relevante.
  * Commits só de testes, documentação, scripts ou CI passam sem exigência.
  * Não avalia a qualidade dos textos: isso é revisão humana e
