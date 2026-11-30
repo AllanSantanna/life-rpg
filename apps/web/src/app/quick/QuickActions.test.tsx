@@ -22,6 +22,7 @@ import type { LifeRecords, RecordCommand } from '../../modules/records/types';
 import type { WorkoutPlan } from '../../modules/workouts/advanced/types';
 import { QUICK_ACTIONS_KEY } from './quickActionsPreference';
 import { QuickActions } from './QuickActions';
+import { selectOption } from '../../test/selectOption';
 
 /**
  * Ações rápidas pela interface. Dados sintéticos; a data dos testes é
@@ -485,12 +486,12 @@ describe('ação rápida: Finanças', () => {
         within(form).getByRole('combobox', { name: 'Tipo de movimentação' }),
       ).toHaveTextContent(label);
       expect(dateValue(form)).toBe(today);
-      // Categorias recentes continuam disponíveis.
-      const recent = within(form).getByRole('group', {
-        name: /^Categorias recentes/,
-      });
+      // As categorias do histórico continuam disponíveis no seletor.
       const category = kind === 'income' ? 'Trabalho extra' : 'Mercado';
-      fireEvent.click(within(recent).getByRole('button', { name: category }));
+      selectOption(
+        within(form).getByRole('combobox', { name: 'Categoria' }),
+        category,
+      );
       fill(form, 'Descrição', 'Registro rápido');
       fill(form, 'Valor (R$)', '4590');
       fireEvent.click(

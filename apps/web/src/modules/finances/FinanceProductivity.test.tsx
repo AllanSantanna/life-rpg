@@ -14,11 +14,13 @@ import {
   type PlayerState,
 } from '../../app/playerState';
 import {
+  budgetPanel,
   cardAction,
   confirmDeletion,
   financeTab,
   movementHistory,
   newMovementForm,
+  upcomingPanel,
 } from '../../test/finances';
 import { selectOption } from '../../test/selectOption';
 import { recordReward } from '../records/progression';
@@ -105,8 +107,8 @@ describe('Repetir movimentação', () => {
       money(300000),
     );
     expect(
-      within(form).getByLabelText('Categoria da movimentação'),
-    ).toHaveValue('Salário');
+      within(form).getByRole('combobox', { name: 'Categoria' }),
+    ).toHaveTextContent('Salário');
     expect(dateValue(form)).toBe(today);
     fill(form, 'Descrição', 'Salário dezembro');
     fireEvent.click(
@@ -173,75 +175,74 @@ describe('Repetir movimentação', () => {
   });
 });
 
-describe('Categorias recentes', () => {
-  it('prioriza até cinco categorias recentes do tipo, sem repetir', () => {
+describe('Seletor de categoria', () => {
+  const options = (form: HTMLElement) => {
+    fireEvent.click(within(form).getByRole('combobox', { name: 'Categoria' }));
+    const list = screen.getAllByRole('option').map((item) => item.textContent);
+    fireEvent.click(within(form).getByRole('combobox', { name: 'Categoria' }));
+    return list;
+  };
+
+  it('mostra as mais usadas do tipo no topo e depois as fixas', () => {
     seed({ movements: history });
     const form = newMovementForm('expense');
-    const recent = within(form).getByRole('group', {
-      name: 'Categorias recentes de despesas',
-    });
     expect(
-      within(recent)
-        .getAllByRole('button')
-        .map((item) => item.textContent),
-    ).toEqual(['Alimentação', 'Academia', 'Transporte', 'Presentes', 'Saúde']);
-    const all = within(form).getByRole('combobox', {
-      name: 'Todas as categorias',
-    });
-    fireEvent.click(all);
-    const options = screen
-      .getAllByRole('option')
-      .map((item) => item.textContent);
-    expect(options).toEqual(
-      expect.arrayContaining(['Lazer', 'Salário', 'Trabalho extra', 'Geral']),
+      within(form).queryByLabelText('Categoria da movimentação'),
+    ).toBeNull();
+    const expense = options(form);
+    expect(expense.slice(0, 7)).toEqual([
+      'Alimentação',
+      'Academia',
+      'Transporte',
+      'Presentes',
+      'Saúde',
+      'Lazer',
+      'Academia e esportes',
+    ]);
+    expect(expense).toEqual(
+      expect.arrayContaining(['Moradia', 'Mercado', 'Geral']),
     );
-    expect(options).not.toContain('Alimentação');
-    fireEvent.click(screen.getByRole('option', { name: 'Lazer' }));
+    expect(expense).not.toContain('Trabalho extra');
+    expect(new Set(expense).size).toBe(expense.length);
+    selectOption(
+      within(form).getByRole('combobox', { name: 'Categoria' }),
+      'Lazer',
+    );
     expect(
-      within(form).getByLabelText('Categoria da movimentação'),
-    ).toHaveValue('Lazer');
-    fireEvent.click(within(recent).getByRole('button', { name: 'Academia' }));
-    expect(
-      within(form).getByLabelText('Categoria da movimentação'),
-    ).toHaveValue('Academia');
-    expect(
-      within(recent).getByRole('button', { name: 'Academia' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    // Receitas priorizam as categorias de receitas.
+      within(form).getByRole('combobox', { name: 'Categoria' }),
+    ).toHaveTextContent('Lazer');
+    // Receitas listam as categorias de receitas.
     selectOption(
       within(form).getByRole('combobox', { name: 'Tipo de movimentação' }),
       'Receita',
     );
-    const income = within(form).getByRole('group', {
-      name: 'Categorias recentes de receitas',
-    });
-    expect(
-      within(income)
-        .getAllByRole('button')
-        .map((item) => item.textContent),
-    ).toEqual(['Salário', 'Trabalho extra']);
+    const income = options(form);
+    expect(income.slice(0, 2)).toEqual(['Salário', 'Trabalho extra']);
+    expect(income).toEqual(expect.arrayContaining(['Rendimentos', 'Geral']));
+    expect(income).not.toContain('Alimentação');
+    expect(new Set(income).size).toBe(income.length);
   });
 
-  it('preserva categorias personalizadas digitadas', () => {
-    seed({ movements: history });
+  it('mantém categorias personalizadas de registros anteriores', () => {
+    seed({
+      movements: [
+        ...history,
+        movement('p1', 'expense', 'Ração', 5000, 'Pet: ração & vet', today),
+      ],
+    });
     const form = newMovementForm('expense');
     fill(form, 'Descrição', 'Ração');
     fill(form, 'Valor (R$)', '5000');
-    fill(form, 'Categoria da movimentação', 'Pet: ração & vet');
+    selectOption(
+      within(form).getByRole('combobox', { name: 'Categoria' }),
+      'Pet: ração & vet',
+    );
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar movimentação' }),
     );
     expect(stored().records.movements.at(-1)!.category).toBe(
       'Pet: ração & vet',
     );
-    const next = newMovementForm('expense');
-    expect(
-      within(
-        within(next).getByRole('group', {
-          name: 'Categorias recentes de despesas',
-        }),
-      ).getAllByRole('button')[0],
-    ).toHaveTextContent('Pet: ração & vet');
   });
 });
 
@@ -445,7 +446,10 @@ describe('Recorrências e orçamento pela Carteira', () => {
     const form = newMovementForm('expense');
     fill(form, 'Descrição', 'Internet');
     fill(form, 'Valor (R$)', '12000');
-    fill(form, 'Categoria da movimentação', 'Contas fixas');
+    selectOption(
+      within(form).getByRole('combobox', { name: 'Categoria' }),
+      'Contas da casa',
+    );
     fireEvent.click(
       within(form).getByRole('switch', { name: 'Repetir periodicamente' }),
     );
@@ -467,9 +471,7 @@ describe('Recorrências e orçamento pela Carteira', () => {
     ]);
     expect(records.movements).toHaveLength(2);
     expect(figure('Saldo disponível')).toBe(money(288000));
-    const upcoming = screen.getByRole('region', {
-      name: 'Próximas movimentações',
-    });
+    const upcoming = upcomingPanel();
     expect(within(upcoming).getByText(/vence em 20\/11/)).toBeInTheDocument();
     // A previsão não altera o saldo.
     expect(figure('Saldo disponível')).toBe(money(288000));
@@ -501,9 +503,7 @@ describe('Recorrências e orçamento pela Carteira', () => {
 
   it('mostra o consumo do orçamento com alerta de 80% e atualiza ao excluir', () => {
     seed({ movements: history });
-    const budget = screen.getByRole('region', {
-      name: 'Orçamento mensal · 11/2026',
-    });
+    const budget = budgetPanel('11/2026');
     expect(
       within(budget).getByText(/Nenhum limite definido/),
     ).toBeInTheDocument();
@@ -511,7 +511,10 @@ describe('Recorrências e orçamento pela Carteira', () => {
       within(budget).getByRole('button', { name: 'Definir limite' }),
     );
     const form = within(budget).getByRole('form', { name: 'Definir limite' });
-    fill(form, 'Categoria de despesa', 'Alimentação');
+    selectOption(
+      within(form).getByRole('combobox', { name: 'Categoria de despesa' }),
+      'Alimentação',
+    );
     fill(form, 'Limite mensal (R$)', '60000');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar limite' }),

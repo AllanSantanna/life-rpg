@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { ActionButton } from '../../shared/components/ActionButton';
-import { HelpHeading } from '../../shared/components/ContextHelp';
+import { Disclosure } from '../../shared/components/Disclosure';
 import { FinanceHelp } from './FinanceHelp';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { formCents, formText, newId } from '../records/form';
@@ -56,25 +56,24 @@ export function BudgetPanel({
     (item) => item.budget.category === editing?.category,
   );
   return (
-    <section
+    // Recolhida por padrão (só o título); abre sozinha quando algum limite
+    // do mês está em atenção ou ultrapassado.
+    <Disclosure
+      title={`Orçamento mensal · ${displayMonth(month)}`}
+      help={<FinanceHelp topic="budget" />}
       className="panel record-section finance-budget"
-      aria-labelledby="finance-budget-title"
+      defaultOpen={progress.some((item) => item.level !== 'normal')}
     >
-      <div className="finance-section-head">
-        <HelpHeading
-          id="finance-budget-title"
-          title={`Orçamento mensal · ${displayMonth(month)}`}
-          help={<FinanceHelp topic="budget" />}
-        />
-        {editable && (
+      {editable && (
+        <div className="finance-section-head">
           <ActionButton
             icon="plus"
             onClick={() => setEditing({ category: null })}
           >
             Definir limite
           </ActionButton>
-        )}
-      </div>
+        </div>
+      )}
       {!editable && (
         <p className="record-hint">
           Mês anterior: limites exibidos como estavam configurados, somente
@@ -170,7 +169,7 @@ export function BudgetPanel({
             : 'Nenhum limite configurado neste mês.'}
         </Empty>
       )}
-    </section>
+    </Disclosure>
   );
 }
 

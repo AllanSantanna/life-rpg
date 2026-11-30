@@ -132,7 +132,10 @@ const topics = {
           Repetir abre uma nova movimentação com os mesmos dados e a data de
           hoje; nada é salvo até você confirmar.
         </li>
-        <li>Editar altera o registro; Excluir pede confirmação.</li>
+        <li>
+          Editar abre o formulário no próprio item e confirma quando a alteração
+          é salva; Excluir pede confirmação.
+        </li>
         <li>
           A pesquisa procura na descrição e na categoria, sem diferenciar
           acentos, e se soma aos filtros de tipo e categoria.
@@ -144,14 +147,38 @@ const topics = {
       </ul>
     ),
   },
-  categories: {
-    title: 'Categorias recentes',
+  monthCharts: {
+    title: 'Gráficos do mês',
     body: (
-      <p>
-        Atalhos para as até cinco categorias usadas mais recentemente neste tipo
-        de movimentação. Você também pode escolher outra categoria existente ou
-        digitar uma nova.
-      </p>
+      <ul>
+        <li>
+          Receitas × despesas compara os totais do mês selecionado em Período.
+          Receitas e Despesas mostram a divisão por categoria; acima de seis
+          categorias, as menores são somadas em Outras.
+        </li>
+        <li>
+          Essencial é o gasto necessário para manter a rotina, como moradia,
+          mercado, transporte para o trabalho ou saúde. Não essencial é o gasto
+          que poderia ser evitado ou adiado.
+        </li>
+        <li>
+          A classificação é opcional e escolhida em cada despesa: uma corrida de
+          aplicativo pode ser essencial em um dia e não essencial em outro.
+        </li>
+        <li>
+          Os totais são os mesmos de Receitas do mês e Despesas do mês; a pizza
+          de essenciais soma as despesas conforme a classificação informada em
+          cada uma.
+        </li>
+        <li>
+          Despesas registradas antes da classificação aparecem como Não
+          classificadas até serem editadas.
+        </li>
+        <li>
+          Recorrências ainda não confirmadas e aportes em investimentos não
+          entram.
+        </li>
+      </ul>
     ),
   },
   repeat: {

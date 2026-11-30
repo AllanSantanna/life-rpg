@@ -37,6 +37,18 @@ export function movementHistory() {
   return expand('Histórico de movimentações');
 }
 
+/** Próximas movimentações: recolhida por padrão (sem vencidas); o helper a abre. */
+export function upcomingPanel() {
+  financeTab('Carteira');
+  return expand('Próximas movimentações');
+}
+
+/** Orçamento mensal do mês informado (`MM/AAAA`), aberto pelo helper. */
+export function budgetPanel(month: string) {
+  financeTab('Carteira');
+  return expand(`Orçamento mensal · ${month}`);
+}
+
 export function investmentHistory() {
   financeTab('Investimentos');
   return expand('Histórico de investimentos');
