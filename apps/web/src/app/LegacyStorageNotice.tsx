@@ -24,7 +24,7 @@ export function LegacyStorageNotice({
           ? 'Não foi possível guardar todas as alterações antigas. Elas estão apenas nesta sessão: baixe uma cópia antes de fechar a aba.'
           : change.raw === null
             ? 'A cópia antiga foi removida.'
-            : 'O conteúdo recebido foi guardado para recuperação, em Perfil.'}{' '}
+            : 'O conteúdo recebido foi guardado para recuperação, em Configurações.'}{' '}
         Nenhum dado financeiro foi mesclado automaticamente. Use a versão atual
         para continuar.
       </p>

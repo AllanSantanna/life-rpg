@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { ActionButton } from '../../shared/components/ActionButton';
-import { HelpHeading } from '../../shared/components/ContextHelp';
 import { FinanceHelp, FormHelp } from './FinanceHelp';
 import { CustomDatePicker } from '../../shared/components/CustomDatePicker';
 import { CustomSelect } from '../../shared/components/CustomSelect';
@@ -12,6 +11,8 @@ import { Actions, Empty, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand, RecordPageProps } from '../records/types';
 import { money } from './calculations';
 import { CategoryField } from './CategoryField';
+import { EssentialField } from './EssentialField';
+import { essentialFromForm } from './essentialExpenses';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { InlineForm } from './FinanceLayout';
 import { MoneyInput } from './MoneyInput';
@@ -86,22 +87,24 @@ export function RecurrencesPanel({
         description: draft.description,
         amountCents: draft.amountCents,
         category: draft.category,
+        ...(draft.essential !== undefined
+          ? { essential: draft.essential }
+          : {}),
         date: draft.date,
       },
       occurrence: draft.recurrence!,
     });
   };
   return (
-    <section
+    // Recolhida por padrão (só o título); abre sozinha com ocorrências
+    // vencidas, para o aviso operacional continuar visível.
+    <Disclosure
+      title="Próximas movimentações"
+      help={<FinanceHelp topic="upcoming" />}
       className="panel record-section finance-upcoming"
-      aria-labelledby="finance-upcoming-title"
+      defaultOpen={overdue > 0}
     >
       <div className="finance-section-head">
-        <HelpHeading
-          id="finance-upcoming-title"
-          title="Próximas movimentações"
-          help={<FinanceHelp topic="upcoming" />}
-        />
         <ActionButton
           icon="plus"
           onClick={() => {
@@ -328,7 +331,7 @@ export function RecurrencesPanel({
           </ul>
         </Disclosure>
       )}
-    </section>
+    </Disclosure>
   );
 }
 
@@ -361,12 +364,17 @@ function RecurrenceForm({
         title={rule ? 'Editar recorrência' : 'Nova recorrência'}
         onSubmit={(data) => {
           if (saved.current) return null;
+          const type = rule?.kind ?? kind;
+          const essential = essentialFromForm(data);
           const value: RecurringRule = {
             id: rule?.id ?? newId(),
-            kind: rule?.kind ?? kind,
+            kind: type,
             description: formText(data, 'description'),
             amountCents: formCents(data, 'amount'),
             category: formText(data, 'category'),
+            ...(type === 'expense' && essential !== undefined
+              ? { essential }
+              : {}),
             frequency,
             startDate: formText(data, 'startDate'),
             status: 'active',
@@ -417,6 +425,9 @@ function RecurrenceForm({
             kind={rule?.kind ?? kind}
             defaultValue={rule?.category}
           />
+          {(rule?.kind ?? kind) === 'expense' && (
+            <EssentialField defaultValue={rule?.essential} />
+          )}
           <Field label="Frequência">
             <CustomSelect<RecurrenceFrequency>
               label="Frequência"

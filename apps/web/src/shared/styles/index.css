@@ -1935,6 +1935,22 @@
 .finance-inline-form {
   min-width: 0;
 }
+/* Histórico: edição e aviso dentro do próprio item, em linha inteira. */
+.finance-history__edit,
+.finance-history__notice {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.finance-history__notice {
+  margin: 0;
+  font-size: 13px;
+}
+.finance-history__notice--saved {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-positive);
+}
 /* Ações rápidas de receita/despesa: mesmos ActionButton, quebram no celular. */
 .finance-quick-actions {
   display: flex;
@@ -2042,32 +2058,6 @@
 }
 .finance-search input[type='search']::-webkit-search-cancel-button {
   display: none;
-}
-/* Categoria com atalhos das recentes. */
-.finance-category {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.finance-category__recent {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.finance-category__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.finance-category__title {
-  color: var(--color-muted);
-  font-size: 12px;
-}
-.finance-category__chips .filter-button {
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 .finance-repeat {
   display: grid;
@@ -4038,7 +4028,7 @@ input.custom-date-picker__validation {
   }
 }
 
-/* Backup manual de dados (Perfil). Reutiliza .record-section, .record-hint,
+/* Backup manual de dados (Configurações). Reutiliza .record-section, .record-hint,
    ActionButton e a confirmação inline .strength-confirm. */
 .data-backup {
   max-width: 880px;
@@ -4623,7 +4613,7 @@ input.custom-date-picker__validation {
 }
 .strength-tabs {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   overflow: visible;
   padding-bottom: 18px;
@@ -5295,7 +5285,7 @@ input.custom-date-picker__validation {
     border-radius: 13px;
   }
   .strength-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
   }
   .strength-tabs button {

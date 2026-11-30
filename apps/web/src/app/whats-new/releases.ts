@@ -91,6 +91,78 @@ export const releases: readonly Release[] = [
       },
     ],
   },
+  {
+    // Após a publicação de 2026-11-26 (4733227): tela de Configurações,
+    // Meu Progresso nos treinos, categorias por seletor, despesas essenciais,
+    // gráficos do mês e edição no próprio histórico.
+    id: '2026-11-30',
+    groups: [
+      {
+        title: 'Configurações',
+        items: [
+          {
+            id: 'settings-screen',
+            title: 'Configurações',
+            description:
+              'Nova tela no Perfil, ou no rodapé do menu lateral no computador, com o backup dos seus dados e outras preferências.',
+            icon: 'settings',
+          },
+          {
+            id: 'settings-global-buttons',
+            title: 'Botões + e de voz opcionais',
+            description:
+              'Escolha se quer ver o botão de Ações rápidas e o de Comando por voz. A escolha fica salva neste aparelho.',
+            icon: 'plus',
+          },
+        ],
+      },
+      {
+        title: 'Treinos',
+        items: [
+          {
+            id: 'workouts-my-progress',
+            title: 'Meu Progresso',
+            description:
+              'Evolução, recordes e volume dos seus treinos reunidos em uma única aba.',
+            icon: 'dumbbell',
+          },
+        ],
+      },
+      {
+        title: 'Finanças',
+        items: [
+          {
+            id: 'finances-essential-expenses',
+            title: 'Despesas essenciais',
+            description:
+              'Marque cada despesa como essencial ou não essencial e veja a divisão do mês em um gráfico de pizza.',
+            icon: 'shield',
+          },
+          {
+            id: 'finances-month-charts',
+            title: 'Gráficos do mês',
+            description:
+              'Compare receitas e despesas do mês e veja cada uma dividida por categoria.',
+            icon: 'chart',
+          },
+          {
+            id: 'finances-category-list',
+            title: 'Categorias prontas',
+            description:
+              'Escolha a categoria em uma lista com Transporte, Saúde, Aluguéis e outras, com as mais usadas no topo.',
+            icon: 'grid',
+          },
+          {
+            id: 'finances-inline-edit',
+            title: 'Edição no histórico',
+            description:
+              'Edite uma movimentação ali mesmo no histórico e veja a confirmação quando ela for salva.',
+            icon: 'edit',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** Entrada mais recente do catálogo (a última), ou `undefined` se vazio. */

@@ -8,7 +8,8 @@ export type View =
   | 'finances'
   | 'workouts'
   | 'rest'
-  | 'knowledge';
+  | 'knowledge'
+  | 'settings';
 export const pillarViews: View[] = [
   'pillars',
   'finances',

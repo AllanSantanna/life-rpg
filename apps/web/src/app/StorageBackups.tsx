@@ -46,7 +46,7 @@ export function StorageBackups({
       void result.then(success, () => {
         if (active)
           setMessage({
-            text: 'Não foi possível listar as cópias protegidas. Tente novamente ao reabrir o Perfil.',
+            text: 'Não foi possível listar as cópias protegidas. Tente novamente ao reabrir as Configurações.',
             error: true,
           });
       });

@@ -121,6 +121,7 @@ function isRecurringRule(item: Record<string, unknown>) {
     text(item.description) &&
     cents(item.amountCents) &&
     text(item.category) &&
+    validEssential(item) &&
     (item.frequency === 'weekly' ||
       item.frequency === 'monthly' ||
       item.frequency === 'yearly') &&
@@ -138,6 +139,13 @@ function isRecurringRule(item: Record<string, unknown>) {
         skipped.length <= 10000 &&
         skipped.every(isDate) &&
         new Set(skipped).size === skipped.length))
+  );
+}
+/** Classificação opcional, booleana e exclusiva das despesas. */
+function validEssential(item: Record<string, unknown>) {
+  return (
+    item.essential === undefined ||
+    (item.kind === 'expense' && typeof item.essential === 'boolean')
   );
 }
 /** Versões de limite da mesma categoria não podem se sobrepor. */
@@ -176,6 +184,7 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
         text(item.category) &&
         cents(item.amountCents) &&
         isDate(item.date) &&
+        validEssential(item) &&
         (item.recurrence === undefined ||
           (record(item.recurrence) &&
             text(item.recurrence.ruleId) &&
@@ -764,6 +773,9 @@ export function applyRecordCommand(
         description: input.description,
         amountCents: input.amountCents,
         category: input.category,
+        ...(input.kind === 'expense' && input.essential !== undefined
+          ? { essential: input.essential }
+          : {}),
         frequency: input.frequency,
         startDate: input.startDate,
       };

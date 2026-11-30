@@ -74,7 +74,8 @@ export function VoiceCommandButton({
   today: string;
   onCommand: (command: RecordCommand) => string | null;
   whenSaved?: (() => Promise<SaveOutcome>) | undefined;
-  onOpenQuickActions: () => void;
+  /** Ausente quando as Ações rápidas estão ocultas nas Configurações. */
+  onOpenQuickActions?: (() => void) | undefined;
   /** Injeção para testes; `undefined` detecta no navegador. */
   recognition?: SpeechRecognitionConstructor | null;
 }) {
@@ -295,11 +296,15 @@ export function VoiceCommandButton({
           onBackToPreview={() => setStatus('preview')}
           onConfirm={confirm}
           onRetrySave={() => void finishSave()}
-          onQuickActions={() => {
-            // O foco vai para o menu de Ações rápidas, não volta ao microfone.
-            close(false);
-            onOpenQuickActions();
-          }}
+          {...(onOpenQuickActions
+            ? {
+                onQuickActions: () => {
+                  // O foco vai para o menu de Ações rápidas, não volta ao microfone.
+                  close(false);
+                  onOpenQuickActions();
+                },
+              }
+            : {})}
           onClose={() => close()}
           run={run}
           onFormSaved={() =>

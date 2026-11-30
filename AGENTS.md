@@ -44,6 +44,46 @@ explicitamente sua alteração. Uma instrução explícita do usuário prevalece
 sobre estas convenções. Divergências entre código e documentação devem ser
 apontadas e resolvidas no menor escopo possível.
 
+## Regra obrigatória: Novidades da versão
+
+**O catálogo de Novidades da versão
+([releases.ts](apps/web/src/app/whats-new/releases.ts)) só é atualizado na
+preparação de uma publicação no GitHub Pages, nunca durante o desenvolvimento
+individual de funcionalidades.** Atualizar as novidades faz parte do processo de
+publicação, não do processo de desenvolvimento. Guia completo:
+[Novidades da versão](docs/product/release-notes.md).
+
+### Durante o desenvolvimento (Claude e qualquer agente que implemente)
+
+- Desenvolver as funcionalidades normalmente, com commits organizados que
+  descrevam as mudanças.
+- Não modificar o catálogo de Novidades da versão para cada funcionalidade.
+- Não criar identificadores de release nem uma nova janela de novidades por feature.
+- Exceção: o catálogo pode ser modificado quando a tarefa for especificamente
+  corrigir ou desenvolver o próprio sistema de Novidades da versão.
+
+### Durante a publicação (Codex ou quem preparar a publicação)
+
+Quando o usuário solicitar publicação, merge ou deploy de uma nova versão,
+**mesmo que não peça expressamente a atualização das novidades**:
+
+1. Identificar a última versão efetivamente publicada.
+2. Examinar todas as alterações que serão publicadas desde essa versão.
+3. Analisar os commits e diffs relevantes.
+4. Agrupar funcionalidades relacionadas.
+5. Criar uma única entrada no catálogo para a publicação.
+6. Escrever descrições curtas, voltadas aos usuários.
+7. Evitar duplicações e funcionalidades já publicadas.
+8. Executar os testes relevantes e `npm run release-notes:check`.
+9. Incluir o catálogo atualizado na mesma publicação das funcionalidades, antes
+   do commit final de publicação.
+
+Não criar uma entrada para cada commit, branch ou Pull Request. Se não houver
+mudanças perceptíveis para os usuários, não criar entrada nova: registrar a
+decisão em `docs/product/release-notes-decision.json`. Nenhuma automação altera
+o catálogo; o deploy da `main` (`pages.yml`) apenas confirma que houve uma
+decisão. Etapas no [fluxo de Git](docs/ai/git-workflow.md#preparar-uma-publicação).
+
 ## Fluxo obrigatório de desenvolvimento e Git
 
 Estas regras valem para todas as IAs que trabalharem neste repositório. Consulte

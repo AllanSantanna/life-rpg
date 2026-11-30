@@ -145,14 +145,31 @@ async function appPage(context, data) {
   return page;
 }
 async function openProfile(page) {
-  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
-  const profile = nav.getByRole('button', { name: 'Perfil' });
-  if (await profile.isVisible()) await profile.click();
-  else
-    await page.evaluate(() =>
-      window.history.pushState(null, '', '/?view=profile'),
-    );
-  const section = page.getByRole('region', { name: 'Backup de dados' });
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('button', { name: 'Perfil' })
+    .click();
+  await page.getByRole('textbox', { name: 'Nome do jogador' }).waitFor();
+}
+/**
+ * Backup nas Configurações: rodapé da navegação lateral no computador; no
+ * celular, pela aba Perfil.
+ */
+async function openSettings(page) {
+  const footer = page
+    .locator('.sidebar-footer')
+    .getByRole('button', { name: 'Configurações' });
+  // Em janelas baixas, o balão de primeira utilização das Ações rápidas cobre
+  // o rodapé da navegação lateral até ser dispensado.
+  const intro = page.locator('.quick-actions__intro');
+  if (await intro.isVisible())
+    await intro.getByRole('button', { name: 'Entendi', exact: true }).click();
+  if (await footer.isVisible()) await footer.click();
+  else {
+    await openProfile(page);
+    await page.locator('.settings-entry').click();
+  }
+  const section = page.getByRole('region', { name: 'Gerenciamento de dados' });
   await section.waitFor();
   return section;
 }
@@ -373,7 +390,7 @@ try {
     'computador: exportar arquivo com o canônico confirmado',
     async (context) => {
       const page = await appPage(context, { scale: 5, name: 'Computador' });
-      const section = await openProfile(page);
+      const section = await openSettings(page);
       for (const width of [1440, 1024]) {
         await page.setViewportSize({ width, height: 900 });
         await noHorizontalOverflow(page);
@@ -398,7 +415,7 @@ try {
     async (context) => {
       assert.ok(desktopFile, 'exportação do computador indisponível');
       const page = await appPage(context, { scale: 1, name: 'Celular antigo' });
-      const section = await openProfile(page);
+      const section = await openSettings(page);
       await noHorizontalOverflow(page);
       const group = await importFile(page, section, desktopFile.path, true);
       assert.ok(await group.getByText('Computador').isVisible());
@@ -423,12 +440,14 @@ try {
       assert.deepEqual(canonical.data.records, file.payload.data.records);
       assert.deepEqual(canonical.data.goals, file.payload.data.goals);
       assert.equal(canonical.data.profile.name, 'Computador');
+      await openProfile(page);
       assert.equal(
         await page
           .getByRole('textbox', { name: 'Nome do jogador' })
           .inputValue(),
         'Computador',
       );
+      await openSettings(page);
       await page
         .getByRole('region', { name: 'Cópias de segurança dos registros' })
         .getByText('Antes de importar um backup')
@@ -446,7 +465,7 @@ try {
     async (context) => {
       assert.ok(mobileFile, 'exportação do celular indisponível');
       const page = await appPage(context, null);
-      const section = await openProfile(page);
+      const section = await openSettings(page);
       const group = await importFile(page, section, mobileFile.path);
       await group.getByRole('button', { name: 'Restaurar backup' }).click();
       await section
@@ -465,7 +484,7 @@ try {
     async (context) => {
       assert.ok(desktopFile);
       const a = await appPage(context, { scale: 1, name: 'Aba A' });
-      const sectionA = await openProfile(a);
+      const sectionA = await openSettings(a);
       const group = await importFile(a, sectionA, desktopFile.path);
       const b = await context.newPage();
       await b.goto(dev);
@@ -495,7 +514,7 @@ try {
     async (context) => {
       assert.ok(desktopFile);
       const page = await appPage(context, { scale: 1, name: 'Offline' });
-      const section = await openProfile(page);
+      const section = await openSettings(page);
       await context.setOffline(true);
       const file = await exportFile(page, section);
       assert.equal(
@@ -516,7 +535,7 @@ try {
     async (context) => {
       const page = await appPage(context, { scale: 1, name: 'Intacto' });
       await page.setViewportSize({ width: 320, height: 800 });
-      const section = await openProfile(page);
+      const section = await openSettings(page);
       const before = await readSnapshot(page);
       const bad = `${out}/invalid.json`;
       await fs.writeFile(bad, '{"format":"life-rpg-backup",');

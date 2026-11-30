@@ -8,6 +8,8 @@ import { resolve } from 'node:path';
 import { auditStatistics } from './audit-statistics.mjs';
 import { auditMuscleMap } from './audit-muscle-map.mjs';
 import { auditTimePicker } from './audit-time-picker.mjs';
+import { auditSettings } from './audit-settings.mjs';
+import { auditProgress } from './audit-progress.mjs';
 
 // Opcional: Playwright pertence ao ambiente de auditoria, não ao bundle do app.
 let chromium;
@@ -605,6 +607,7 @@ try {
           treinos: '/treinos',
           descanso: '/descanso',
           conhecimento: '/conhecimento',
+          configuracoes: '/configuracoes',
         })) {
           await page.goto(base + route);
           await page.locator('main').waitFor();
@@ -641,17 +644,21 @@ try {
             const gaps = await page.evaluate(() => {
               const sections = [
                 ...document.querySelectorAll(
-                  '.profile-page > .character-sheet > section, .profile-page > section',
+                  '.profile-page > .character-sheet > section, .profile-page > section, .profile-page > .settings-entry',
                 ),
-              ].map((element) => element.getBoundingClientRect());
+              ]
+                .map((element) => element.getBoundingClientRect())
+                // O acesso a Configurações só aparece abaixo de 1024 px.
+                .filter((rect) => rect.height > 0);
               return sections
                 .slice(1)
                 .map((rect, index) => rect.top - sections[index].bottom);
             });
             check(
-              // Ficha, nome, conquistas, backup, cópias de segurança e
-              // Novidades da versão.
-              gaps.length === 5 && gaps.every((gap) => gap >= 16),
+              // Ficha, nome, conquistas, Configurações (abaixo de 1024 px) e
+              // Novidades da versão; o backup fica em Configurações.
+              gaps.length === (width < 1024 ? 4 : 3) &&
+                gaps.every((gap) => gap >= 16),
               'perfil-espacamento',
               width,
               `Vão entre seções do Perfil: ${gaps.join(', ')} px`,
@@ -689,6 +696,7 @@ try {
           }
         }
       }
+      await auditSettings({ page, base, width, capture, check });
       await page.goto(base + '/treinos');
       await page
         .getByRole('button', { name: 'Importar treino', exact: true })
@@ -739,13 +747,13 @@ try {
         .click();
       for (const [name, label] of Object.entries({
         historico: 'Histórico',
-        cargas: 'Evolução de cargas',
-        recordes: 'Recordes pessoais',
-        volume: 'Volume de treinamento',
+        progresso: 'Meu Progresso',
         muscular: 'Mapa muscular',
       })) {
         await page.getByRole('tab', { name: label, exact: true }).click();
         await capture(page, `treinos-${name}`, width);
+        if (name === 'progresso')
+          await auditProgress({ page, width, capture, check });
         if (name === 'muscular')
           await auditMuscleMap({ page, width, capture, check });
       }

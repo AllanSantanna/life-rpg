@@ -11,7 +11,7 @@ oculta as ferramentas e conserva todos os dados.
 comandos puros, cálculos e componentes. A importação usa Fuse.js no navegador;
 não há banco, autenticação, recomendações automáticas de carga ou cronômetro.
 
-As sete abas usam navegação por teclado, seletores/calendários existentes e
+As cinco abas usam navegação por teclado, seletores/calendários existentes e
 formulários responsivos. O registro diário permanece disponível fora das abas.
 
 - **Minhas fichas:** nome, descrição, exercícios ordenáveis, séries e repetições
@@ -26,20 +26,69 @@ formulários responsivos. O registro diário permanece disponível fora das abas
 - **Histórico:** consulta, correção e exclusão confirmada de sessões. Cada sessão
   contém uma cópia do nome da ficha, exercícios, grupos musculares e planejamento.
   Editar/excluir fichas ou editar o catálogo não reescreve as sessões existentes.
-- **Evolução de cargas:** maior carga, mais repetições **com a mesma carga**, volume
-  válido ou RIR médio por sessão. Os filtros Semanal, Mensal e Anual correspondem
-  aos últimos 7, 30 e 365 dias, incluindo hoje. Só há pontos de sessões registradas;
-  não existem preenchimento de lacunas ou histórico inventado. Valores são
-  consultáveis por toque, mouse, Tab e setas. Os pontos seguem a ordem das sessões,
-  sem usar o espaçamento horizontal como duração entre treinos.
-- **Recordes pessoais:** maior carga, mais repetições por carga, maior volume de
-  uma série e melhor sessão por exercício. Não mistura exercícios diferentes.
-- **Volume de treinamento:** volume por exercício, sessão, últimos 7 e últimos
-  30 dias. Oferece consulta com aquecimento incluído.
+- **Meu Progresso:** Evolução, Recordes e Volume de treino numa única aba
+  ([detalhes](#meu-progresso)). Substitui as abas Evolução de cargas, Recordes
+  pessoais e Volume de treinamento, com os mesmos cálculos.
 - **Mapa muscular:** anatomia frontal/traseira segmentada incorporada do MuscleMap
   (MIT), com seleção por região, Esforço relativo e Recuperação estimada.
   [Métodos, evidências, mapeamento, créditos e limites](advanced/muscle-map/README.md).
   Somente leitura de sessões reais, sem alterar os registros ou o XP/Radar.
+
+## Meu Progresso
+
+Aba de [MyProgress](advanced/MyProgress.tsx), somente leitura das sessões, com
+regras puras em [progress.ts](advanced/progress.ts) sobre os cálculos de
+[calculations.ts](advanced/calculations.ts). Ordem: informação principal,
+comparação e detalhes opcionais. Explicações ficam nos “?” (`ContextHelp` /
+`HelpHeading`, o mesmo componente de Finanças); nome, valor, unidade,
+exercício e período continuam visíveis.
+
+**Séries válidas** (base de tudo, inalterada): séries `working` concluídas,
+com carga e repetições, em sessões concluídas até hoje (`consideredSets`).
+Aquecimento (`warmup`), séries não concluídas e sessões em andamento não
+contam. O modelo não tem séries de “reconhecimento” nem séries excluídas
+marcadas: uma série removida deixa de existir. Exercícios sem carga adicional
+são registrados com 0 kg; o peso corporal não é estimado.
+
+**Período:** o controle existente (7D, 1M, 3M, 6M, 1A; padrão 1M) vale para
+Evolução e Volume e aparece por extenso. Recordes usam todo o histórico.
+
+**Evolução:** seletor com os exercícios já treinados (o mais recente primeiro).
+**Antes × Agora** usa a série mais pesada (no empate, a de mais repetições) da
+primeira e da última sessão do período. A diferença só é declarada quando a
+comparação é coerente:
+
+| Situação                                                  | Resultado                            |
+| --------------------------------------------------------- | ------------------------------------ |
+| Mesma carga                                               | Diferença de repetições              |
+| Mais carga e repetições iguais ou maiores (ou o inverso)  | Diferença de carga                   |
+| Repetições na mesma faixa (até ±2, `REP_RANGE_TOLERANCE`) | Diferença de carga                   |
+| Repetições mais distantes em direções opostas             | “Sem comparação direta” (neutro)     |
+| Mesma carga e repetições                                  | “Mesma marca” (neutro)               |
+| Um único registro no período                              | “Continue registrando…”, sem gráfico |
+
+Melhora usa `--color-positive`; redução usa o tom moderado do pilar
+(`--color-workouts`), com texto descritivo, pois pode ser intencional. O gráfico
+principal (`ProgressChart`) mostra a maior carga de cada sessão, com datas,
+unidade e só pontos reais. “Outros indicadores” (recolhido) preserva repetições
+com a mesma carga, volume válido e RIR médio.
+
+**Recordes:** seção recolhível (`Disclosure`, fechada por padrão, com a
+contagem de exercícios e Mostrar/Ocultar), para a lista não ocupar a tela.
+Uma linha compacta por exercício, em ordem alfabética, com a **maior carga**
+registrada (série real; empate mantém a data mais antiga, como em
+`personalRecords`), repetições, data e treino de origem. Exercícios só com
+0 kg mostram “Sem carga” e o máximo de repetições. “Outras marcas” mantém maior
+volume em uma série, melhor sessão e mais repetições por carga. Não há 1RM nem
+outra estimativa, e recordes não dão XP; correções e exclusões recalculam tudo.
+
+**Volume de treino:** **séries válidas** em destaque e **carga movimentada**
+como complemento. A carga movimentada é a soma de carga × repetições das
+séries válidas (`volumeForDays`, o mesmo volume válido de antes, sem
+aquecimento), exibida em kg; 0 kg conta como série, mas não soma carga.
+“Detalhes do volume” preserva a opção de incluir aquecimento, o gráfico por
+dia e o volume por sessão e exercício (kg·rep). Os totais fixos de 7 e 30 dias
+foram substituídos pelo período selecionado (Semanal = 7 dias, Mensal = 30).
 
 ## Importação Rápida de Treinos
 

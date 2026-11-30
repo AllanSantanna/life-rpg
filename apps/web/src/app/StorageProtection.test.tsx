@@ -144,10 +144,12 @@ describe('proteção dos registros salvos', () => {
     // Reversível: restaurar devolve o bruto original (de novo protegido) e
     // guarda o estado novo como outra cópia.
     const fresh = localStorage.getItem(PLAYER_STORAGE_KEY)!;
+    // Cópias nas Configurações (rodapé da navegação lateral).
     fireEvent.click(
-      within(
-        screen.getByRole('navigation', { name: 'Navegação principal' }),
-      ).getByRole('button', { name: 'Perfil' }),
+      within(document.querySelector<HTMLElement>('.sidebar-footer')!).getByRole(
+        'button',
+        { name: 'Configurações' },
+      ),
     );
     const copies = screen.getByRole('region', {
       name: 'Cópias de segurança dos registros',

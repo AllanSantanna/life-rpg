@@ -85,7 +85,7 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   `.record-primary` e `.filter-button`. Reutilize em vez de excluir no clique.
 - Os três compartilham [useAnchoredPopover](../../apps/web/src/shared/components/useAnchoredPopover.ts)
   para portal, geometria, fechamento e movimento reduzido.
-- Confirmação com prévia (backup de dados no Perfil): o `DataBackup` reutiliza
+- Confirmação com prévia (Gerenciamento de dados nas Configurações): o `DataBackup` reutiliza
   `.strength-confirm`, `.record-primary` e `.filter-button` e o comportamento de
   foco de `ConfirmAction` (Cancelar focado, Escape cancela, foco volta ao gatilho).
   Não usa `ConfirmAction` porque a confirmação nasce da seleção de um arquivo e
@@ -100,21 +100,22 @@ largura, teclado, toque e contraste no celular.
 
 ## Painéis, navegação, tabelas e gráficos
 
-| Tipo                      | Reutilização ou referência                                                                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Painel genérico           | Classe `.panel`; não existe componente `Card`                                                                                                                 |
-| Indicador do dashboard    | [MetricCard](../../apps/web/src/shared/components/MetricCard.tsx)                                                                                             |
-| Linha compacta de valores | [Sparkline](../../apps/web/src/shared/components/Sparkline.tsx), usada por `MetricCard` quando `trend` tem série real; escala 0–100                           |
-| Título de seção           | [SectionHeading](../../apps/web/src/shared/components/SectionHeading.tsx)                                                                                     |
-| Barra com valor acessível | [ProgressBar](../../apps/web/src/shared/components/ProgressBar.tsx)                                                                                           |
-| Navegação principal       | [Navigation](../../apps/web/src/app/Navigation.tsx), botões com `aria-current`                                                                                |
-| Abas de treino            | [AdvancedWorkouts](../../apps/web/src/modules/workouts/advanced/AdvancedWorkouts.tsx), `tablist/tab/tabpanel` e teclado                                       |
-| Listas e resumos          | `.record-list` e `Summary` com `dl/dt/dd`                                                                                                                     |
-| Linhas de séries          | `SessionPanel`, grade CSS com grupos rotulados e cabeçalho visual; não é tabela HTML genérica                                                                 |
-| Gráfico financeiro        | [FinancialChart](../../apps/web/src/modules/finances/FinancialChart.tsx), modelo separado em `chartModel.ts`                                                  |
-| Cotação de ativos         | [MarketCharts](../../apps/web/src/modules/finances/MarketCharts.tsx): `PriceSparkline` no cartão e `MarketChart` com classes do `FinancialChart`              |
-| Radar                     | [EvolutionRadar](../../apps/web/src/modules/evolution/EvolutionRadar.tsx), SVG e valores acessíveis                                                           |
-| Evolução/volume de treino | [ProgressChart](../../apps/web/src/modules/workouts/advanced/ProgressChart.tsx) e [VolumeChart](../../apps/web/src/modules/workouts/advanced/VolumeChart.tsx) |
+| Tipo                      | Reutilização ou referência                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Painel genérico           | Classe `.panel`; não existe componente `Card`                                                                                                                                      |
+| Indicador do dashboard    | [MetricCard](../../apps/web/src/shared/components/MetricCard.tsx)                                                                                                                  |
+| Linha compacta de valores | [Sparkline](../../apps/web/src/shared/components/Sparkline.tsx), usada por `MetricCard` quando `trend` tem série real; escala 0–100                                                |
+| Título de seção           | [SectionHeading](../../apps/web/src/shared/components/SectionHeading.tsx)                                                                                                          |
+| Barra com valor acessível | [ProgressBar](../../apps/web/src/shared/components/ProgressBar.tsx)                                                                                                                |
+| Navegação principal       | [Navigation](../../apps/web/src/app/Navigation.tsx), botões com `aria-current`                                                                                                     |
+| Abas de treino            | [AdvancedWorkouts](../../apps/web/src/modules/workouts/advanced/AdvancedWorkouts.tsx), `tablist/tab/tabpanel` e teclado                                                            |
+| Listas e resumos          | `.record-list` e `Summary` com `dl/dt/dd`                                                                                                                                          |
+| Linhas de séries          | `SessionPanel`, grade CSS com grupos rotulados e cabeçalho visual; não é tabela HTML genérica                                                                                      |
+| Gráfico financeiro        | [FinancialChart](../../apps/web/src/modules/finances/FinancialChart.tsx), modelo separado em `chartModel.ts`                                                                       |
+| Pizza de distribuição     | [PieChart](../../apps/web/src/modules/finances/PieChart.tsx): pizza com legenda interativa e classes `.distribution-pie`; usada em Investimentos e nos Gráficos do mês da Carteira |
+| Cotação de ativos         | [MarketCharts](../../apps/web/src/modules/finances/MarketCharts.tsx): `PriceSparkline` no cartão e `MarketChart` com classes do `FinancialChart`                                   |
+| Radar                     | [EvolutionRadar](../../apps/web/src/modules/evolution/EvolutionRadar.tsx), SVG e valores acessíveis                                                                                |
+| Evolução/volume de treino | [ProgressChart](../../apps/web/src/modules/workouts/advanced/ProgressChart.tsx) e [VolumeChart](../../apps/web/src/modules/workouts/advanced/VolumeChart.tsx)                      |
 
 Não existe tabela compartilhada. Para novos dados tabulares, preserve semântica
 de cabeçalhos, leitura e rolagem; não transforme a grade de séries em padrão
@@ -226,6 +227,35 @@ da navegação (`Navigation` recebe o conteúdo como `children`):
 - Apresentação da primeira utilização: balão não modal com “Entendi”, que não
   rouba o foco nem aparece durante treino em andamento. A preferência fica em
   `life-rpg:quick-actions` (localStorage), fora do estado do jogador.
+- Pode ser ocultado em Configurações (“Mostrar Ações Rápidas”); ver
+  [Configurações](#configurações).
+
+## Configurações
+
+[SettingsPage](../../apps/web/src/app/settings/SettingsPage.tsx) é uma tela única
+(`/configuracoes`), igual no celular e no computador; só o acesso muda:
+
+- Abaixo de 1024 px: [SettingsEntry](../../apps/web/src/app/settings/SettingsEntry.tsx)
+  no Perfil (`.panel`, engrenagem `settings`, “Configurações” e seta). A barra
+  inferior continua com cinco abas; durante Configurações a aba Perfil fica
+  destacada (`data-settings-parent`) e “Voltar ao Perfil” (`.text-action`) e o
+  Voltar do sistema retornam pelo histórico.
+- A partir de 1024 px: item `.nav-item` com engrenagem em `.sidebar-footer`,
+  empurrado ao rodapé da navegação lateral por `margin-top: auto` (sem posição
+  absoluta), separado por um filete e com `aria-current="page"` quando aberto.
+  Fica disponível mesmo com Ações rápidas e Comando por voz ocultos. A
+  navegação lateral atual não tem modo recolhido.
+- Seção _Interface_: [SettingSwitch](../../apps/web/src/app/settings/SettingSwitch.tsx)
+  reutiliza `.strength-switch` (checkbox `role="switch"`, rótulo inteiro
+  clicável, descrição em `aria-describedby`). As preferências ficam em
+  `life-rpg:interface-settings` (localStorage versionado, padrão ativado, fora
+  do `PlayerState` e dos backups) e são aplicadas na hora.
+- Botões globais: sem nenhum ativo, `.global-actions` não é montado e o conteúdo
+  reserva só a barra (`pb-28`); com um, o grupo centraliza o botão único de
+  48 px. Desativar o Comando por voz desmonta o botão, cuja limpeza encerra a
+  escuta. Sem Ações rápidas, o diálogo de voz não oferece “Abrir ações rápidas”.
+- Seção _Gerenciamento de dados_: o mesmo `DataBackup` (exportar/importar) e
+  `StorageBackups` que ficavam no Perfil, sem outro formato de arquivo.
 
 ## Comando por voz
 
@@ -264,6 +294,8 @@ restritos ao módulo Finanças até que outra tela precise do mesmo contrato:
 | `InlineForm`         | Envolve um `RecordForm` aberto sob demanda: foca o primeiro campo e devolve o foco ao controle que o abriu   |
 | `DeleteConfirmation` | Exclusões financeiras via `FinancialConfirmation`, com “Confirmar exclusão” e cancelamento sem alterar dados |
 | `SwitchField`        | Interruptor de formulário financeiro sobre o padrão oficial `.strength-switch` (`role="switch"`)             |
+| `EssentialField`     | Classificação opcional da despesa com `CustomSelect` (Não informado, Essencial, Não essencial)               |
+| `CategoryField`      | Categoria por `CustomSelect`: mais usadas do tipo no topo, depois as categorias fixas                        |
 
 `Actions` aceita `cancel` para o rótulo do cancelamento (padrão “Cancelar edição”;
 formulários de criação usam “Cancelar”). A seta gira sem transição com

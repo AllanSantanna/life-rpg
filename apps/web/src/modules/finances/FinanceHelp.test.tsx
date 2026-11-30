@@ -250,16 +250,13 @@ describe('Ajuda contextual em Finanças', () => {
       within(form)
         .getAllByRole('button', { name: /^Ajuda sobre/ })
         .map((item) => item.getAttribute('aria-label'));
-    // Sem despesas anteriores não há atalhos de categoria nem sua ajuda.
+    // Categoria e classificação são seletores, sem ajuda própria.
     expect(helps()).toEqual(['Ajuda sobre repetir periodicamente']);
     selectOption(
       within(form).getByRole('combobox', { name: 'Tipo de movimentação' }),
       'Receita',
     );
-    expect(helps()).toEqual([
-      'Ajuda sobre categorias recentes',
-      'Ajuda sobre repetir periodicamente',
-    ]);
+    expect(helps()).toEqual(['Ajuda sobre repetir periodicamente']);
     fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }));
     financeTab('Investimentos');
     const operation = cardAction('Investimento CDB', 'Aportar em CDB');

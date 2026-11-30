@@ -1,14 +1,16 @@
 # Perfil e classes automáticas
 
 O Perfil contém nome editável, retrato por classe e estágio, classe, nível,
-XP/barra, Radar com atalho para Estatísticas e o botão **Explorar classes**. Também reúne _Backup de dados_ (exportar e importar
-arquivo; ver [backup manual](../../../../../docs/architecture/data-backup.md)) e
-as cópias de segurança dos registros. O mesmo `PlayerHeader` aparece no dashboard. A seção
+XP/barra, Radar com atalho para Estatísticas e o botão **Explorar classes**. No
+celular e no tablet, o Perfil dá acesso às **Configurações** (`/configuracoes`),
+que reúnem as preferências da interface, o _Gerenciamento de dados_ (exportar e
+importar arquivo; ver [backup manual](../../../../../docs/architecture/data-backup.md))
+e as cópias de segurança dos registros. O mesmo `PlayerHeader` aparece no dashboard. A seção
 **Conquistas** (`/perfil#conquistas`) fica após o nome, com progresso geral, medalhas em
 destaque e a galeria completa; o Início e Estatísticas mostram só o resumo. Ver
 [conquistas](../gamification/README.md#conquistas).
 
-As seções do Perfil (ficha, nome, backup e cópias) ficam em `.profile-page`,
+As seções do Perfil (ficha, nome, Configurações e Novidades) ficam em `.profile-page`,
 uma grade com o mesmo vão de 20 px (`--space-5`) das páginas dos pilares; a
 auditoria visual falha se duas seções encostarem.
 

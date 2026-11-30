@@ -9,14 +9,16 @@ classes, Quests, Finanças ou Treinos e reutiliza a
 
 ## Como usar
 
-**Exportar.** Perfil → _Backup de dados_ → **Exportar dados**. O app lê o
+**Exportar.** Configurações → _Gerenciamento de dados_ → **Exportar dados**.
+No celular, Configurações abre pela aba Perfil; no computador, pelo rodapé da
+navegação lateral. O app lê o
 snapshot confirmado no IndexedDB (nunca o estado em memória), gera
 `life-rpg-backup-AAAA-MM-DD.json` com a data civil local e inicia o download.
 A mensagem informa o nome e o total de registros. O arquivo contém dados
 pessoais e financeiros: guarde-o em local seguro.
 
-**Importar.** No outro dispositivo, Perfil → _Backup de dados_ → **Importar
-dados** e selecione o arquivo. O app valida o arquivo, mostra uma prévia
+**Importar.** No outro dispositivo, Configurações → _Gerenciamento de dados_ →
+**Importar dados** e selecione o arquivo. O app valida o arquivo, mostra uma prévia
 (jogador, data da exportação, versão e contagens por pilar) e pede confirmação
 com **Restaurar backup** ou **Cancelar** (Escape também cancela). Nada é gravado
 antes da confirmação.
@@ -93,15 +95,15 @@ Antes da prévia, em ordem: tamanho (até 25 MB), JSON legível, identificador,
 migração oficial quando antiga, `isPlayerState` completo e conferência do
 `summary`. Qualquer falha mostra a causa e não altera dados.
 
-| Situação                                        | Resultado                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------ |
-| `formatVersion` maior que 1                     | Bloqueado: atualizar o aplicativo                                  |
-| `payload.version` maior que 8                   | Bloqueado: atualizar o aplicativo                                  |
-| `payload.version` de 1 a 7                      | Migrado em memória por `migratePlayerState`, como na abertura      |
-| Envelope bruto `{ version, data }`              | Aceito como _cópia do armazenamento_ (arquivos baixados do Perfil) |
-| Outro `format`, lista, objeto sem identificação | Recusado como formato desconhecido                                 |
-| Soma ou contagens divergentes                   | Recusado como incompleto ou alterado                               |
-| Registros inválidos ou IDs duplicados           | Recusado pela validação do domínio                                 |
+| Situação                                        | Resultado                                                        |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| `formatVersion` maior que 1                     | Bloqueado: atualizar o aplicativo                                |
+| `payload.version` maior que 8                   | Bloqueado: atualizar o aplicativo                                |
+| `payload.version` de 1 a 7                      | Migrado em memória por `migratePlayerState`, como na abertura    |
+| Envelope bruto `{ version, data }`              | Aceito como _cópia do armazenamento_ (baixada nas Configurações) |
+| Outro `format`, lista, objeto sem identificação | Recusado como formato desconhecido                               |
+| Soma ou contagens divergentes                   | Recusado como incompleto ou alterado                             |
+| Registros inválidos ou IDs duplicados           | Recusado pela validação do domínio                               |
 
 Uma mudança futura no `PlayerState` exige nova versão do payload e migração
 (ver `storageContract.test.ts`); o envelope v1 continua válido. Mudança no
@@ -131,7 +133,7 @@ próprio envelope exige `formatVersion` 2 e leitura do v1.
 
 1. Falha, conflito ou cancelamento: os registros anteriores continuam ativos;
    a mensagem informa o que aconteceu. Repita a seleção do arquivo.
-2. Importação concluída com conteúdo indesejado: Perfil → _Cópias de segurança
+2. Importação concluída com conteúdo indesejado: Configurações → _Cópias de segurança
    dos registros_ → cópia _Antes de importar um backup_ → **Restaurar** (o
    estado atual também vira cópia) ou **Baixar**.
 3. "Backup restaurado, mas não foi possível reler": o commit ocorreu;
@@ -143,7 +145,8 @@ próprio envelope exige `formatVersion` 2 e leitura do v1.
 - Não há sincronização: alterações feitas depois da exportação em um dispositivo
   não aparecem no outro até um novo backup. Importar substitui tudo no destino.
 - O arquivo não é criptografado. Quem tiver o arquivo lê os dados.
-- Cópias de segurança e preferências visuais de Estatísticas não são transferidas.
+- Cópias de segurança, preferências visuais de Estatísticas e preferências da
+  interface (Configurações) não são transferidas.
 - O download depende do navegador; em alguns celulares o arquivo vai para a
   pasta de downloads sem diálogo. A seleção usa o seletor de arquivos do sistema.
 - A classe do personagem é reconciliada pela data atual ao abrir; restaurar em
@@ -156,7 +159,7 @@ próprio envelope exige `formatVersion` 2 e leitura do v1.
 - `app/backupFile.test.ts`: exportação completa, vazia e com milhares de
   registros; arquivos inválidos, corrompidos, futuros e alterados; migrações;
   ciclo exportar → importar → exportar; integridade financeira e de projeções.
-- `app/DataBackup.test.tsx`: interface no Perfil, download, prévia, cancelar,
+- `app/DataBackup.test.tsx`: interface nas Configurações, download, prévia, cancelar,
   Escape, restauração com cópia, conflito, falha e registros protegidos.
 - `app/usePlayerState.backup.test.tsx`: hook com repositório assíncrono.
 - `npm run audit:backup` ([audit-backup.mjs](../../scripts/audit-backup.mjs)):

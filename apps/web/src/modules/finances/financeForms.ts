@@ -1,6 +1,7 @@
 import type { RecordCommand } from '../records/types';
 import { formCents, formNumber, formText } from '../records/form';
 import { decimalToUnits, quantityTimesPriceCents } from './monetary';
+import { essentialFromForm } from './essentialExpenses';
 import {
   isMarketCategory,
   normalizeTicker,
@@ -115,12 +116,15 @@ function walletChoice(
 }
 
 export function movementFromForm(data: FormData, id: string): MoneyMovement {
+  const kind = formText(data, 'kind') === 'income' ? 'income' : 'expense';
+  const essential = kind === 'expense' ? essentialFromForm(data) : undefined;
   return {
     id,
-    kind: formText(data, 'kind') === 'income' ? 'income' : 'expense',
+    kind,
     description: formText(data, 'description'),
     amountCents: formCents(data, 'amount'),
     category: formText(data, 'category'),
+    ...(essential !== undefined ? { essential } : {}),
     ...(formText(data, 'accountId')
       ? { accountId: formText(data, 'accountId') }
       : {}),
