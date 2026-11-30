@@ -3989,61 +3989,69 @@ input.custom-date-picker__validation {
 .character-sheet > .player-banner {
   margin-bottom: 0;
 }
-.profile-settings {
+.profile-edit-page {
+  display: grid;
+  gap: var(--space-5);
   max-width: 640px;
-  padding: 24px;
+  min-width: 0;
 }
-.profile-name-form label {
+.profile-edit-back {
+  justify-self: start;
+}
+.profile-edit h2 {
+  margin: 0 0 var(--space-4);
+}
+.profile-edit-form {
+  display: grid;
+  gap: var(--space-5);
+}
+.profile-name-form label,
+.profile-gender__label {
   display: block;
   margin-bottom: 10px;
   font-size: 12px;
   color: #cbbac1;
 }
-.profile-name-form > div {
-  display: flex;
-  gap: 10px;
-}
 .profile-name-form input {
+  width: 100%;
   min-width: 0;
-  flex: 1;
   padding: 12px;
   border: 1px solid #4d303a;
   border-radius: 8px;
   background: #100d12;
   font-size: 14px;
 }
-.profile-save {
-  flex-shrink: 0;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid #b34248;
-  border-radius: 8px;
-  background: #70232c;
+.profile-name-form .record-error {
+  margin: var(--space-2) 0 0;
+}
+.profile-gender__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.profile-gender__options .filter-button {
+  min-width: 120px;
+}
+.profile-gender__hint {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-muted);
   font-size: 12px;
 }
-.profile-save:hover {
-  background-color: #79323a;
-}
 .profile-feedback {
-  margin-top: 8px;
+  margin: 0;
   color: #f2aba5;
   font-size: 12px;
 }
 .profile-feedback:empty {
-  margin: 0;
+  display: none;
 }
 .character-sheet button:focus-visible,
-.character-sheet input:focus-visible {
+.character-sheet input:focus-visible,
+.profile-edit-page button:focus-visible,
+.profile-edit-page input:focus-visible {
   outline: 2px solid #f9aaa0;
   outline-offset: 4px;
-}
-@media (max-width: 480px) {
-  .profile-settings {
-    padding: 20px;
-  }
-  .profile-name-form > div {
-    flex-direction: column;
-  }
 }
 
 /* Backup manual de dados (Configurações). Reutiliza .record-section, .record-hint,

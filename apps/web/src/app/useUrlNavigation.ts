@@ -6,6 +6,7 @@ export const viewPaths: Record<View, string> = {
   goals: '/quests',
   stats: '/estatisticas',
   profile: '/perfil',
+  profileEdit: '/perfil/editar',
   classes: '/perfil/classes',
   pillars: '/pilares',
   finances: '/financas',

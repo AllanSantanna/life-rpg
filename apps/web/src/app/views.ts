@@ -3,6 +3,7 @@ export type View =
   | 'home'
   | 'stats'
   | 'profile'
+  | 'profileEdit'
   | 'classes'
   | 'pillars'
   | 'finances'

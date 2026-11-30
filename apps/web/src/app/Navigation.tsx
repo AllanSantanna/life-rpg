@@ -12,7 +12,8 @@ const links: { id: View; label: string; icon: IconName; number: string }[] = [
   { id: 'profile', label: 'Perfil', icon: 'user', number: '05' },
 ];
 /**
- * Pilares agrupa as páginas dos pilares; Perfil agrupa a galeria de classes.
+ * Pilares agrupa as páginas dos pilares; Perfil agrupa a galeria de classes
+ * e Editar perfil.
  * Configurações pertence ao Perfil no celular (acesso pela aba Perfil); no
  * computador tem item próprio no rodapé da navegação lateral.
  */
@@ -20,7 +21,7 @@ function isActive(link: View, current: View) {
   return (
     current === link ||
     (link === 'pillars' && pillarViews.includes(current)) ||
-    (link === 'profile' && current === 'classes')
+    (link === 'profile' && (current === 'classes' || current === 'profileEdit'))
   );
 }
 export function Navigation({

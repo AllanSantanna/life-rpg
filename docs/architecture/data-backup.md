@@ -38,7 +38,7 @@ futura continua recusado:
 
 | Área                     | Conteúdo                                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Perfil e preferências    | `profile`, `character` (avatar e classe), `preferences` do Radar e de missões                        |
+| Perfil e preferências    | `profile` (inclui gênero), `character` (avatar e classe), `preferences` do Radar e de missões        |
 | Finanças e investimentos | Movimentações, investimentos, operações, contas, transferências, avaliações, cotações observadas     |
 | Treinos                  | Registros diários, `advancedWorkouts` (exercícios, fichas, sessões, rotação, apelidos de importação) |
 | Descanso e Conhecimento  | Sono e meta; livros e leituras                                                                       |

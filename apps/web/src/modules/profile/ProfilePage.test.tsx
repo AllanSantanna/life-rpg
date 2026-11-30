@@ -49,19 +49,84 @@ function train() {
     ),
   );
 }
+/** Perfil › Editar perfil, onde ficam o nome e o gênero. */
+function editProfile() {
+  nav('Perfil');
+  fireEvent.click(screen.getByRole('button', { name: 'Editar perfil' }));
+}
+const backToProfile = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar ao Perfil' }));
 const currentClass = () => screen.getByLabelText('Classe automática');
 const xp = () =>
   screen.getByRole('progressbar', { name: 'Experiência do jogador' });
 
 describe('perfil simples integrado', () => {
-  it('associa o erro de nome ao campo e preserva os dados ao rejeitar a edição', () => {
+  it('Editar perfil: botão na ficha, rota própria, nome e gênero salvos sem alterar o restante', () => {
     store(createInitialPlayerState());
     render(<App />);
     nav('Perfil');
+    // O nome saiu da página do Perfil.
+    expect(
+      screen.queryByRole('textbox', { name: 'Nome do jogador' }),
+    ).not.toBeInTheDocument();
+    const banner = screen.getByRole('region', { name: 'Resumo do jogador' });
+    fireEvent.click(
+      within(banner).getByRole('button', { name: 'Editar perfil' }),
+    );
+    expect(window.location.pathname).toBe('/perfil/editar');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Editar perfil' }),
+    ).toBeInTheDocument();
+    const group = screen.getByRole('group', { name: 'Gênero do personagem' });
+    const male = within(group).getByRole('button', { name: 'Homem' });
+    const female = within(group).getByRole('button', { name: 'Mulher' });
+    expect(male).toHaveAttribute('aria-pressed', 'false');
+    expect(female).toHaveAttribute('aria-pressed', 'false');
+    expect(group).toHaveAccessibleDescription(/Não informado/);
+    const before = saved();
+    fireEvent.click(female);
+    expect(female).toHaveAttribute('aria-pressed', 'true');
+    // Escolher não grava: só "Salvar perfil".
+    expect(saved().profile.gender).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Perfil salvo');
+    expect(saved().profile.gender).toBe('female');
+    expect(saved().records).toEqual(before.records);
+    expect(saved().character).toEqual(before.character);
+    fireEvent.click(male);
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
+    expect(saved().profile.gender).toBe('male');
+    // A aba Perfil continua destacada e o voltar retorna à ficha.
+    expect(
+      within(
+        screen.getByRole('navigation', { name: 'Navegação principal' }),
+      ).getByRole('button', { name: 'Perfil' }),
+    ).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao Perfil' }));
+    expect(window.location.pathname).toBe('/perfil');
+  });
+  it('abre Editar perfil pela URL com o gênero salvo selecionado', () => {
+    const state = createInitialPlayerState();
+    state.profile.gender = 'male';
+    store(state);
+    window.history.replaceState(null, '', '/perfil/editar');
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Homem' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      screen.getByRole('textbox', { name: 'Nome do jogador' }),
+    ).toHaveValue('Jogador');
+  });
+  it('associa o erro de nome ao campo e preserva os dados ao rejeitar a edição', () => {
+    store(createInitialPlayerState());
+    render(<App />);
+    editProfile();
     const before = localStorage.getItem(PLAYER_STORAGE_KEY);
     const input = screen.getByRole('textbox', { name: 'Nome do jogador' });
     fireEvent.change(input, { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar nome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Use um nome entre 1 e 40 caracteres.',
     );
@@ -71,7 +136,7 @@ describe('perfil simples integrado', () => {
     );
     expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBe(before);
     fireEvent.change(input, { target: { value: 'Lia' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar nome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(input).not.toHaveAttribute('aria-invalid');
     expect(saved().profile.name).toBe('Lia');
@@ -112,12 +177,13 @@ describe('perfil simples integrado', () => {
         <App />
       </StrictMode>,
     );
-    nav('Perfil');
+    editProfile();
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome do jogador' }), {
       target: { value: '  Lia da Lua  ' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar nome' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Nome salvo');
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Perfil salvo');
+    backToProfile();
     // O Perfil usa o retrato por classe/estágio; o avatar legado só fica nos dados.
     expect(
       screen.getByRole('img', { name: 'Avatar de Lia da Lua' }),
@@ -136,7 +202,7 @@ describe('perfil simples integrado', () => {
       screen.getByRole('img', { name: 'Avatar de Lia da Lua' }),
     ).toHaveAttribute('src', expect.stringContaining('aventureiro-nivel-1'));
     expect(saved().character.avatar).toBe('mage');
-    nav('Perfil');
+    editProfile();
     expect(
       screen.getByRole('textbox', { name: 'Nome do jogador' }),
     ).toHaveValue('Lia da Lua');
@@ -344,11 +410,12 @@ describe('perfil simples integrado', () => {
       throw new Error('quota');
     });
     render(<App />);
-    nav('Perfil');
+    editProfile();
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome do jogador' }), {
       target: { value: 'Lia' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar nome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
+    backToProfile();
     expect(
       screen.getByRole('img', { name: 'Avatar de Lia' }),
     ).toBeInTheDocument();

@@ -1,18 +1,36 @@
 # Perfil e classes automáticas
 
-O Perfil contém nome editável, retrato por classe e estágio, classe, nível,
-XP/barra, Radar com atalho para Estatísticas e o botão **Explorar classes**. No
+O Perfil contém a ficha (nome, retrato por classe e estágio, classe, nível,
+XP/barra e Radar com atalho para Estatísticas) e os botões **Editar perfil** e
+**Explorar classes**. No
 celular e no tablet, o Perfil dá acesso às **Configurações** (`/configuracoes`),
 que reúnem as preferências da interface, o _Gerenciamento de dados_ (exportar e
 importar arquivo; ver [backup manual](../../../../../docs/architecture/data-backup.md))
 e as cópias de segurança dos registros. O mesmo `PlayerHeader` aparece no dashboard. A seção
-**Conquistas** (`/perfil#conquistas`) fica após o nome, com progresso geral, medalhas em
+**Conquistas** (`/perfil#conquistas`) fica após a ficha, com progresso geral, medalhas em
 destaque e a galeria completa; o Início e Estatísticas mostram só o resumo. Ver
 [conquistas](../gamification/README.md#conquistas).
 
-As seções do Perfil (ficha, nome, Configurações e Novidades) ficam em `.profile-page`,
+As seções do Perfil (ficha, Conquistas, Configurações e Novidades) ficam em `.profile-page`,
 uma grade com o mesmo vão de 20 px (`--space-5`) das páginas dos pilares; a
 auditoria visual falha se duas seções encostarem.
+
+## Editar perfil
+
+**Editar perfil** (`ActionButton`, ícone `edit`, na ficha) abre `/perfil/editar`
+([ProfileEditPage](ProfileEditPage.tsx)), com “Voltar ao Perfil”; a aba Perfil
+continua como página atual. A tela reúne os dados pessoais do personagem e é o
+lugar das próximas personalizações:
+
+- **Nome do jogador:** 1 a 40 caracteres (`renameCharacter`); o erro fica
+  associado ao campo.
+- **Gênero do personagem:** Homem ou Mulher, em `.filter-button` com
+  `aria-pressed`/`.active` dentro de um grupo rotulado. Gravado em
+  `profile.gender` (`'male' | 'female' | null`); `null` significa não informado e
+  nunca é presumido. Por enquanto não muda retrato nem classe.
+
+Nada é gravado até **Salvar perfil** (`updateProfile`), que não altera registros,
+XP, classe ou Radar.
 
 `projectCharacter` usa os mesmos registros reais, confirmações históricas e
 `scorePeriod` do Radar. A classificação usa sempre os últimos **30 dias**, incluindo

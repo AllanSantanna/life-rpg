@@ -42,6 +42,9 @@ describe('rotas sob a base de publicação', () => {
       '/life-rpg/perfil/classes',
     );
     expect(viewFromPath('/perfil/classes')).toBe('classes');
+    expect(viewFromPath(appPath('/life-rpg/perfil/editar', '/life-rpg'))).toBe(
+      'profileEdit',
+    );
     expect(classFromPath('/perfil/classes')).toBeNull();
     expect(viewFromPath('/perfil/classes/guardiao')).toBe('classes');
     expect(classFromPath('/perfil/classes/guardiao/')).toBe('guardiao');

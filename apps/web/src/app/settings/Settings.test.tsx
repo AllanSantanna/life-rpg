@@ -112,7 +112,7 @@ describe('Acesso às Configurações', () => {
     expect(entry.querySelector('path')).toBeInTheDocument();
     // Demais elementos do Perfil preservados.
     expect(
-      screen.getByRole('textbox', { name: 'Nome do jogador' }),
+      screen.getByRole('button', { name: 'Editar perfil' }),
     ).toBeInTheDocument();
     fireEvent.click(entry);
     expect(window.location.pathname).toBe('/configuracoes');

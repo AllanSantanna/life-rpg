@@ -1,6 +1,8 @@
 import { BrandLogo } from '../shared/components/BrandLogo';
 import { ClassGallery } from '../modules/profile/ClassGallery';
 import { ProfilePage } from '../modules/profile/ProfilePage';
+import { ProfileEditPage } from '../modules/profile/ProfileEditPage';
+import { updateProfile } from '../modules/profile/character';
 import { realAttributes } from '../modules/gamification/realProgress';
 import { GoalsPage } from '../modules/goals/GoalsPage';
 import { GoalsSummary } from '../modules/goals/GoalsSummary';
@@ -73,6 +75,7 @@ const titles: Record<View, string> = {
   goals: 'Quests',
   stats: 'Sua evolução',
   profile: 'Seu personagem',
+  profileEdit: 'Editar perfil',
   classes: 'Classes do Life RPG',
   pillars: 'Quatro pilares da vida',
   finances: 'Finanças',
@@ -520,9 +523,9 @@ export function App() {
                   key={`profile-${dataEpoch}`}
                   state={state}
                   facts={facts}
-                  onChange={setState}
                   onOpenEvolution={() => navigate('stats')}
                   onExploreClasses={() => navigate('classes')}
+                  onEditProfile={() => navigate('profileEdit')}
                   highlightAchievements={section === 'conquistas'}
                 />
                 <SettingsEntry onOpen={() => navigate('settings')} />
@@ -530,6 +533,25 @@ export function App() {
                   <WhatsNewEntry onOpen={whatsNew.openManually} />
                 )}
               </div>
+            )}
+            {view === 'profileEdit' && (
+              <ProfileEditPage
+                key={`profile-edit-${dataEpoch}`}
+                profile={state.profile}
+                onSave={(changes) => {
+                  try {
+                    // Valida antes de gravar; o erro volta ao campo.
+                    updateProfile(state, changes);
+                    setState((previous) => updateProfile(previous, changes));
+                    return null;
+                  } catch (error) {
+                    return error instanceof Error
+                      ? error.message
+                      : 'Confira os dados do perfil.';
+                  }
+                }}
+                onBack={() => navigate('profile')}
+              />
             )}
             {view === 'settings' && (
               <SettingsPage

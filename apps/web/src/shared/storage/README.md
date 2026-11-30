@@ -178,9 +178,10 @@ Recordes, volumes e evolução são projeções; não existe crédito de XP avan
 A conclusão pode atualizar atomicamente o registro diário existente por data.
 Veja [Treinos](../../modules/workouts/README.md).
 
-## Modulação dos pilares e migração v8 → v9
+## Modulação, gênero do perfil e migração v8 → v9
 
-A v9 acrescenta `modules: { disabledPillars }`. A validação exige uma lista
+A v9 acrescenta `modules: { disabledPillars }` e `profile.gender`
+(`'male' | 'female' | null`). V1–v8 recebem `gender: null` (não informado). A validação exige uma lista
 única, só com pilares conhecidos e com ao menos um pilar ativo. V1–v8 migram em
 memória para o formato da v8 e recebem `disabledPillars: []` (quatro pilares
 ativos); nenhum outro campo é alterado. Como na v7 → v8, a abertura não regrava

@@ -144,11 +144,13 @@ async function appPage(context, data) {
   await page.locator('.app-shell').waitFor();
   return page;
 }
+/** Perfil › Editar perfil, onde fica o nome do jogador. */
 async function openProfile(page) {
   await page
     .getByRole('navigation', { name: 'Navegação principal' })
     .getByRole('button', { name: 'Perfil' })
     .click();
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await page.getByRole('textbox', { name: 'Nome do jogador' }).waitFor();
 }
 /**
@@ -493,7 +495,7 @@ try {
       const name = b.getByRole('textbox', { name: 'Nome do jogador' });
       await name.fill('Gravado na aba B');
       const previous = await readCanonical(b);
-      await b.getByRole('button', { name: 'Salvar nome' }).click();
+      await b.getByRole('button', { name: 'Salvar perfil' }).click();
       // A aba B precisa ter confirmado o commit antes da confirmação na aba A.
       const committed = JSON.parse(await waitForCommit(b, previous));
       assert.equal(committed.data.profile.name, 'Gravado na aba B');

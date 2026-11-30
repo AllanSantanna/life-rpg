@@ -335,7 +335,9 @@ ele está aberto; a barra da etapa fica oculta nesse estado.
 módulo Perfil e é renderizado por `PlayerHeader` na Visão geral (tamanho padrão)
 e no Perfil (`variant="profile"`, retrato ampliado e moldura dupla). Imagem sem
 corte, tokens existentes e espaço estável para evitar deslocamentos. O slot
-`actions` do cabeçalho recebe o `ActionButton` “Explorar classes”.
+`actions` do cabeçalho recebe os `ActionButton` “Editar perfil” (ícone `edit`,
+abre `/perfil/editar`) e “Explorar classes”. Em Editar perfil, a escolha de
+gênero usa `.filter-button` com `.active` e `aria-pressed` num grupo rotulado.
 
 [ClassGallery](../../apps/web/src/modules/profile/ClassGallery.tsx) apresenta as
 seis classes e as 24 cartas originais. Reutiliza `.text-action` (voltar e “Ver
