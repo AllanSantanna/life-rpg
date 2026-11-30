@@ -72,6 +72,27 @@ alternar Sim/Não ou mudar a meta recalcula as fontes. Posições iniciais, cota
 avaliações e transferências entre contas não geram XP. O gráfico semanal usa
 somente ações e missões reais datadas, sem saldo inicial ou demonstração.
 
+## Modulação dos pilares
+
+Em **Configurações › Pilares** o jogador desativa os pilares que não usa (por
+exemplo, só Finanças, ou só Treinos). Ao menos um pilar fica sempre ativo.
+
+| Efeito de um pilar desativado | Comportamento                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Interface                     | Atalhos, cartão do painel e classes apagados; a página mostra um aviso; Ações rápidas omitem o pilar |
+| Registros                     | Novos comandos do pilar são recusados no `App` (inclusive pelo Comando por voz); cotações continuam  |
+| XP                            | Dias qualificados e Quests do pilar (ou com métrica do pilar) não somam XP; os tetos não mudam       |
+| Radar e atributos             | O pilar não pontua; as fórmulas são as mesmas, apenas as fontes são filtradas                        |
+| Classe                        | A classe do pilar não pode ser atribuída; Mestre exige os quatro pilares ativos                      |
+| Dados existentes              | Preservados; reativar devolve o histórico às projeções, sem recompensa extra                         |
+
+XP é uma projeção: desativar um pilar retira dele também o XP já obtido enquanto
+estiver desativado, e reativar o restaura. Assim, o jogador nunca acumula mais
+XP do que os pilares que usa permitem. Conquistas não dão XP e continuam
+calculadas de todos os registros. A escolha é salva em `PlayerState.modules`
+(v9) e acompanha o backup. Regras em
+[pillarModules.ts](../apps/web/src/modules/records/pillarModules.ts).
+
 ## Radar e dados legados
 
 A fórmula existente permanece **70% esforço + 30% frequência**, com escala 0–100,
@@ -99,7 +120,7 @@ Não há desbloqueios iniciais nem bônus de XP.
 
 ## Persistência e migração
 
-Mesma chave `life-rpg:player-state`; a versão atual é **8** (histórico abaixo:
+Mesma chave `life-rpg:player-state`; a versão atual é **9** (histórico abaixo:
 introduzido na v3). V1/v2 válidas são migradas uma
 única vez, normalizando a origem de progresso e retirando dados demonstrativos.
 O perfil pessoal, preferências e todos os registros reais são preservados. Falhas

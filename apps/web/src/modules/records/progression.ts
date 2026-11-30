@@ -1,6 +1,6 @@
 import { isInitialPosition } from '../finances/initialPosition';
 import type { Mission, MissionCategory } from '../missions/types';
-import type { EffortActivity } from '../evolution/scoring';
+import { areas, type EffortActivity } from '../evolution/scoring';
 import { isDate } from './dates';
 import type { LifeRecords } from './types';
 import { daysBetween, shiftDate } from './dates';
@@ -92,13 +92,17 @@ export function realEfforts(
   }
   return [...days.values()];
 }
+/** `enabled`: pilares ativos na modulação; os demais não rendem XP. */
 export function recordReward(
   records: LifeRecords,
   missions: readonly Mission[],
   today: string,
+  enabled: readonly MissionCategory[] = areas,
 ) {
   return realEfforts(records, missions)
-    .filter((day) => day.qualifies && day.date <= today)
+    .filter(
+      (day) => day.qualifies && day.date <= today && enabled.includes(day.area),
+    )
     .reduce((sum, day) => sum + dailyRewards[day.area], 0);
 }
 /** O histórico opaco anterior é ignorado: o Radar usa somente origens verificáveis. */
@@ -107,9 +111,10 @@ export function projectEffortActivities(
   missions: readonly Mission[],
   records: LifeRecords,
   today: string,
+  enabled: readonly MissionCategory[] = areas,
 ): EffortActivity[] {
   return realEfforts(records, missions)
-    .filter((day) => day.date <= today)
+    .filter((day) => day.date <= today && enabled.includes(day.area))
     .map((day) => ({
       id: `${day.area}:${day.date}`,
       area: day.area,
