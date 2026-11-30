@@ -1,5 +1,5 @@
 import { FinanceHelp } from './FinanceHelp';
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useState } from 'react';
 import { Empty } from '../records/RecordUI';
 import type { LifeRecords } from '../records/types';
 import { money } from './calculations';
@@ -7,7 +7,7 @@ import { CategoryIcon } from './CategoryIcon';
 import { FinancialChart } from './FinancialChart';
 import { categoryLabel } from './investmentActions';
 import { categoryBreakdown, type CategoryBreakdown } from './categoryBreakdown';
-import { formatTenths, percentTenths, pieSlices } from './pieChart';
+import { PieChart } from './PieChart';
 import { investmentCategories } from './types';
 
 const chartKinds = [
@@ -97,69 +97,14 @@ function Notes({ rows }: { rows: CategoryBreakdown[] }) {
 const tone = (category: CategoryBreakdown['category']) =>
   investmentCategories.indexOf(category);
 
-type Category = CategoryBreakdown['category'];
-/** Toque seleciona sem passar por hover (não há ponteiro “sobre” no toque). */
-const previewable = (event: PointerEvent) => event.pointerType !== 'touch';
-
 /**
- * Distribuição do valor atual por categoria em pizza (setores até o centro).
+ * Distribuição do valor atual por categoria em pizza (`PieChart`).
  * Base única: o mesmo valor por investimento usado em “Valor dos
  * investimentos” (`investmentValue`); custo e saldo da Carteira não entram.
- * Percentuais em décimos pelo método dos maiores restos (somam 100,0%).
- *
- * Seleção (clique, toque ou teclado na legenda) e pré-visualização (hover do
- * mouse) são estados separados: ao tirar o mouse, volta a categoria
- * selecionada. O destaque fica numa camada sobreposta com uma cópia de cada
- * setor; só opacidade, escala e brilho mudam (transições CSS), sem
- * reconstruir o gráfico. Nenhum texto é desenhado sobre os setores.
  */
 function Distribution({ rows }: { rows: CategoryBreakdown[] }) {
   const id = useId();
-  const values = rows.map((row) => Math.max(0, row.value));
-  const tenths = percentTenths(values);
-  const slices = pieSlices(values);
-  const [selected, setSelected] = useState<Category>();
-  const [hovered, setHovered] = useState<Category>();
-  const indexOf = (category: Category | undefined) =>
-    category === undefined
-      ? -1
-      : rows.findIndex((row) => row.category === category);
-  // Seleção inicial: a maior fatia. Categorias que saem da lista voltam a ela.
-  const chosen =
-    indexOf(selected) >= 0 ? indexOf(selected) : (slices[0]?.index ?? 0);
-  const shown = indexOf(hovered) >= 0 ? indexOf(hovered) : chosen;
-  const current = rows[shown];
-  const total = values.reduce((sum, value) => sum + value, 0);
-  const legend = useRef<HTMLUListElement>(null);
-  const choose = (index: number) => setSelected(rows[index]?.category);
-  function onLegendKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const step =
-      event.key === 'ArrowDown' || event.key === 'ArrowRight'
-        ? 1
-        : event.key === 'ArrowUp' || event.key === 'ArrowLeft'
-          ? -1
-          : 0;
-    const next =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? rows.length - 1
-          : step
-            ? (index + step + rows.length) % rows.length
-            : -1;
-    if (next < 0) return;
-    event.preventDefault();
-    choose(next);
-    const buttons =
-      legend.current?.querySelectorAll<HTMLButtonElement>('button');
-    buttons?.[next]?.focus();
-  }
-  const shape = (slice: (typeof slices)[number], props: object) =>
-    slice.path ? (
-      <path d={slice.path} {...props} />
-    ) : (
-      <circle cx="100" cy="100" r="96" {...props} />
-    );
+  const total = rows.reduce((sum, row) => sum + Math.max(0, row.value), 0);
   return (
     <div className="panel record-section investment-chart distribution-pie">
       <h3 id={`${id}-title`}>Distribuição dos investimentos</h3>
@@ -169,136 +114,21 @@ function Distribution({ rows }: { rows: CategoryBreakdown[] }) {
           uma avaliação ou uma cotação.
         </Empty>
       ) : (
-        <div className="distribution-pie__body">
-          <div className="distribution-pie__figure">
-            <svg
-              viewBox="0 0 200 200"
-              role="img"
-              aria-labelledby={`${id}-title`}
-              aria-describedby={`${id}-summary`}
-              className="distribution-pie__svg"
-              data-slices={slices.length}
-              onPointerLeave={() => setHovered(undefined)}
-            >
-              <g className="distribution-pie__base">
-                {slices.map((slice) => {
-                  const row = rows[slice.index]!;
-                  return (
-                    <g key={row.category}>
-                      {shape(slice, {
-                        className: `distribution-pie__slice${slice.index === shown ? ' is-active' : ''}`,
-                        'data-tone': tone(row.category),
-                        'data-category': row.category,
-                        'data-selected': slice.index === chosen || undefined,
-                        onPointerEnter: (event: PointerEvent) => {
-                          if (previewable(event)) setHovered(row.category);
-                        },
-                        onClick: () => {
-                          setHovered(undefined);
-                          choose(slice.index);
-                        },
-                      })}
-                    </g>
-                  );
-                })}
-              </g>
-              {/* Camada de destaque: cópias fixas dos setores, por cima. */}
-              <g className="distribution-pie__highlights" aria-hidden="true">
-                {slices.map((slice) => {
-                  const row = rows[slice.index]!;
-                  return (
-                    <g key={row.category}>
-                      {shape(slice, {
-                        className: 'distribution-pie__glow',
-                        'data-tone': tone(row.category),
-                        'data-glow': row.category,
-                        'data-on': slice.index === shown || undefined,
-                      })}
-                    </g>
-                  );
-                })}
-              </g>
-            </svg>
-            <p id={`${id}-summary`} className="sr-only">
-              {rows
-                .map(
-                  (row, index) =>
-                    `${categoryLabel(row.category)}: ${money(values[index]!)}, ${formatTenths(tenths[index]!)}`,
-                )
-                .join('; ')}
-              .
-            </p>
-          </div>
-          <div className="distribution-pie__side">
-            {current && (
-              <p
-                className="distribution-pie__detail"
-                data-tone={tone(current.category)}
-                aria-live="polite"
-              >
-                {/* Nova montagem por categoria: entrada curta, sem atraso. */}
-                <span
-                  key={current.category}
-                  className="distribution-pie__detail-content"
-                >
-                  <strong>
-                    {categoryLabel(current.category)}
-                    {current.reference && ' *'}
-                  </strong>
-                  <span>
-                    {money(values[shown]!)} · {formatTenths(tenths[shown]!)}
-                  </span>
-                </span>
-              </p>
-            )}
-            <ul
-              ref={legend}
-              className="distribution-pie__legend"
-              aria-label="Categorias da distribuição"
-              onPointerLeave={() => setHovered(undefined)}
-            >
-              {rows.map((row, index) => (
-                <li key={row.category}>
-                  <button
-                    type="button"
-                    data-tone={tone(row.category)}
-                    data-shown={index === shown || undefined}
-                    aria-pressed={index === chosen}
-                    tabIndex={index === chosen ? 0 : -1}
-                    onPointerEnter={(event) => {
-                      if (previewable(event.nativeEvent))
-                        setHovered(row.category);
-                    }}
-                    onClick={() => {
-                      setHovered(undefined);
-                      choose(index);
-                    }}
-                    onFocus={() => choose(index)}
-                    onKeyDown={(event) => onLegendKey(event, index)}
-                  >
-                    <span
-                      className="distribution-pie__swatch"
-                      data-tone={tone(row.category)}
-                      aria-hidden="true"
-                    />
-                    <span className="distribution-pie__name">
-                      <CategoryIcon category={row.category} />
-                      {categoryLabel(row.category)}
-                      {row.reference && ' *'}
-                    </span>
-                    <span className="distribution-pie__value">
-                      {values[index]! > 0
-                        ? `${money(values[index]!)} · ${formatTenths(tenths[index]!)}`
-                        : row.unpriced
-                          ? 'Valor pendente'
-                          : `${money(0)} · 0%`}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <PieChart
+          titleId={`${id}-title`}
+          legendLabel="Categorias da distribuição"
+          rows={rows.map((row) => ({
+            key: row.category,
+            label: `${categoryLabel(row.category)}${row.reference ? ' *' : ''}`,
+            summaryLabel: categoryLabel(row.category),
+            value: Math.max(0, row.value),
+            tone: tone(row.category),
+            icon: <CategoryIcon category={row.category} />,
+            ...(row.value <= 0 && row.unpriced
+              ? { valueText: 'Valor pendente' }
+              : {}),
+          }))}
+        />
       )}
       <Notes rows={rows} />
     </div>
