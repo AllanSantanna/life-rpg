@@ -132,7 +132,10 @@ const topics = {
           Repetir abre uma nova movimentação com os mesmos dados e a data de
           hoje; nada é salvo até você confirmar.
         </li>
-        <li>Editar altera o registro; Excluir pede confirmação.</li>
+        <li>
+          Editar abre o formulário no próprio item e confirma quando a alteração
+          é salva; Excluir pede confirmação.
+        </li>
         <li>
           A pesquisa procura na descrição e na categoria, sem diferenciar
           acentos, e se soma aos filtros de tipo e categoria.

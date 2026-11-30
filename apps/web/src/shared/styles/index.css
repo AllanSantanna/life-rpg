@@ -1935,6 +1935,22 @@
 .finance-inline-form {
   min-width: 0;
 }
+/* Histórico: edição e aviso dentro do próprio item, em linha inteira. */
+.finance-history__edit,
+.finance-history__notice {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.finance-history__notice {
+  margin: 0;
+  font-size: 13px;
+}
+.finance-history__notice--saved {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-positive);
+}
 /* Ações rápidas de receita/despesa: mesmos ActionButton, quebram no celular. */
 .finance-quick-actions {
   display: flex;

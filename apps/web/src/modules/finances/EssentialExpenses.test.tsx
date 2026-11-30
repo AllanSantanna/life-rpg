@@ -5,6 +5,7 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../../app/App';
 import {
@@ -20,7 +21,9 @@ import {
   upcomingPanel,
 } from '../../test/finances';
 import { selectOption } from '../../test/selectOption';
-import { isLifeRecords } from '../records/commands';
+import { applyRecordCommand, isLifeRecords } from '../records/commands';
+import type { SaveOutcome } from '../records/types';
+import { FinancesPage } from './FinancesPage';
 import {
   categoryOptions,
   EXPENSE_CATEGORIES,
@@ -450,5 +453,87 @@ describe('Seções recolhidas da Carteira', () => {
     expect(
       within(budget).getByRole('button', { name: 'Definir limite' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Edição no histórico de movimentações', () => {
+  const original = movement('m1', 'expense', 8000, 'Mercado', '2026-11-10');
+
+  it('abre o formulário dentro do item e confirma a edição', async () => {
+    seed({ movements: [original] });
+    const history = movementHistory();
+    const edit = within(history).getByRole('button', {
+      name: 'Editar Registro m1',
+    });
+    fireEvent.click(edit);
+    expect(edit).toHaveAttribute('aria-expanded', 'true');
+    const item = edit.closest('li')!;
+    const form = within(item).getByRole('form', {
+      name: 'Editar movimentação',
+    });
+    // Nada abre no topo da Carteira.
+    expect(
+      within(
+        screen.getByRole('region', { name: 'Visão geral financeira' }),
+      ).queryByRole('form'),
+    ).toBeNull();
+    fill(form, 'Descrição', 'Mercado do mês');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Salvar movimentação' }),
+    );
+    expect(within(history).queryByRole('form')).toBeNull();
+    const status = await within(history).findByRole('status');
+    expect(status).toHaveTextContent('Movimentação atualizada com sucesso.');
+    expect(status.closest('li')).toHaveTextContent('Mercado do mês');
+    expect(stored().records.movements).toEqual([
+      { ...original, description: 'Mercado do mês' },
+    ]);
+  });
+
+  it('cancelar fecha o formulário do item sem alterar nem anunciar sucesso', () => {
+    seed({ movements: [original] });
+    const history = movementHistory();
+    fireEvent.click(
+      within(history).getByRole('button', { name: 'Editar Registro m1' }),
+    );
+    fireEvent.click(
+      within(history).getByRole('button', { name: 'Cancelar edição' }),
+    );
+    expect(within(history).queryByRole('form')).toBeNull();
+    expect(within(history).queryByRole('status')).toBeNull();
+    expect(stored().records.movements).toEqual([original]);
+  });
+
+  it('mostra a falha de gravação no item, sem anunciar sucesso', async () => {
+    function Harness({ outcome }: { outcome: SaveOutcome }) {
+      const [records, setRecords] = useState({
+        ...createInitialPlayerState().records,
+        movements: [original],
+      });
+      return (
+        <FinancesPage
+          records={records}
+          today={today}
+          onCommand={(command) => {
+            setRecords((previous) =>
+              applyRecordCommand(previous, command, today),
+            );
+            return null;
+          }}
+          whenSaved={() => Promise.resolve(outcome)}
+        />
+      );
+    }
+    render(<Harness outcome="failed" />);
+    const history = movementHistory();
+    fireEvent.click(
+      within(history).getByRole('button', { name: 'Editar Registro m1' }),
+    );
+    fireEvent.click(
+      within(history).getByRole('button', { name: 'Salvar movimentação' }),
+    );
+    const alert = await within(history).findByRole('alert');
+    expect(alert).toHaveTextContent(/A gravação não foi confirmada/);
+    expect(within(history).queryByText(/atualizada com sucesso/)).toBeNull();
   });
 });

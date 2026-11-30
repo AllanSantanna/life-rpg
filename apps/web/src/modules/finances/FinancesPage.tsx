@@ -35,6 +35,7 @@ export function FinancesPage({
   records,
   today,
   onCommand,
+  whenSaved,
   quoteError = '',
   quoteStale = false,
   usdError = '',
@@ -164,7 +165,9 @@ export function FinancesPage({
       <MovementsPanel
         key={managementRevision}
         records={records}
+        today={today}
         month={month}
+        whenSaved={whenSaved}
         onEdit={openMovement}
         run={run}
         onDelete={setPendingDeletion}

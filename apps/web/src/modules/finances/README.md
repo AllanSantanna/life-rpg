@@ -35,7 +35,8 @@ cadastro, escolha, edição ou exclusão de contas, nem saldo inicial obrigatór
 ao abrir Finanças, a aba Carteira mostra **Saldo disponível**, **Receitas do mês**,
 **Despesas do mês** e **Resultado mensal**, com os botões **Adicionar receita** e
 **Adicionar despesa**. Um clique abre o formulário (`MovementForm`) com o tipo
-já escolhido, sem campo de conta. Editar no histórico abre o mesmo formulário.
+já escolhido, sem campo de conta. Editar no histórico abre o mesmo formulário
+dentro do próprio item.
 
 A carteira é a conta `principal` (`WALLET_ID` em `ledger.ts`). Registros novos são
 gravados **sem `accountId`**, que já significava “conta principal”. Nenhum
@@ -580,7 +581,12 @@ comando ou formato de armazenamento mudou com a reorganização.
    listas aparecem ao abrir. Abrem sozinhos quando há aviso operacional:
    ocorrência vencida nas recorrências ou limite em atenção/ultrapassado no
    orçamento.
-6. **Histórico de movimentações** recolhido por padrão, aberto por um clique,
+6. **Histórico de movimentações** recolhido por padrão, aberto por um clique.
+   **Editar** abre `MovementForm` dentro do próprio item (`aria-expanded` no
+   botão), não no topo da página; depois de salvar, o item mostra
+   “Movimentação atualizada com sucesso.” (`role="status"`, some em 6 s) só
+   quando `whenSaved` confirma a gravação. Falha de gravação aparece no item
+   como alerta. O histórico segue
    com **Pesquisar no histórico** como primeiro campo dentro dele
    (`Disclosure`); filtros e paginação são mantidos ao recolher e reabrir. O Período é o mesmo mês dos
    indicadores (um único seletor, sem duplicação). Tipo fica à vista

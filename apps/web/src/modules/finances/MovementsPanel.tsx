@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '../../shared/components/Icon';
 import { CustomSelect } from '../../shared/components/CustomSelect';
 import { plural } from '../../shared/lib/plural';
 import { displayDate } from '../records/dates';
@@ -10,7 +11,12 @@ import {
   Field,
   RecordForm,
 } from '../records/RecordUI';
-import type { RecordCommand, RecordPageProps } from '../records/types';
+import type {
+  RecordCommand,
+  RecordPageProps,
+  SaveOutcome,
+} from '../records/types';
+import { saveErrorMessages } from '../records/useConfirmedCommand';
 import { money } from './calculations';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { Disclosure } from '../../shared/components/Disclosure';
@@ -246,14 +252,21 @@ const kindFilters: readonly { value: KindFilter; label: string }[] = [
  * histórico. “Internas” lista, somente para consulta, os aportes e retiradas que
  * movimentaram a Carteira (gerenciados na aba Investimentos), sem misturá-los
  * às receitas e despesas. Reutiliza os comandos de movimentação.
+ *
+ * Editar abre o mesmo `MovementForm` dentro do próprio item. O aviso de
+ * sucesso só aparece depois que `whenSaved` confirma a gravação; uma falha de
+ * gravação é mostrada no item, como alerta.
  */
 export function MovementsPanel({
   records,
+  today,
   month,
   onEdit,
   run,
   onDelete,
-}: Pick<RecordPageProps, 'records'> & {
+  whenSaved,
+}: Pick<RecordPageProps, 'records' | 'today'> & {
+  whenSaved?: RecordPageProps['whenSaved'] | undefined;
   month: string;
   onEdit: (draft: MovementDraft) => void;
   run: (command: RecordCommand) => string | null;
@@ -313,9 +326,45 @@ export function MovementsPanel({
   );
   const count = internal ? operations.length : items.length;
   const searching = deferredQuery.trim();
-  const edit = (id: string) => {
-    const item = records.movements.find((value) => value.id === id);
-    if (item) onEdit({ id, kind: item.kind });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    id: string;
+    text: string;
+    error?: boolean;
+  } | null>(null);
+  const mounted = useRef(true);
+  // Remarca na montagem: o StrictMode desmonta e remonta os efeitos.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  // O aviso de sucesso some sozinho; o de falha fica até outra ação.
+  useEffect(() => {
+    if (!notice || notice.error) return;
+    const timer = window.setTimeout(() => setNotice(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  const toggleEdit = (id: string) => {
+    setNotice(null);
+    setEditingId((current) => (current === id ? null : id));
+  };
+  /** Aplica a edição e anuncia o resultado só após confirmar a gravação. */
+  const runEdit = (id: string) => (command: RecordCommand) => {
+    const error = run(command);
+    if (!error)
+      void (whenSaved?.() ?? Promise.resolve<SaveOutcome>('saved')).then(
+        (outcome) => {
+          if (!mounted.current) return;
+          setNotice(
+            outcome === 'saved'
+              ? { id, text: 'Movimentação atualizada com sucesso.' }
+              : { id, text: saveErrorMessages[outcome], error: true },
+          );
+        },
+      );
+    return error;
   };
   /** Repetir: nova movimentação com os dados de origem e a data de hoje. */
   const repeat = (item: MoneyMovement) =>
@@ -463,8 +512,9 @@ export function MovementsPanel({
                   </button>
                   <button
                     type="button"
-                    onClick={() => edit(item.id)}
+                    onClick={() => toggleEdit(item.id)}
                     aria-label={`Editar ${item.description}`}
+                    aria-expanded={editingId === item.id}
                   >
                     Editar
                   </button>
@@ -483,6 +533,34 @@ export function MovementsPanel({
                     Excluir
                   </button>
                 </div>
+                {editingId === item.id && (
+                  <div className="finance-history__edit">
+                    <MovementForm
+                      records={records}
+                      today={today}
+                      draft={{ id: item.id, kind: item.kind }}
+                      run={runEdit(item.id)}
+                      onClose={() => setEditingId(null)}
+                    />
+                  </div>
+                )}
+                {notice?.id === item.id &&
+                  (notice.error ? (
+                    <p
+                      className="record-error finance-history__notice"
+                      role="alert"
+                    >
+                      {notice.text}
+                    </p>
+                  ) : (
+                    <p
+                      className="finance-history__notice finance-history__notice--saved"
+                      role="status"
+                    >
+                      <Icon name="check" size={16} />
+                      {notice.text}
+                    </p>
+                  ))}
               </li>
             ))}
       </ul>
