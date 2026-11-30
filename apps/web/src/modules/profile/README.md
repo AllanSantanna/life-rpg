@@ -26,7 +26,7 @@ lugar das próximas personalizações:
   associado ao campo.
 - **Gênero do personagem:** Homem ou Mulher, em `.filter-button` com
   `aria-pressed`/`.active` dentro de um grupo rotulado. Gravado em
-  `profile.gender` (`'male' | 'female' | null`); `null` significa não informado e
+  `profile.gender` (`'male' | 'female' | null`, opcional); ausente ou `null` significa não informado e
   nunca é presumido. Por enquanto não muda retrato nem classe.
 
 Nada é gravado até **Salvar perfil** (`updateProfile`), que não altera registros,

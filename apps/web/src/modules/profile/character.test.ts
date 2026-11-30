@@ -90,7 +90,8 @@ describe('perfil simples e migração sem perda de progresso', () => {
     ).toBe(false);
     const { gender: _gender, ...withoutGender } = state.profile;
     void _gender;
-    expect(isPlayerState({ ...state, profile: withoutGender })).toBe(false);
+    // v9 gravada antes do campo existir: válida, gênero não informado.
+    expect(isPlayerState({ ...state, profile: withoutGender })).toBe(true);
   });
   it('valida e normaliza nome sem alterar os demais dados', () => {
     const state = populated();

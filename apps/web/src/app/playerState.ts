@@ -240,9 +240,13 @@ function isV8PlayerState(value: unknown): value is V8PlayerState {
     isCharacterState(value.character)
   );
 }
-/** Presente e válido na v9; `null` significa não informado. */
+/** Opcional na v9; ausente ou `null` significa não informado. */
 function isGender(value: unknown) {
-  return value === null || playerGenders.some((gender) => gender === value);
+  return (
+    value === undefined ||
+    value === null ||
+    playerGenders.some((gender) => gender === value)
+  );
 }
 export function isPlayerState(value: unknown): value is PlayerState {
   return (

@@ -105,6 +105,24 @@ describe('perfil simples integrado', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Voltar ao Perfil' }));
     expect(window.location.pathname).toBe('/perfil');
   });
+  it('v9 gravada antes do gênero abre sem aviso de proteção e salva o gênero', () => {
+    const state = createInitialPlayerState();
+    delete (state.profile as { gender?: unknown }).gender;
+    store(state);
+    window.history.replaceState(null, '', '/perfil/editar');
+    render(<App />);
+    expect(
+      screen.queryByText(/Registros salvos protegidos/),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mulher' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mulher' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
+    expect(saved().profile.gender).toBe('female');
+    expect(saved().records).toEqual(state.records);
+  });
   it('abre Editar perfil pela URL com o gênero salvo selecionado', () => {
     const state = createInitialPlayerState();
     state.profile.gender = 'male';

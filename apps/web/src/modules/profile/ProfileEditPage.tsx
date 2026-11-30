@@ -28,7 +28,7 @@ export function ProfileEditPage({
 }) {
   const id = useId();
   const [name, setName] = useState(profile.name);
-  const [gender, setGender] = useState(profile.gender);
+  const [gender, setGender] = useState(profile.gender ?? null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   function submit(event: FormEvent) {

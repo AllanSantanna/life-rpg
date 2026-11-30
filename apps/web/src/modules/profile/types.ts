@@ -14,6 +14,9 @@ export interface LegacyPlayerProfile {
   focus: string;
 }
 export interface PlayerProfile extends LegacyPlayerProfile {
-  /** Acrescentado na v9; versões anteriores migram como não informado. */
-  gender: PlayerGender | null;
+  /**
+   * Acrescentado na v9. `null` ou ausente = não informado: estados v9 gravados
+   * antes do campo existir continuam válidos, sem migração.
+   */
+  gender?: PlayerGender | null;
 }

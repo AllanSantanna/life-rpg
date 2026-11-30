@@ -181,7 +181,8 @@ Veja [Treinos](../../modules/workouts/README.md).
 ## Modulação, gênero do perfil e migração v8 → v9
 
 A v9 acrescenta `modules: { disabledPillars }` e `profile.gender`
-(`'male' | 'female' | null`). V1–v8 recebem `gender: null` (não informado). A validação exige uma lista
+(`'male' | 'female' | null`). V1–v8 recebem `gender: null` (não informado). O gênero é opcional: um estado v9
+gravado antes do campo existir continua válido, sem cair na proteção. A validação exige uma lista
 única, só com pilares conhecidos e com ao menos um pilar ativo. V1–v8 migram em
 memória para o formato da v8 e recebem `disabledPillars: []` (quatro pilares
 ativos); nenhum outro campo é alterado. Como na v7 → v8, a abertura não regrava
