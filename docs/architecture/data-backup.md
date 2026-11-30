@@ -30,8 +30,11 @@ offline quando o aplicativo já está disponível offline.
 
 ## O que entra no backup
 
-O payload é o `PlayerState` completo, versão 8, exatamente como está no
-canônico `state/current`:
+O payload é o `PlayerState` completo, versão 9, exatamente como está no
+canônico `state/current`. Um canônico de versão anterior que ainda não foi
+regravado (a abertura não regrava; a primeira ação grava a v9) é exportado já
+migrado para a v9 pelas migrações oficiais; conteúdo inválido ou de versão
+futura continua recusado:
 
 | Área                     | Conteúdo                                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------------------- |
@@ -40,6 +43,7 @@ canônico `state/current`:
 | Treinos                  | Registros diários, `advancedWorkouts` (exercícios, fichas, sessões, rotação, apelidos de importação) |
 | Descanso e Conhecimento  | Sono e meta; livros e leituras                                                                       |
 | Quests e histórico       | `goals` (itens e atualizações), `missionEvents` e campos legados normalizados                        |
+| Modulação                | `modules` (pilares desativados nas Configurações)                                                    |
 
 XP, nível, Radar, atributos e conquistas são **projeções** recalculadas desses
 registros; por isso são restaurados sem serem gravados à parte.
