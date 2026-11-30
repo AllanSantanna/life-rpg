@@ -6,6 +6,8 @@ import {
   isPillarEnabled,
   type PillarModules,
 } from '../../modules/records/pillarModules';
+import { useState } from 'react';
+import { StatusDialog } from '../../shared/components/StatusDialog';
 import { SettingSwitch } from './SettingSwitch';
 
 const descriptions: Record<MissionCategory, string> = {
@@ -28,6 +30,8 @@ export function PillarModulesSettings({
   onChange: (pillar: MissionCategory, enabled: boolean) => void;
 }) {
   const lastActive = enabledPillars(modules).length === 1;
+  /** Pilar que o jogador tentou desativar sendo o último ativo. */
+  const [refused, setRefused] = useState<MissionCategory | null>(null);
   return (
     <section
       className="panel record-section settings-section"
@@ -42,19 +46,17 @@ export function PillarModulesSettings({
       <div className="settings-list">
         {areas.map((pillar) => {
           const checked = isPillarEnabled(modules, pillar);
-          const locked = checked && lastActive;
           return (
             <SettingSwitch
               key={pillar}
               label={pillar}
-              description={
-                locked
-                  ? 'Mantenha ao menos um pilar ativo.'
-                  : descriptions[pillar]
-              }
+              description={descriptions[pillar]}
               checked={checked}
-              disabled={locked}
-              onChange={(enabled) => onChange(pillar, enabled)}
+              onChange={(enabled) => {
+                // O interruptor é controlado: recusado, continua ligado.
+                if (!enabled && checked && lastActive) setRefused(pillar);
+                else onChange(pillar, enabled);
+              }}
             />
           );
         })}
@@ -63,6 +65,15 @@ export function PillarModulesSettings({
         <p className="settings-section__hint" role="note">
           A classe Mestre exige os quatro pilares ativos.
         </p>
+      )}
+      {refused && (
+        <StatusDialog
+          tone="warning"
+          title="Mantenha ao menos um pilar ativo"
+          message={`${refused} é o único pilar ativo. O Life RPG precisa de pelo menos um pilar ativado. Ative outro pilar antes de desativar ${refused}.`}
+          primary={{ label: 'Entendi', onClick: () => setRefused(null) }}
+          onClose={() => setRefused(null)}
+        />
       )}
     </section>
   );

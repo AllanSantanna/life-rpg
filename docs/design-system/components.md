@@ -145,7 +145,8 @@ de Treinos e na personalização de Estatísticas. Não crie outro estilo de swi
 - [StatusDialog](../../apps/web/src/shared/components/StatusDialog.tsx): diálogo
   modal compartilhado para **revisar** uma operação antes de executá-la
   (`tone="review"`, ícone `clipboard`) e **confirmar** que ela foi concluída
-  (`tone="success"`, ícone `check`). Props: título, mensagem, `summary`
+  (`tone="success"`, ícone `check`), ou **avisar** que uma ação foi recusada
+  (`tone="warning"`, ícone `lock`, só a ação “Entendi”). Props: título, mensagem, `summary`
   (`dl` com rótulo e valor reais), conteúdo opcional (avisos com
   `.status-dialog__notice`), `error` (`role="alert"`), ação principal com
   `ActionButton` e secundária com `.filter-button`, `busy` (botões desabilitados,
@@ -256,8 +257,9 @@ da navegação (`Navigation` recebe o conteúdo como `children`):
   escuta. Sem Ações rápidas, o diálogo de voz não oferece “Abrir ações rápidas”.
 - Seção _Pilares_ (modulação):
   [PillarModulesSettings](../../apps/web/src/app/settings/PillarModulesSettings.tsx)
-  reutiliza o mesmo `SettingSwitch`, um por pilar. O interruptor do último pilar
-  ativo fica `disabled`, com o motivo na descrição. Diferente da seção
+  reutiliza o mesmo `SettingSwitch`, um por pilar. Tentar desativar o último
+  pilar ativo abre um `StatusDialog` `tone="warning"` (“Mantenha ao menos um
+  pilar ativo”, ação “Entendi”) e o interruptor continua ligado. Diferente da seção
   _Interface_, a escolha fica no `PlayerState` (`modules`), porque altera XP e
   classe ([regras](../four-pillars.md#modulação-dos-pilares)).
 - Pilar desativado na interface: atributo `data-pillar-disabled` (tons de cinza

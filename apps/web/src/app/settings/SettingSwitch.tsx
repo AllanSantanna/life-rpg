@@ -9,14 +9,11 @@ export function SettingSwitch({
   label,
   description,
   checked,
-  disabled = false,
   onChange,
 }: {
   label: string;
   description: string;
   checked: boolean;
-  /** Bloqueia a troca (ex.: último pilar ativo); a descrição explica o motivo. */
-  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const hint = useId();
@@ -32,7 +29,6 @@ export function SettingSwitch({
         aria-label={label}
         aria-describedby={hint}
         checked={checked}
-        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <span aria-hidden="true" className="strength-switch-track" />

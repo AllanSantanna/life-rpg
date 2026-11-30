@@ -83,16 +83,28 @@ describe('Configurações › Pilares', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('mantém ao menos um pilar ativo', () => {
+  it('avisa ao tentar desativar o último pilar ativo e o mantém ligado', () => {
     open('/configuracoes');
     fireEvent.click(toggle('Finanças'));
     fireEvent.click(toggle('Descanso'));
     fireEvent.click(toggle('Conhecimento'));
+    expect(toggle('Treinos')).toBeEnabled();
+    // Clique ou teclado: no navegador o interruptor recebe o foco.
+    toggle('Treinos').focus();
+    fireEvent.click(toggle('Treinos'));
+    // Aviso no lugar da troca: o último pilar continua ativo.
+    const dialog = screen.getByRole('dialog', {
+      name: 'Mantenha ao menos um pilar ativo',
+    });
+    expect(dialog).toHaveAccessibleDescription(/Treinos é o único pilar ativo/);
     expect(toggle('Treinos')).toBeChecked();
-    expect(toggle('Treinos')).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Entendi' }));
     expect(
-      screen.getByText('Mantenha ao menos um pilar ativo.'),
-    ).toBeInTheDocument();
+      screen.queryByRole('dialog', {
+        name: 'Mantenha ao menos um pilar ativo',
+      }),
+    ).not.toBeInTheDocument();
+    expect(toggle('Treinos')).toHaveFocus();
     expect(stored().modules).toEqual({
       disabledPillars: ['Finanças', 'Descanso', 'Conhecimento'],
     });
