@@ -13,7 +13,12 @@ import {
   PLAYER_STORAGE_VERSION,
   type PlayerState,
 } from '../../app/playerState';
-import { movementHistory, newMovementForm } from '../../test/finances';
+import {
+  budgetPanel,
+  movementHistory,
+  newMovementForm,
+  upcomingPanel,
+} from '../../test/finances';
 import { selectOption } from '../../test/selectOption';
 import { isLifeRecords } from '../records/commands';
 import {
@@ -317,9 +322,7 @@ describe('Despesas essenciais pela Carteira', () => {
     expect(stored().records.finance!.recurrences).toEqual([
       expect.objectContaining({ category: 'Saúde', essential: true }),
     ]);
-    const upcoming = screen.getByRole('region', {
-      name: 'Próximas movimentações',
-    });
+    const upcoming = upcomingPanel();
     fireEvent.click(
       within(upcoming).getByRole('button', {
         name: 'Confirmar pagamento de Plano de saúde, 20/11/2026',
@@ -417,5 +420,35 @@ describe('Gráficos do mês', () => {
     expect(legendText('Categorias das receitas')).toEqual([
       'SalárioR$ 10,00 · 100%',
     ]);
+  });
+});
+
+describe('Seções recolhidas da Carteira', () => {
+  it('mostra só o título de Próximas movimentações e Orçamento até abrir', () => {
+    seed();
+    for (const name of [
+      'Próximas movimentações',
+      'Orçamento mensal · 11/2026',
+    ]) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    }
+    expect(screen.queryByText(/Nenhuma recorrência cadastrada/)).toBeNull();
+    expect(screen.queryByText(/Nenhum limite definido/)).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Nova recorrência' }),
+    ).toBeNull();
+    expect(
+      within(upcomingPanel()).getByText(/Nenhuma recorrência cadastrada/),
+    ).toBeInTheDocument();
+    const budget = budgetPanel('11/2026');
+    expect(
+      within(budget).getByText(/Nenhum limite definido/),
+    ).toBeInTheDocument();
+    expect(
+      within(budget).getByRole('button', { name: 'Definir limite' }),
+    ).toBeInTheDocument();
   });
 });

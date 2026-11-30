@@ -572,9 +572,15 @@ comando ou formato de armazenamento mudou com a reorganização.
    sem conta. Na edição, a data e o `accountId` originais são preservados.
 3. Gráfico `FinancialChart` sempre visível, iniciando em **Saldo disponível**. Seu
    intervalo (Semanal/Mensal/Anual) é próprio e independente do Período.
-4. **Próximas movimentações** (recorrências) e **Orçamento mensal**, descritos
-   em “Produtividade, recorrências, orçamento e vínculo com a Carteira”.
-5. **Histórico de movimentações** recolhido por padrão, aberto por um clique,
+4. **Gráficos do mês** (`MonthCharts`), logo abaixo do gráfico de evolução.
+5. **Próximas movimentações** (recorrências) e **Orçamento mensal**, descritos
+   em “Produtividade, recorrências, orçamento e vínculo com a Carteira”. Ambos
+   são `Disclosure` recolhidos por padrão: fechados, mostram só o título e a
+   ajuda; mensagens de vazio, ações (“Nova recorrência”, “Definir limite”) e
+   listas aparecem ao abrir. Abrem sozinhos quando há aviso operacional:
+   ocorrência vencida nas recorrências ou limite em atenção/ultrapassado no
+   orçamento.
+6. **Histórico de movimentações** recolhido por padrão, aberto por um clique,
    com **Pesquisar no histórico** como primeiro campo dentro dele
    (`Disclosure`); filtros e paginação são mantidos ao recolher e reabrir. O Período é o mesmo mês dos
    indicadores (um único seletor, sem duplicação). Tipo fica à vista

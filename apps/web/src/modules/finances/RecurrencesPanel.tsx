@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { ActionButton } from '../../shared/components/ActionButton';
-import { HelpHeading } from '../../shared/components/ContextHelp';
 import { FinanceHelp, FormHelp } from './FinanceHelp';
 import { CustomDatePicker } from '../../shared/components/CustomDatePicker';
 import { CustomSelect } from '../../shared/components/CustomSelect';
@@ -97,16 +96,15 @@ export function RecurrencesPanel({
     });
   };
   return (
-    <section
+    // Recolhida por padrão (só o título); abre sozinha com ocorrências
+    // vencidas, para o aviso operacional continuar visível.
+    <Disclosure
+      title="Próximas movimentações"
+      help={<FinanceHelp topic="upcoming" />}
       className="panel record-section finance-upcoming"
-      aria-labelledby="finance-upcoming-title"
+      defaultOpen={overdue > 0}
     >
       <div className="finance-section-head">
-        <HelpHeading
-          id="finance-upcoming-title"
-          title="Próximas movimentações"
-          help={<FinanceHelp topic="upcoming" />}
-        />
         <ActionButton
           icon="plus"
           onClick={() => {
@@ -333,7 +331,7 @@ export function RecurrencesPanel({
           </ul>
         </Disclosure>
       )}
-    </section>
+    </Disclosure>
   );
 }
 

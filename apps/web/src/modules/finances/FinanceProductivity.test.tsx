@@ -14,11 +14,13 @@ import {
   type PlayerState,
 } from '../../app/playerState';
 import {
+  budgetPanel,
   cardAction,
   confirmDeletion,
   financeTab,
   movementHistory,
   newMovementForm,
+  upcomingPanel,
 } from '../../test/finances';
 import { selectOption } from '../../test/selectOption';
 import { recordReward } from '../records/progression';
@@ -469,9 +471,7 @@ describe('Recorrências e orçamento pela Carteira', () => {
     ]);
     expect(records.movements).toHaveLength(2);
     expect(figure('Saldo disponível')).toBe(money(288000));
-    const upcoming = screen.getByRole('region', {
-      name: 'Próximas movimentações',
-    });
+    const upcoming = upcomingPanel();
     expect(within(upcoming).getByText(/vence em 20\/11/)).toBeInTheDocument();
     // A previsão não altera o saldo.
     expect(figure('Saldo disponível')).toBe(money(288000));
@@ -503,9 +503,7 @@ describe('Recorrências e orçamento pela Carteira', () => {
 
   it('mostra o consumo do orçamento com alerta de 80% e atualiza ao excluir', () => {
     seed({ movements: history });
-    const budget = screen.getByRole('region', {
-      name: 'Orçamento mensal · 11/2026',
-    });
+    const budget = budgetPanel('11/2026');
     expect(
       within(budget).getByText(/Nenhum limite definido/),
     ).toBeInTheDocument();
