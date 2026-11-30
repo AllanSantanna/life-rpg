@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # Histórico completo para comparar com a versão publicada anterior.
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -32,6 +34,14 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run format:check
+      # Somente na publicação (push na main): compara com o commit publicado
+      # antes deste push e exige decisão sobre as Novidades da versão. Não
+      # roda em pull requests nem altera o catálogo (docs/product/release-notes.md).
+      - name: Verificar Novidades da versão
+        if: github.event_name == 'push'
+        env:
+          RELEASE_NOTES_BASE: ${{ github.event.before }}
+        run: npm run release-notes:check
       # Sem .env no runner e sem secrets: o build não recebe credenciais, e o
       # modo pages zera VITE_API_URL (cotações da B3 ficam indisponíveis).
       - run: npm run build:pages

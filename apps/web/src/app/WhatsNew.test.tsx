@@ -17,6 +17,11 @@ import {
 import { latestRelease } from './whats-new/releases';
 import { WHATS_NEW_KEY } from './whats-new/whatsNewPreference';
 
+const latestTitles = () =>
+  latestRelease()!.groups.flatMap((group) =>
+    group.items.map((item) => item.title),
+  );
+
 /**
  * Fluxo completo das Novidades da versão no App, com perfis sintéticos.
  * A janela abre após uma breve espera (800 ms), então os casos usam timers
@@ -90,8 +95,9 @@ describe('Novidades da versão no App', () => {
       { name: 'Novidades da versão' },
       WAIT,
     );
-    expect(within(dialog).getByText('Ações rápidas')).toBeVisible();
-    expect(within(dialog).getByText('Comandos por voz')).toBeVisible();
+    // Conteúdo da entrada mais recente do catálogo, qualquer que seja.
+    for (const title of latestTitles())
+      expect(within(dialog).getAllByText(title)[0]).toBeVisible();
     // Exibida, ainda não fechada: nada registrado.
     expect(seen()).toBeNull();
     const before = personalData();
@@ -206,7 +212,7 @@ describe('Novidades da versão no App', () => {
     open.focus();
     fireEvent.click(open);
     const dialog = screen.getByRole('dialog', { name: 'Novidades da versão' });
-    expect(within(dialog).getByText('Finanças reorganizadas')).toBeVisible();
+    expect(within(dialog).getAllByText(latestTitles()[0]!)[0]).toBeVisible();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Começar a usar' }),
     );

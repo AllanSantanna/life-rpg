@@ -85,7 +85,7 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   `.record-primary` e `.filter-button`. Reutilize em vez de excluir no clique.
 - Os três compartilham [useAnchoredPopover](../../apps/web/src/shared/components/useAnchoredPopover.ts)
   para portal, geometria, fechamento e movimento reduzido.
-- Confirmação com prévia (backup de dados no Perfil): o `DataBackup` reutiliza
+- Confirmação com prévia (Gerenciamento de dados nas Configurações): o `DataBackup` reutiliza
   `.strength-confirm`, `.record-primary` e `.filter-button` e o comportamento de
   foco de `ConfirmAction` (Cancelar focado, Escape cancela, foco volta ao gatilho).
   Não usa `ConfirmAction` porque a confirmação nasce da seleção de um arquivo e
@@ -226,6 +226,35 @@ da navegação (`Navigation` recebe o conteúdo como `children`):
 - Apresentação da primeira utilização: balão não modal com “Entendi”, que não
   rouba o foco nem aparece durante treino em andamento. A preferência fica em
   `life-rpg:quick-actions` (localStorage), fora do estado do jogador.
+- Pode ser ocultado em Configurações (“Mostrar Ações Rápidas”); ver
+  [Configurações](#configurações).
+
+## Configurações
+
+[SettingsPage](../../apps/web/src/app/settings/SettingsPage.tsx) é uma tela única
+(`/configuracoes`), igual no celular e no computador; só o acesso muda:
+
+- Abaixo de 1024 px: [SettingsEntry](../../apps/web/src/app/settings/SettingsEntry.tsx)
+  no Perfil (`.panel`, engrenagem `settings`, “Configurações” e seta). A barra
+  inferior continua com cinco abas; durante Configurações a aba Perfil fica
+  destacada (`data-settings-parent`) e “Voltar ao Perfil” (`.text-action`) e o
+  Voltar do sistema retornam pelo histórico.
+- A partir de 1024 px: item `.nav-item` com engrenagem em `.sidebar-footer`,
+  empurrado ao rodapé da navegação lateral por `margin-top: auto` (sem posição
+  absoluta), separado por um filete e com `aria-current="page"` quando aberto.
+  Fica disponível mesmo com Ações rápidas e Comando por voz ocultos. A
+  navegação lateral atual não tem modo recolhido.
+- Seção _Interface_: [SettingSwitch](../../apps/web/src/app/settings/SettingSwitch.tsx)
+  reutiliza `.strength-switch` (checkbox `role="switch"`, rótulo inteiro
+  clicável, descrição em `aria-describedby`). As preferências ficam em
+  `life-rpg:interface-settings` (localStorage versionado, padrão ativado, fora
+  do `PlayerState` e dos backups) e são aplicadas na hora.
+- Botões globais: sem nenhum ativo, `.global-actions` não é montado e o conteúdo
+  reserva só a barra (`pb-28`); com um, o grupo centraliza o botão único de
+  48 px. Desativar o Comando por voz desmonta o botão, cuja limpeza encerra a
+  escuta. Sem Ações rápidas, o diálogo de voz não oferece “Abrir ações rápidas”.
+- Seção _Gerenciamento de dados_: o mesmo `DataBackup` (exportar/importar) e
+  `StorageBackups` que ficavam no Perfil, sem outro formato de arquivo.
 
 ## Comando por voz
 

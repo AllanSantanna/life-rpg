@@ -12,6 +12,7 @@ export const viewPaths: Record<View, string> = {
   workouts: '/treinos',
   rest: '/descanso',
   knowledge: '/conhecimento',
+  settings: '/configuracoes',
 };
 const navigationEvent = 'life-rpg:navigate';
 /**

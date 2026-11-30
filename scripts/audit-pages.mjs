@@ -189,9 +189,30 @@ async function nav(page, name) {
     .getByRole('button', { name })
     .click();
 }
+/**
+ * Backup nas Configurações: rodapé da navegação lateral no computador; no
+ * celular, pela aba Perfil.
+ */
+async function openSettings(page) {
+  const footer = page
+    .locator('.sidebar-footer')
+    .getByRole('button', { name: 'Configurações' });
+  // Em janelas baixas, o balão de primeira utilização das Ações rápidas cobre
+  // o rodapé da navegação lateral até ser dispensado.
+  const intro = page.locator('.quick-actions__intro');
+  if (await intro.isVisible())
+    await intro.getByRole('button', { name: 'Entendi', exact: true }).click();
+  if (await footer.isVisible()) await footer.click();
+  else {
+    await nav(page, 'Perfil');
+    await page.locator('.settings-entry').click();
+  }
+  const section = page.getByRole('region', { name: 'Gerenciamento de dados' });
+  await section.waitFor();
+  return section;
+}
 async function importBackup(page, path) {
-  await nav(page, 'Perfil');
-  const section = page.getByRole('region', { name: 'Backup de dados' });
+  const section = await openSettings(page);
   const chooser = page.waitForEvent('filechooser');
   await section.getByRole('button', { name: 'Importar dados' }).click();
   await (await chooser).setFiles(path);
@@ -378,15 +399,17 @@ try {
   await scenario(
     'links diretos e recarga sem fallback do servidor permanecem em /life-rpg/',
     async (context) => {
-      const page = await open(context, 'perfil');
-      await page.getByRole('region', { name: 'Backup de dados' }).waitFor();
+      const page = await open(context, 'configuracoes');
+      await page
+        .getByRole('region', { name: 'Gerenciamento de dados' })
+        .waitFor();
       await nav(page, 'Quests');
       assert.equal(new URL(page.url()).pathname, `${BASE}quests`);
       await page.reload();
       await page.locator('.app-shell').waitFor();
       assert.equal(new URL(page.url()).pathname, `${BASE}quests`);
       await page.goBack();
-      assert.equal(new URL(page.url()).pathname, `${BASE}perfil`);
+      assert.equal(new URL(page.url()).pathname, `${BASE}configuracoes`);
       await nav(page, 'Início');
       assert.equal(new URL(page.url()).pathname, BASE);
     },
@@ -495,7 +518,9 @@ try {
     async (context) => {
       const page = await open(context);
       await importBackup(page, backupPath);
-      const section = page.getByRole('region', { name: 'Backup de dados' });
+      const section = page.getByRole('region', {
+        name: 'Gerenciamento de dados',
+      });
       const pending = page.waitForEvent('download');
       await section.getByRole('button', { name: 'Exportar dados' }).tap();
       const download = await pending;

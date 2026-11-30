@@ -102,7 +102,7 @@ export function StorageNotice({
         </button>
         <ConfirmAction
           label="Começar do zero guardando uma cópia"
-          detail="Uma cópia verificada dos registros atuais será guardada neste navegador antes de iniciar um jogador novo. Ela pode ser baixada ou restaurada depois, em Perfil."
+          detail="Uma cópia verificada dos registros atuais será guardada neste navegador antes de iniciar um jogador novo. Ela pode ser baixada ou restaurada depois, em Configurações."
           confirmLabel="Guardar cópia e começar do zero"
           onConfirm={() => {
             returnToContent.current = true;

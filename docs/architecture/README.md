@@ -73,7 +73,7 @@ continua nas preferências descartáveis e na classificação dos formatos hist�
 Veja [persistência transacional](transactional-persistence.md).
 
 Não há backend de dados do jogador nem sincronização entre dispositivos. A
-transferência é manual, por arquivo: o Perfil exporta o canônico confirmado e
+transferência é manual, por arquivo: Configurações exporta o canônico confirmado e
 importa por restauração completa, transacional e com cópia do estado anterior
 ([backup manual](data-backup.md)).
 Ausente, inválido, incompatível e indisponível são estados diferentes. Conteúdo

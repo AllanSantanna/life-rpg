@@ -185,6 +185,31 @@ No relatório final, informe branch e base, arquivos alterados, verificações,
 commits com hashes, estado do Git, trabalho preexistente preservado e pendências.
 Apresente o resultado local e aguarde autorização para publicação ou integração.
 
+## Preparar uma publicação
+
+**Atualizar Novidades da versão faz parte do processo de publicação, não do
+processo de desenvolvimento.** Branches de funcionalidade não alteram o catálogo
+(salvo tarefas do próprio sistema de novidades), e nenhum commit ou Pull Request
+vira uma release por si só. Quando o usuário autorizar publicação, merge ou
+deploy na `main` (que publica no GitHub Pages), quem prepara a publicação,
+normalmente o Codex, segue o [guia de Novidades da versão](../product/release-notes.md)
+e completa, antes do commit final de publicação:
+
+- [ ] Identificar a última versão publicada.
+- [ ] Comparar os commits e alterações que serão publicados
+      (`git log --oneline --no-merges <publicada>..HEAD`).
+- [ ] Identificar novidades relevantes para os usuários.
+- [ ] Atualizar o catálogo de releases uma única vez para a publicação, se
+      necessário, ou registrar em `docs/product/release-notes-decision.json`
+      que não há novidade perceptível.
+- [ ] Verificar se a janela aparecerá somente uma vez para essa versão.
+- [ ] Executar os testes e auditorias, inclusive `npm run release-notes:check`.
+- [ ] Prosseguir com merge e deploy somente após as verificações.
+
+O deploy da `main` (`pages.yml`) repete `release-notes:check` contra o commit
+publicado anteriormente. Ele só confirma que houve uma decisão; não escreve nem
+altera o catálogo e não roda durante o desenvolvimento ou em pull requests.
+
 ## Integrar à main somente com autorização
 
 Publicar, abrir PR, integrar e excluir branch são operações distintas; não deduza
@@ -192,7 +217,8 @@ autorização para uma a partir de outra. Não faça merge ou rebase, em qualque
 branch, sem autorização explícita. Force push permanece proibido.
 
 Após a autorização correspondente, confira novamente remoto, branch, status,
-diff, commits e verificações. Para publicar, use push normal da branch da tarefa;
+diff, commits, verificações e o checklist de
+[preparação da publicação](#preparar-uma-publicação). Para publicar, use push normal da branch da tarefa;
 se for rejeitado, investigue sem forçar. Abra o PR com base `main` somente quando
 autorizado. Integre apenas alterações verificadas, com revisão e CI conferidos,
 pelo fluxo aprovado no repositório. Não implemente correções diretamente na `main`.

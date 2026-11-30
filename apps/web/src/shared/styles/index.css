@@ -4038,7 +4038,7 @@ input.custom-date-picker__validation {
   }
 }
 
-/* Backup manual de dados (Perfil). Reutiliza .record-section, .record-hint,
+/* Backup manual de dados (Configurações). Reutiliza .record-section, .record-hint,
    ActionButton e a confirmação inline .strength-confirm. */
 .data-backup {
   max-width: 880px;
@@ -4623,7 +4623,7 @@ input.custom-date-picker__validation {
 }
 .strength-tabs {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   overflow: visible;
   padding-bottom: 18px;
@@ -5295,7 +5295,7 @@ input.custom-date-picker__validation {
     border-radius: 13px;
   }
   .strength-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
   }
   .strength-tabs button {

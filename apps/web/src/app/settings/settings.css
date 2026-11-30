@@ -1,0 +1,136 @@
+/*
+ * Configurações. No computador o item fica no rodapé da navegação lateral,
+ * empurrado pela margem automática da coluna flexível (sem posição absoluta).
+ * No celular e no tablet o acesso fica no Perfil e a aba Perfil permanece
+ * destacada enquanto a tela está aberta.
+ */
+.sidebar-footer {
+  display: none;
+}
+.settings-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-foreground);
+  text-align: left;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+.settings-entry:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+.settings-entry:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.settings-entry__icon {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-focus);
+}
+.settings-entry__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.settings-entry__text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-entry__text small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.settings-entry__chevron {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+/* Mesmo vão entre seções do Perfil e dos pilares; largura do backup. */
+.settings-page {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 880px;
+  min-width: 0;
+}
+.settings-back {
+  justify-self: start;
+}
+.settings-section h2 {
+  margin: 0 0 var(--space-2);
+}
+.settings-list {
+  display: grid;
+}
+/* Linha inteira clicável, com alvo de toque confortável. */
+.settings-switch {
+  min-height: 64px;
+  padding: var(--space-3) 0;
+}
+.settings-switch + .settings-switch {
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-foreground) 7%, transparent);
+}
+.settings-switch > span:first-child {
+  min-width: 0;
+}
+.settings-section .record-error {
+  margin: var(--space-3) 0 0;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: var(--space-4);
+  }
+  /* Separação das opções principais e das Ações rápidas. */
+  .sidebar-footer::before {
+    content: '';
+    margin-bottom: var(--space-4);
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-foreground) 7%, transparent);
+  }
+  /* No computador o destaque é do item Configurações, não da aba Perfil. */
+  .nav-item.active[data-settings-parent] {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: var(--color-muted);
+  }
+  .nav-item.active[data-settings-parent]:hover {
+    color: var(--color-foreground);
+    background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+  }
+  .settings-entry,
+  .settings-back {
+    display: none;
+  }
+}
+
+/* Sem Ações rápidas nem Comando por voz, o Início no celular reserva só a
+   navegação inferior (mesmo valor de pb-28), como as demais páginas. */
+@media (max-width: 639px) {
+  .app-shell[data-floating-actions='none'].view-home main {
+    padding-bottom: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-entry,
+  .settings-switch .strength-switch-track,
+  .settings-switch .strength-switch-track::after {
+    transition: none;
+  }
+}

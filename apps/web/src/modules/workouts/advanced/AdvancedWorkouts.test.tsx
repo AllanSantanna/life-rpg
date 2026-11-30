@@ -45,6 +45,12 @@ const toggle = () =>
   fireEvent.click(screen.getByRole('switch', { name: 'Modo Avançado' }));
 const tab = (name: string) =>
   fireEvent.click(screen.getByRole('tab', { name }));
+/** Recordes ficam recolhidos por padrão em Meu Progresso. */
+function openRecords() {
+  const toggle = screen.getByRole('button', { name: 'Recordes' });
+  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  return within(screen.getByRole('region', { name: 'Recordes' }));
+}
 const button = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }));
 /** Finalização em duas etapas: revisão, confirmação e aviso após gravar. */
@@ -115,9 +121,11 @@ describe('musculação opcional na aplicação real', () => {
       false,
     );
     expect(saved().records.workouts).toHaveLength(1);
-    tab('Recordes pessoais');
+    tab('Meu Progresso');
     expect(
-      screen.getByText(/Seus recordes aparecerão após a primeira série válida/),
+      openRecords().getByText(
+        /Seus recordes aparecerão após a primeira série válida/,
+      ),
     ).toBeInTheDocument();
     fireEvent.click(
       within(screen.getByRole('form', { name: 'Treinou hoje?' })).getByRole(
@@ -145,7 +153,7 @@ describe('musculação opcional na aplicação real', () => {
       screen.queryByRole('tablist', { name: 'Musculação' }),
     ).not.toBeInTheDocument();
     toggle();
-    expect(screen.getAllByRole('tab')).toHaveLength(7);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
     expect(
       screen.getByRole('form', { name: 'Treinou hoje?' }),
     ).toBeInTheDocument();
@@ -313,12 +321,15 @@ describe('musculação opcional na aplicação real', () => {
   it('mostra somente pontos reais, permite consultar valores por toque/teclado e filtra RIR e repetições por carga', () => {
     const state = seeded();
     state.records.advancedWorkouts!.sessions = [
+      testSession('zero', '2026-11-10', [testSet('z', 15, 10)]),
       testSession('one', today, [testSet('s', 20, 10, 'working', 0)]),
     ];
     open(state);
-    tab('Evolução de cargas');
+    tab('Meu Progresso');
     expect(
-      screen.getByRole('group', { name: 'Maior carga: 1 ponto registrado' }),
+      screen.getByRole('group', {
+        name: 'Maior carga por sessão: 2 pontos registrados',
+      }),
     ).toBeInTheDocument();
     const point = screen.getByRole('button', {
       name: '13/11/2026 · Treino A: 20 kg',
@@ -327,32 +338,23 @@ describe('musculação opcional na aplicação real', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('20 kg');
     fireEvent.focus(point);
     expect(screen.getByRole('tooltip')).toHaveTextContent('13/11/2026');
-    selectOption(
-      screen.getByRole('combobox', { name: 'Indicador de evolução' }),
-      'RIR médio',
-    );
-    fireEvent.click(
-      screen.getByRole('button', { name: '13/11/2026 · Treino A: 0 RIR' }),
-    );
-    expect(screen.getByRole('tooltip')).toHaveTextContent('0 RIR');
-    selectOption(
-      screen.getByRole('combobox', { name: 'Indicador de evolução' }),
-      'Repetições com a mesma carga',
-    );
+    expect(screen.getByText('+5 kg')).toBeInTheDocument();
+    // Indicadores avançados preservados em “Outros indicadores”.
+    button('Outros indicadores');
     expect(
       screen.getByRole('combobox', { name: 'Carga para comparar repetições' }),
     ).toHaveTextContent('20 kg');
     expect(
       screen.getByRole('button', { name: '13/11/2026 · Treino A: 10 rep' }),
     ).toBeInTheDocument();
-    button('Semanal');
     selectOption(
-      screen.getByRole('combobox', { name: 'Exercício para análise' }),
-      'Remada curvada',
+      screen.getByRole('combobox', { name: 'Indicador' }),
+      'RIR médio',
     );
-    expect(
-      screen.getByText(/Nenhum registro para este exercício e período/),
-    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: '13/11/2026 · Treino A: 0 RIR' }),
+    );
+    expect(screen.getAllByRole('tooltip').at(-1)).toHaveTextContent('0 RIR');
   });
 
   it('corrige e exclui sessões anteriores recalculando recordes, volumes e mapa sem apagar o registro diário', () => {
@@ -369,21 +371,29 @@ describe('musculação opcional na aplicação real', () => {
       ]),
     ];
     open(state);
-    tab('Recordes pessoais');
-    expect(screen.getByText('30 kg')).toBeInTheDocument();
+    const records = () => openRecords();
+    const volume = () =>
+      within(screen.getByRole('region', { name: 'Volume de treino' }));
+    tab('Meu Progresso');
+    expect(records().getByText('30 kg')).toBeInTheDocument();
     tab('Histórico');
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Corrigir sessão' })[0]!,
     );
     change('Carga (kg) · exercício 1, série 2', '20');
-    tab('Recordes pessoais');
-    expect(screen.getByText('20 kg')).toBeInTheDocument();
-    tab('Volume de treinamento');
-    expect(screen.getAllByText('200 kg·rep')).toHaveLength(3);
+    tab('Meu Progresso');
+    expect(records().getByText('20 kg')).toBeInTheDocument();
+    // Carga movimentada = volume válido de antes (aquecimento fora).
+    expect(volume().getByText('200 kg')).toBeInTheDocument();
+    expect(volume().getByText('1')).toBeInTheDocument();
+    button('Detalhes do volume');
+    expect(volume().getAllByText(/200 kg·rep/)).toHaveLength(2);
     fireEvent.click(
       screen.getByRole('checkbox', { name: 'Incluir aquecimento no volume' }),
     );
-    expect(screen.getAllByText('250 kg·rep')).toHaveLength(3);
+    expect(volume().getAllByText(/250 kg·rep/)).toHaveLength(2);
+    // A opção dos detalhes não muda os indicadores principais.
+    expect(volume().getByText('200 kg')).toBeInTheDocument();
     tab('Mapa muscular');
     expect(
       screen.getByRole('group', { name: 'Mapa muscular · visão frontal' }),
@@ -406,8 +416,8 @@ describe('musculação opcional na aplicação real', () => {
       screen.getAllByRole('button', { name: 'Excluir sessão' })[0]!,
     );
     button('Confirmar exclusão');
-    tab('Recordes pessoais');
-    expect(screen.getByText('10 kg')).toBeInTheDocument();
+    tab('Meu Progresso');
+    expect(records().getByText('10 kg')).toBeInTheDocument();
     expect(saved().records.workouts).toEqual(state.records.workouts);
   });
 

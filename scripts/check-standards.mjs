@@ -18,6 +18,7 @@ export const requiredDocuments = [
   'docs/ai/git-workflow.md',
   'docs/ai/feature-checklist.md',
   'docs/ai/review-checklist.md',
+  'docs/product/release-notes.md',
   'apps/web/src/modules/statistics/README.md',
 ];
 
@@ -77,6 +78,7 @@ export function checkStandards(root) {
         'docs/ai/git-workflow.md',
         'docs/ai/feature-checklist.md',
         'docs/ai/review-checklist.md',
+        'docs/product/release-notes.md',
       ])
         if (!links.includes(target))
           errors.push(`AGENTS.md deve apontar para ${target}`);

@@ -29,6 +29,7 @@ Notificações não são usadas como transações.
 | `life-rpg:statistics-view` no localStorage              | Preferências visuais descartáveis; mecanismo anterior preservado                                                                                     |
 | `life-rpg:quick-actions` no localStorage                | Só a apresentação inicial das Ações rápidas já vista; descartável                                                                                    |
 | `life-rpg:whats-new` no localStorage                    | Só o identificador da última Novidades da versão apresentada; descartável                                                                            |
+| `life-rpg:interface-settings` no localStorage           | Preferências da interface (Ações rápidas e Comando por voz visíveis); versão 1, padrão ativado; descartável                                          |
 
 O banco tem versão própria, diferente da versão 8 do payload e da revisão de
 concorrência. O vocabulário do payload continua protegido por `storageContract.test.ts`.
