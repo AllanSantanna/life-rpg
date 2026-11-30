@@ -266,7 +266,7 @@ export function DataBackup({
             Salve uma cópia de segurança dos seus registros.
           </p>
           <ActionButton
-            icon="download"
+            icon="upload"
             disabled={busy || pending !== null}
             onClick={() => void exportData()}
           >
@@ -280,7 +280,7 @@ export function DataBackup({
           </p>
           <ActionButton
             ref={importTrigger}
-            icon="upload"
+            icon="download"
             aria-describedby="data-backup-import-hint"
             disabled={busy || pending !== null}
             onClick={() => fileInput.current?.click()}
