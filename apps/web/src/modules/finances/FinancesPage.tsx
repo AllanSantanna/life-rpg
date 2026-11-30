@@ -19,6 +19,7 @@ import {
 } from './MovementsPanel';
 import { ValuationsPanel } from './ValuationsPanel';
 import { BudgetPanel } from './BudgetPanel';
+import { MonthCharts } from './MonthCharts';
 import { FinanceHelp } from './FinanceHelp';
 import { RecurrencesPanel } from './RecurrencesPanel';
 import type { MarketTracker } from './useMarketQuotes';
@@ -144,6 +145,7 @@ export function FinancesPage({
         )}
       </section>
       <FinancialChart records={records} today={today} defaultView="cash" />
+      <MonthCharts movements={records.movements} month={month} />
       <RecurrencesPanel
         key={`recurrences:${managementRevision}`}
         records={records}

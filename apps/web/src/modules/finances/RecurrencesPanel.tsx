@@ -12,6 +12,8 @@ import { Actions, Empty, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand, RecordPageProps } from '../records/types';
 import { money } from './calculations';
 import { CategoryField } from './CategoryField';
+import { EssentialField } from './EssentialField';
+import { essentialFromForm } from './essentialExpenses';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { InlineForm } from './FinanceLayout';
 import { MoneyInput } from './MoneyInput';
@@ -86,6 +88,9 @@ export function RecurrencesPanel({
         description: draft.description,
         amountCents: draft.amountCents,
         category: draft.category,
+        ...(draft.essential !== undefined
+          ? { essential: draft.essential }
+          : {}),
         date: draft.date,
       },
       occurrence: draft.recurrence!,
@@ -361,12 +366,17 @@ function RecurrenceForm({
         title={rule ? 'Editar recorrência' : 'Nova recorrência'}
         onSubmit={(data) => {
           if (saved.current) return null;
+          const type = rule?.kind ?? kind;
+          const essential = essentialFromForm(data);
           const value: RecurringRule = {
             id: rule?.id ?? newId(),
-            kind: rule?.kind ?? kind,
+            kind: type,
             description: formText(data, 'description'),
             amountCents: formCents(data, 'amount'),
             category: formText(data, 'category'),
+            ...(type === 'expense' && essential !== undefined
+              ? { essential }
+              : {}),
             frequency,
             startDate: formText(data, 'startDate'),
             status: 'active',
@@ -417,6 +427,9 @@ function RecurrenceForm({
             kind={rule?.kind ?? kind}
             defaultValue={rule?.category}
           />
+          {(rule?.kind ?? kind) === 'expense' && (
+            <EssentialField defaultValue={rule?.essential} />
+          )}
           <Field label="Frequência">
             <CustomSelect<RecurrenceFrequency>
               label="Frequência"

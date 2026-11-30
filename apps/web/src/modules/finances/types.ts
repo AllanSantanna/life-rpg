@@ -7,6 +7,11 @@ export interface MoneyMovement {
   category: string;
   date: string;
   /**
+   * Somente despesas: `true` essencial, `false` não essencial. Ausente em
+   * receitas e em despesas anteriores à classificação (“Não classificada”).
+   */
+  essential?: boolean;
+  /**
    * Ocorrência de recorrência confirmada por esta movimentação. Ausente nos
    * registros comuns e anteriores; o par regra/data é único.
    */
@@ -120,6 +125,8 @@ export interface RecurringRule {
   description: string;
   amountCents: number;
   category: string;
+  /** Classificação herdada pelas ocorrências confirmadas (somente despesas). */
+  essential?: boolean;
   frequency: RecurrenceFrequency;
   /** Data da primeira ocorrência; define o dia de referência da série. */
   startDate: string;

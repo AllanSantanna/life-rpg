@@ -199,6 +199,9 @@ export function confirmationDraft(
     description: rule.description,
     amountCents: rule.amountCents,
     category: rule.category,
+    ...(rule.kind === 'expense' && rule.essential !== undefined
+      ? { essential: rule.essential }
+      : {}),
     // Competência = data prevista; efetivação = data informada ao confirmar.
     // Ocorrências futuras confirmadas antecipadamente usam a data de hoje.
     date: date <= today ? date : today,

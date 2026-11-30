@@ -768,7 +768,7 @@ IndexedDB com controle de revisão: não há gravações parciais.
 | Patrimônio               | Saldo disponível + valor dos investimentos. Um aporte vinculado só transfere valor; um aporte com dinheiro externo aumenta o patrimônio.                   |
 | Custo de aquisição       | Inalterado (`position.ts`). Na retirada, valor recebido e custo baixado continuam separados (`costBasisCents`).                                            |
 | Transferências legadas   | `transfers`/`accounts` antigos são preservados e seguem somados ao saldo; não há interface nova para eles.                                                 |
-| Fonte de verdade         | Uma só: registros reais. Pendências, próximas datas, consumo do orçamento, categorias recentes e movimentos internos são projeções.                        |
+| Fonte de verdade         | Uma só: registros reais. Pendências, próximas datas, consumo do orçamento, ordem das categorias e movimentos internos são projeções.                       |
 
 ### Vínculo Carteira–Investimentos
 
@@ -795,16 +795,16 @@ foi preservada e passou a ser uma escolha explícita nos formulários:
   A regra existente de atividade financeira diária (80 XP por dia, sem
   duplicação) continua valendo para operações reais, como antes.
 
-### Repetir, categorias recentes e pesquisa
+### Repetir, categorias e pesquisa
 
 - **Repetir** (histórico): abre “Nova movimentação” com tipo, descrição, valor
   e categoria do original e a data de hoje; só grava ao confirmar, com novo ID,
   sem `accountId` nem vínculo de recorrência. Movimentos internos não têm
   Repetir.
-- **Categorias**: texto livre gravado na movimentação (é o identificador real;
-  não há cadastro). `CategoryField` mostra até cinco **Recentes** do tipo
-  (receitas ou despesas, pela data mais recente) e **Todas as categorias** sem
-  repetição. Tudo é derivado do histórico, sem cache.
+- **Categorias**: texto gravado na movimentação (é o identificador real;
+  não há cadastro), escolhido em um seletor único com as mais usadas do tipo
+  no topo e as categorias fixas em seguida. Veja “Categorias por seletor,
+  despesas essenciais e gráficos do mês”.
 - **Pesquisar no histórico**: descrição e categoria, sem diferenciar acentos e
   maiúsculas, todas as palavras; combina com mês, tipo e categoria. Usa
   `useDeferredValue` e `useMemo`. Fica dentro do histórico, acima dos filtros,
@@ -875,7 +875,7 @@ As explicações conceituais saíram da página e ficam em botões “?”
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Carteira      | Saldo disponível, Receitas do mês, Despesas do mês, Resultado mensal, Evolução financeira, Próximas movimentações, Orçamento mensal, Histórico de movimentações e Configurações financeiras                                                                                    |
 | Investimentos | Valor dos investimentos, Patrimônio financeiro total, Custo de aquisição atual, Total aportado conhecido, Resgates e retiradas, Gráficos de investimentos, Evolução financeira, Meus investimentos, Histórico de investimentos, Avaliações manuais e Configurações financeiras |
-| Formulários   | Categorias recentes, Repetir periodicamente, Recorrência, Utilizar saldo da Carteira, Enviar valor para a Carteira, Aportes e retiradas e Cadastro de investimento                                                                                                             |
+| Formulários   | Repetir periodicamente, Recorrência, Utilizar saldo da Carteira, Enviar valor para a Carteira, Aportes e retiradas e Cadastro de investimento                                                                                                                                  |
 
 Continuam visíveis: valores, datas, vencimentos e a contagem de pendências
 vencidas, avisos (investimentos sem avaliação, estimativa parcial, saldo
@@ -926,7 +926,8 @@ existente para esses ativos); nas caixinhas o saldo é projetado.
 
 ### Distribuição em pizza
 
-`Distribution` (em `InvestmentCharts.tsx`) desenha uma pizza SVG preenchida até
+`Distribution` (em `InvestmentCharts.tsx`) usa o componente `PieChart`
+(`PieChart.tsx`, compartilhado com a pizza de despesas essenciais) e desenha uma pizza SVG preenchida até
 o centro (`pieChart.ts`), sem biblioteca nova: cada setor parte do centro;
 uma única categoria é um círculo inteiro; valores zero ou negativos não geram
 setor. A base é o mesmo valor por investimento de **Valor dos investimentos**
@@ -952,3 +953,66 @@ tela. Estados: sem investimentos
 cotação, listadas como “Valor pendente”) e referência pelo custo (`*`).
 
 Testes: `withdrawalCost.test.ts` e `DistributionPie.test.tsx`.
+
+## Categorias por seletor, despesas essenciais e gráficos do mês
+
+### Categoria
+
+A categoria de receitas e despesas é escolhida em um seletor único
+(`CategoryField`, sobre `CustomSelect`); não há mais campo de texto nem atalhos
+de recentes. A ordem vem de `categoryOptions` (`categories.ts`): primeiro as
+categorias usadas no histórico do mesmo tipo, da mais usada para a menos usada
+(empate: uso mais recente), depois as categorias fixas ainda não usadas, em
+ordem alfabética. O valor padrão continua sendo `Geral`.
+
+- Despesas (`EXPENSE_CATEGORIES`): Moradia, Contas da casa, Mercado,
+  Alimentação fora de casa, Transporte, Saúde, Educação, Seguros, Impostos e
+  taxas, Dívidas e empréstimos, Filhos, Animais de estimação, Cuidados
+  pessoais, Vestuário, Academia e esportes, Lazer, Viagens, Assinaturas,
+  Compras, Tecnologia, Presentes e doações.
+- Receitas (`INCOME_CATEGORIES`): Salário, Renda extra, Trabalho autônomo,
+  Aluguéis, Rendimentos, Reembolsos, Vendas, Presentes recebidos.
+- Categorias personalizadas gravadas por versões anteriores continuam válidas
+  e aparecem no seletor porque vêm do histórico; na edição, a categoria atual
+  é sempre incluída. Nenhum registro é reescrito.
+
+### Classificação essencial
+
+Cada despesa pode ser classificada no seletor **Essencial ou não essencial**
+(`EssentialField`, `CustomSelect` com “Não informado”, “Essencial” e “Não
+essencial”). A escolha é opcional e vale para a despesa, não para a categoria:
+Transporte pode ser essencial em um gasto e não em outro. Receitas não têm
+classificação.
+
+- **Persistência:** campo opcional `essential?: boolean` em `MoneyMovement` e
+  `RecurringRule`. Ausente significa “Não classificada”; não há migração e os
+  registros anteriores continuam válidos. `isLifeRecords` aceita o campo
+  somente em despesas e somente booleano.
+- **Recorrências:** a regra criada por “Repetir periodicamente” ou pelo
+  formulário de recorrência guarda a classificação; a confirmação de uma
+  ocorrência e “Repetir” do histórico a trazem preenchida, editável.
+- Comandos de voz que salvam diretamente gravam a despesa sem classificação;
+  os que abrem o formulário exibem o seletor.
+
+### Gráficos do mês
+
+`MonthCharts`, na aba Carteira logo abaixo do gráfico de evolução, mostra pizzas (`PieChart`) do mês escolhido em
+Período, com um seletor de visão (`.finance-segmented`):
+
+| Visão               | Conteúdo                                                                 |
+| ------------------- | ------------------------------------------------------------------------ |
+| Receitas × despesas | Totais do mês, sem detalhes (tons `--color-chart-4` e `--color-chart-1`) |
+| Receitas            | Receitas por categoria                                                   |
+| Despesas            | Despesas por categoria e, abaixo, Essenciais × Não essenciais            |
+
+As pizzas por categoria (`monthCategoryTotals` em `essentialExpenses.ts`)
+mostram até sete fatias: acima disso, as menores são somadas em “Outras”, para
+caber nos sete tons da paleta. A pizza de essenciais (`essentialBreakdown`)
+usa tons fixos: essenciais `--color-chart-6`, não essenciais
+`--color-chart-2`, não classificadas `--color-chart-7`; um aviso indica
+quantas despesas do mês estão sem classificação. A base é a mesma de
+“Receitas do mês” e “Despesas do mês”: recorrências não confirmadas e aportes
+não entram. XP, Radar, níveis, classes e Quests não mudam.
+
+Testes: `EssentialExpenses.test.tsx` e o seletor de categoria em
+`FinanceProductivity.test.tsx`.

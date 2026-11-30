@@ -15,6 +15,7 @@ import { money } from './calculations';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { Disclosure } from '../../shared/components/Disclosure';
 import { CategoryField } from './CategoryField';
+import { EssentialField } from './EssentialField';
 import { FinanceHelp } from './FinanceHelp';
 import { InlineForm, SwitchField } from './FinanceLayout';
 import { movementFromForm } from './financeForms';
@@ -40,9 +41,10 @@ export interface MovementDraft {
    * Valores iniciais de uma nova movimentação (Repetir ou confirmação de
    * recorrência). Não inclui IDs, conta ou vínculos do registro de origem.
    */
-  prefill?: Pick<MoneyMovement, 'description' | 'amountCents' | 'category'> & {
-    date?: string;
-  };
+  prefill?: Pick<MoneyMovement, 'description' | 'amountCents' | 'category'> &
+    Partial<Pick<MoneyMovement, 'essential'>> & {
+      date?: string;
+    };
   /** Ocorrência de recorrência confirmada ao salvar. */
   occurrence?: { ruleId: string; date: string };
 }
@@ -104,6 +106,9 @@ export function MovementForm({
                 description: first.description,
                 amountCents: first.amountCents,
                 category: first.category,
+                ...(first.essential !== undefined
+                  ? { essential: first.essential }
+                  : {}),
                 frequency,
                 startDate: first.date,
                 status: 'active',
@@ -171,6 +176,9 @@ export function MovementForm({
             kind={kind}
             defaultValue={initial?.category}
           />
+          {kind === 'expense' && (
+            <EssentialField defaultValue={initial?.essential} />
+          )}
           <DateField
             today={today}
             value={movement?.date ?? draft.prefill?.date}
@@ -318,6 +326,7 @@ export function MovementsPanel({
         description: item.description,
         amountCents: item.amountCents,
         category: item.category,
+        ...(item.essential !== undefined ? { essential: item.essential } : {}),
       },
     });
   return (
