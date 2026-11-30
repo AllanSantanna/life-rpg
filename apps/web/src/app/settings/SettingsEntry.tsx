@@ -20,7 +20,7 @@ export function SettingsEntry({ onOpen }: { onOpen: () => void }) {
       </span>
       <span className="settings-entry__text">
         <strong id={`${id}-label`}>Configurações</strong>
-        <small id={`${id}-hint`}>Interface e backup dos dados</small>
+        <small id={`${id}-hint`}>Interface, pilares e backup dos dados</small>
       </span>
       <Icon name="chevron" size={16} className="settings-entry__chevron" />
     </button>

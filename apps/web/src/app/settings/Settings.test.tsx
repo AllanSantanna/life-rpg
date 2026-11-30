@@ -107,7 +107,7 @@ describe('Acesso às Configurações', () => {
     ).toEqual(['Início', 'Quests', 'Estatísticas', 'Pilares', 'Perfil']);
     const entry = screen.getByRole('button', {
       name: 'Configurações',
-      description: 'Interface e backup dos dados',
+      description: 'Interface, pilares e backup dos dados',
     });
     expect(entry.querySelector('path')).toBeInTheDocument();
     // Demais elementos do Perfil preservados.
@@ -171,7 +171,7 @@ describe('Acesso às Configurações', () => {
     expect(
       screen.getByRole('button', {
         name: 'Configurações',
-        description: 'Interface e backup dos dados',
+        description: 'Interface, pilares e backup dos dados',
       }),
     ).toBeInTheDocument();
     openSettings();

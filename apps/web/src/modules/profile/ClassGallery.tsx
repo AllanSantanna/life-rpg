@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { Icon } from '../../shared/components/Icon';
 import type { ClassId } from './classes';
+import type { MissionCategory } from '../missions/types';
 import {
   classCard,
+  classUnavailableReason,
   stageRequirement,
   stageTitle,
   visualClass,
@@ -31,9 +33,12 @@ export function ClassGallery({
   onOpen,
   onShowAll,
   onBack,
+  disabledPillars = [],
 }: {
   classId: ClassId | null;
   level: number;
+  /** Pilares desativados na modulação: as classes ligadas ficam apagadas. */
+  disabledPillars?: readonly MissionCategory[];
   /** Class slug from the URL; unknown or absent shows the gallery. */
   selected: string | null;
   onOpen: (character: PortraitCharacter) => void;
@@ -61,6 +66,7 @@ export function ClassGallery({
           level={level}
           stage={stage}
           onOpen={onOpen}
+          unavailable={classUnavailableReason(detail, disabledPillars)}
         />
       ) : (
         <section aria-labelledby="class-gallery-title">
@@ -80,6 +86,7 @@ export function ClassGallery({
                 current={entry.character === current}
                 stage={stage}
                 onOpen={onOpen}
+                unavailable={classUnavailableReason(entry, disabledPillars)}
               />
             ))}
           </ul>
@@ -103,11 +110,13 @@ function ClassTile({
   current,
   stage,
   onOpen,
+  unavailable,
 }: {
   entry: VisualClass;
   current: boolean;
   stage: PortraitStage;
   onOpen: (character: PortraitCharacter) => void;
+  unavailable: string | null;
 }) {
   const card = classCard(entry.character, stage);
   const titleId = useId();
@@ -116,6 +125,7 @@ function ClassTile({
       className="class-tile"
       data-class={entry.character}
       data-current={current || undefined}
+      data-pillar-disabled={unavailable ? true : undefined}
       aria-labelledby={titleId}
     >
       <div className="class-card-frame">
@@ -134,6 +144,7 @@ function ClassTile({
         <p className="class-pillar">
           <span>Pilar</span> {entry.pillar}
         </p>
+        {unavailable && <p className="class-unavailable">{unavailable}</p>}
         <button
           type="button"
           className="text-action"
@@ -164,12 +175,14 @@ function ClassDetail({
   level,
   stage,
   onOpen,
+  unavailable,
 }: {
   entry: VisualClass;
   current: boolean;
   level: number;
   stage: PortraitStage;
   onOpen: (character: PortraitCharacter) => void;
+  unavailable: string | null;
 }) {
   // Visual choice only: never persisted and never treated as a class change.
   const [shown, setShown] = useState<PortraitStage>(stage);
@@ -208,6 +221,7 @@ function ClassDetail({
         <div className="class-detail-summary">
           {current && <CurrentBadge entry={entry} />}
           <h2 id="class-detail-title">{entry.name}</h2>
+          {unavailable && <p className="class-unavailable">{unavailable}</p>}
           <p className="class-description">{entry.description}</p>
           <dl className="class-facts">
             <div>

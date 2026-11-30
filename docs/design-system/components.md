@@ -254,6 +254,17 @@ da navegação (`Navigation` recebe o conteúdo como `children`):
   reserva só a barra (`pb-28`); com um, o grupo centraliza o botão único de
   48 px. Desativar o Comando por voz desmonta o botão, cuja limpeza encerra a
   escuta. Sem Ações rápidas, o diálogo de voz não oferece “Abrir ações rápidas”.
+- Seção _Pilares_ (modulação):
+  [PillarModulesSettings](../../apps/web/src/app/settings/PillarModulesSettings.tsx)
+  reutiliza o mesmo `SettingSwitch`, um por pilar. O interruptor do último pilar
+  ativo fica `disabled`, com o motivo na descrição. Diferente da seção
+  _Interface_, a escolha fica no `PlayerState` (`modules`), porque altera XP e
+  classe ([regras](../four-pillars.md#modulação-dos-pilares)).
+- Pilar desativado na interface: atributo `data-pillar-disabled` (tons de cinza
+  e opacidade reduzida, ainda focável) nos atalhos `PillarLinks`, no
+  `MetricCard` do painel (`inactive`, ação “Pilar desativado”) e nas cartas da
+  galeria de classes. A página do pilar mostra `PillarDisabledNotice`, com
+  `ActionButton` “Ativar em Configurações”; as Ações rápidas omitem o pilar.
 - Seção _Gerenciamento de dados_: o mesmo `DataBackup` (exportar/importar) e
   `StorageBackups` que ficavam no Perfil, sem outro formato de arquivo.
 

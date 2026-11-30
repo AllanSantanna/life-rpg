@@ -343,3 +343,13 @@
     transform: none;
   }
 }
+
+/* Classe indisponível pela modulação dos pilares (Configurações › Pilares). */
+.class-unavailable {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}

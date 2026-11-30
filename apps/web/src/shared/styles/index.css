@@ -1110,6 +1110,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
+  /*
+   * Pilar desativado na modulação (Configurações › Pilares): apagado, mas
+   * ainda focável e legível para explicar o motivo ao ser aberto.
+   */
+  [data-pillar-disabled] {
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
+  .pillar-links button[data-pillar-disabled]:hover {
+    border-color: #ffffff18;
+    background: #141111;
+  }
+  .pillar-links small {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: 11px;
+  }
   .pillar-hub button {
     text-align: left;
     padding: 24px;

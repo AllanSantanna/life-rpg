@@ -16,6 +16,13 @@ import { recordMetrics } from '../modules/records/metrics';
 import { useToday } from '../modules/records/useToday';
 import { displayDate } from '../modules/records/dates';
 import { PillarLinks } from '../modules/records/PillarLinks';
+import { PillarDisabledNotice } from '../modules/records/PillarDisabledNotice';
+import {
+  assertPillarCommand,
+  isPillarEnabled,
+  setPillarEnabled,
+} from '../modules/records/pillarModules';
+import type { MissionCategory } from '../modules/missions/types';
 import { FinancesPage } from '../modules/finances/FinancesPage';
 import { WorkoutsPage } from '../modules/workouts/WorkoutsPage';
 import { RestPage } from '../modules/rest/RestPage';
@@ -51,6 +58,15 @@ import { hasPersonalHistory } from './whats-new/presentation';
 import { SettingsPage } from './settings/SettingsPage';
 import { SettingsEntry } from './settings/SettingsEntry';
 import { useInterfaceSettings } from './settings/interfaceSettings';
+import { PillarModulesSettings } from './settings/PillarModulesSettings';
+
+/** Página de cada pilar, para a modulação (Configurações › Pilares). */
+const viewPillars: Partial<Record<View, MissionCategory>> = {
+  finances: 'Finanças',
+  workouts: 'Treinos',
+  rest: 'Descanso',
+  knowledge: 'Conhecimento',
+};
 
 const titles: Record<View, string> = {
   home: 'Visão geral',
@@ -148,11 +164,15 @@ export function App() {
     unlocks.markUserAction();
     try {
       // Aplicado sobre o estado mais recente (inclusive de outra aba); erros de
-      // validação lançados pelo comando chegam ao formulário.
-      setState((previous) => ({
-        ...previous,
-        records: applyRecordCommand(previous.records, command, today),
-      }));
+      // validação lançados pelo comando chegam ao formulário. Pilares
+      // desativados recusam o comando em qualquer ponto de entrada.
+      setState((previous) => {
+        assertPillarCommand(previous.modules, command);
+        return {
+          ...previous,
+          records: applyRecordCommand(previous.records, command, today),
+        };
+      });
       return null;
     } catch (error) {
       return error instanceof Error
@@ -174,6 +194,26 @@ export function App() {
         : 'Não foi possível atualizar a quest.';
     }
   }
+  function changePillar(pillar: MissionCategory, enabled: boolean) {
+    setState((previous) => {
+      try {
+        return {
+          ...previous,
+          modules: setPillarEnabled(previous.modules, pillar, enabled),
+        };
+      } catch {
+        // Último pilar ativo: o interruptor já fica bloqueado na interface.
+        return previous;
+      }
+    });
+  }
+  const disabledPillars = state.modules.disabledPillars;
+  const isViewDisabled = (target: View) => {
+    const pillar = viewPillars[target];
+    return !!pillar && !isPillarEnabled(state.modules, pillar);
+  };
+  const viewPillar = viewPillars[view];
+  const pillarOff = isViewDisabled(view);
   const recordProps = {
     records: state.records,
     today,
@@ -253,6 +293,7 @@ export function App() {
                 today={today}
                 onCommand={changeRecords}
                 whenSaved={whenSaved}
+                disabledPillars={disabledPillars}
                 onNavigate={navigate}
                 openRequest={quickRequest}
                 onOpenSession={(sessionId) => {
@@ -396,6 +437,7 @@ export function App() {
                       <MetricCard
                         key={metric.id}
                         metric={metric}
+                        inactive={isViewDisabled(metric.id as View)}
                         onOpen={() => navigate(metric.id as View)}
                       />
                     ))}
@@ -420,7 +462,17 @@ export function App() {
               </>
             )}
             {pillarViews.includes(view) && (
-              <PillarLinks current={view} navigate={navigate} />
+              <PillarLinks
+                current={view}
+                navigate={navigate}
+                disabled={disabledPillars}
+              />
+            )}
+            {pillarOff && viewPillar && (
+              <PillarDisabledNotice
+                pillar={viewPillar}
+                onOpenSettings={() => navigate('settings')}
+              />
             )}
             {view === 'goals' && (
               <GoalsPage
@@ -433,7 +485,7 @@ export function App() {
                 rewards={goalReward.entries}
               />
             )}
-            {view === 'finances' && (
+            {view === 'finances' && !pillarOff && (
               <FinancesPage
                 {...recordProps}
                 quoteError={bitcoin.error}
@@ -443,15 +495,18 @@ export function App() {
                 market={market}
               />
             )}
-            {view === 'workouts' && (
+            {view === 'workouts' && !pillarOff && (
               <WorkoutsPage {...recordProps} sessionFocus={sessionFocus} />
             )}
-            {view === 'rest' && <RestPage {...recordProps} />}
-            {view === 'knowledge' && <KnowledgePage {...recordProps} />}
+            {view === 'rest' && !pillarOff && <RestPage {...recordProps} />}
+            {view === 'knowledge' && !pillarOff && (
+              <KnowledgePage {...recordProps} />
+            )}
             {view === 'classes' && (
               <ClassGallery
                 classId={state.character.classification.current}
                 level={progress.level}
+                disabledPillars={disabledPillars}
                 selected={classSlug}
                 onOpen={(character) => navigate('classes', character)}
                 onShowAll={() => navigate('classes')}
@@ -483,6 +538,10 @@ export function App() {
                 onChange={interfaceSettings.update}
                 onBack={() => navigate('profile')}
               >
+                <PillarModulesSettings
+                  modules={state.modules}
+                  onChange={changePillar}
+                />
                 {/* Local principal de backups: mesmos componentes e comandos
                     que antes ficavam no Perfil, sem outro formato de arquivo. */}
                 <DataBackup

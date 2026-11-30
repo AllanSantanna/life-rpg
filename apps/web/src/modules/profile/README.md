@@ -35,6 +35,10 @@ não acrescentam esforço. Valores financeiros não aumentam a dedicação.
 - **Mestre:** mínimo de 60/100 em cada pilar, diferença máxima de 20 pontos,
   pelo menos 14 dias ativos distribuídos em 21 dias ou mais, com cada pilar ativo
   em pelo menos 6 dias e 3 blocos semanais. Equilíbrio com pouca atividade não basta.
+- **Modulação:** pilares desativados em Configurações › Pilares não pontuam na
+  classificação. A classe desses pilares não pode ser atribuída e Mestre exige os
+  quatro pilares ativos; a galeria mostra essas classes apagadas, com o motivo.
+  Ver [modulação](../../../../../docs/four-pillars.md#modulação-dos-pilares).
 - Blocos semanais são contados para trás a partir de hoje: 0–6, 7–13, 14–20,
   21–27 e 28–29 dias.
 

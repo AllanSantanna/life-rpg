@@ -30,6 +30,7 @@ import {
   type AdvancedWorkoutCommand,
 } from '../../modules/workouts/advanced/types';
 import type { View } from '../views';
+import type { MissionCategory } from '../../modules/missions/types';
 import {
   useQuickActionsIntro,
   type QuickActionsPreference,
@@ -91,6 +92,7 @@ export function QuickActions({
   onOpenSession,
   introStorage,
   openRequest,
+  disabledPillars = [],
 }: {
   records: LifeRecords;
   today: string;
@@ -102,6 +104,8 @@ export function QuickActions({
   introStorage?: StateStorage<QuickActionsPreference>;
   /** Pedido externo para abrir o menu (ex.: comando por voz não entendido). */
   openRequest?: number;
+  /** Pilares desativados na modulação: seus atalhos não aparecem. */
+  disabledPillars?: readonly MissionCategory[];
 }) {
   const id = useId();
   const panelId = `${id}-panel`;
@@ -319,8 +323,8 @@ export function QuickActions({
     setStep('workout');
   }
 
-  const rootItems: {
-    area: string;
+  const allItems: {
+    area: MissionCategory;
     icon: IconName;
     label: string;
     detail: string;
@@ -360,6 +364,9 @@ export function QuickActions({
       onSelect: () => setStep('finance'),
     },
   ];
+  const rootItems = allItems.filter(
+    (item) => !disabledPillars.includes(item.area),
+  );
 
   let content: ReactNode;
   if (step === 'root')
