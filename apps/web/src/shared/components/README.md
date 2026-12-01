@@ -57,6 +57,18 @@ o conteúdo aparece sem animação (comportamento de Finanças). Com `animated`,
 com fade curto, desligado por `prefers-reduced-motion`. O conteúdo só é montado
 aberto. Para reiniciar (outro item, outro período), o pai troca a `key`.
 
+## NumberStepper
+
+`NumberStepper.tsx` é o controle oficial de quantidade inteira e substitui o
+`input type="number"` nativo, cujas setas variam por navegador e destoam do
+tema. Campo de texto com `inputMode="numeric"` (aceita só dígitos) entre “−” e
+“+”, com estilos próprios em `NumberStepper.css`. O campo vem primeiro no DOM
+para o `Field` o nomear; a grade posiciona os botões nas laterais. Botões com
+`tabIndex=-1` e nomes “Diminuir/Aumentar {label}”; pelo teclado, ↑/↓ ajustam
+de `step` em `step` e PageUp/PageDown de 10 em 10, sempre dentro de
+`min`/`max`. Fora do intervalo, `setCustomValidity` impede o envio. Usado em
+páginas e capítulos de Conhecimento.
+
 ## CustomTimePicker
 
 `CustomTimePicker.tsx` substitui o `input type="time"` nativo, cuja aparência

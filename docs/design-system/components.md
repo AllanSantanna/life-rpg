@@ -57,6 +57,20 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   tempo de audiolivros; converta com `durationMinutes` e
   `minutesToDuration` ([time.ts](../../apps/web/src/shared/dates/time.ts)).
   Reutilize no lugar de campos numéricos de minutos.
+- [NumberStepper](../../apps/web/src/shared/components/NumberStepper.tsx):
+  **controle oficial de quantidade inteira** (páginas, capítulos e afins).
+  Campo digitável com teclado numérico (`inputMode="numeric"`, só dígitos)
+  entre os botões “−” e “+” no visual do gatilho do `CustomSelect`; setas
+  ↑/↓ e PageUp/PageDown ajustam pelo teclado, e os botões ficam fora da ordem
+  de Tab. `label` nomeia os botões (“Diminuir/Aumentar {label}”), `min`
+  (padrão 1), `max`, `step`, `required`, `placeholder`, `name` para
+  `FormData`, e `value/onChange` ou `defaultValue`. Valores fora do intervalo
+  são recusados pela validação do formulário. Use dentro de `Field` (o campo
+  vem primeiro no DOM para receber o rótulo). **Não use `input type="number"`
+  em formulários novos:** ele exibe as setas nativas do navegador, fora da
+  identidade do app. Quantidades decimais (carga, horas de sono) seguem com
+  texto e `inputMode="decimal"`; células compactas da grade de séries de
+  Treinos mantêm o campo sem setas (`.session-set-row`).
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
   **oficial** de seção recolhível, usado em Finanças e no Mapa muscular. Botão com
   `aria-expanded`/`aria-controls` no título e seta (`chevron`) que gira; conteúdo
