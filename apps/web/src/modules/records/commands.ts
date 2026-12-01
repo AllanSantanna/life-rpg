@@ -21,7 +21,14 @@ import { resolveWithdrawalCost } from '../finances/withdrawalCost';
 import { isMonth, removeBudget, setBudget } from '../finances/budget';
 import { isScheduled, occurrenceMovementId } from '../finances/recurrence';
 import { shiftDate } from './dates';
-import { bookProgress } from '../knowledge/calculations';
+import { bookProgress, bookUnitKind } from '../knowledge/calculations';
+import { isCoverUrl } from '../knowledge/bookSearch';
+import {
+  bookFormats,
+  KNOWLEDGE_NOTES_MAX,
+  STUDY_MINUTES_MAX,
+  studyKinds,
+} from '../knowledge/types';
 import { isDate } from './dates';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -83,6 +90,12 @@ const positive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
 const cents = (value: unknown): value is number =>
   positive(value) && Number.isSafeInteger(value) && value <= 1e12;
+/** Texto livre opcional (anotações): preenchido e dentro do limite. */
+const optionalNotes = (value: unknown) =>
+  value === undefined ||
+  (typeof value === 'string' &&
+    value.trim().length > 0 &&
+    value.length <= KNOWLEDGE_NOTES_MAX);
 function list(
   value: unknown,
   valid: (entry: Record<string, unknown>) => boolean,
@@ -527,7 +540,27 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
         text(item.id) &&
         text(item.title) &&
         cents(item.totalPages) &&
-        item.totalPages <= 1e6,
+        item.totalPages <= 1e6 &&
+        (item.author === undefined || text(item.author)) &&
+        (item.format === undefined ||
+          bookFormats.some((format) => format === item.format)) &&
+        (item.coverUrl === undefined || isCoverUrl(item.coverUrl)) &&
+        optionalNotes(item.notes),
+    )
+  )
+    return false;
+  if (
+    value.studySessions !== undefined &&
+    !list(
+      value.studySessions,
+      (item) =>
+        text(item.id) &&
+        isDate(item.date) &&
+        studyKinds.some((kind) => kind === item.kind) &&
+        text(item.subject) &&
+        cents(item.minutes) &&
+        item.minutes <= STUDY_MINUTES_MAX &&
+        optionalNotes(item.notes),
     )
   )
     return false;
@@ -1135,9 +1168,20 @@ export function applyRecordCommand(
       const pages = records.readings
         .filter((item) => item.bookId === command.value.id)
         .reduce((sum, item) => sum + item.pages, 0);
+      const previous = records.books.find(
+        (item) => item.id === command.value.id,
+      );
+      assert(
+        !previous ||
+          pages === 0 ||
+          bookUnitKind(previous) === bookUnitKind(command.value),
+        'Um livro com leituras registradas não pode trocar entre audiolivro e páginas. Cadastre o outro formato como um novo livro.',
+      );
       assert(
         command.value.totalPages >= pages,
-        'O total do livro não pode ser menor que as páginas já lidas.',
+        bookUnitKind(command.value) === 'minutes'
+          ? 'A duração do audiolivro não pode ser menor que os minutos já ouvidos.'
+          : 'O total do livro não pode ser menor que as páginas já lidas.',
       );
       next = { ...records, books: upsert(records.books, command.value, 'id') };
       break;
@@ -1163,7 +1207,9 @@ export function applyRecordCommand(
         .reduce((sum, item) => sum + item.pages, 0);
       assert(
         otherPages + command.value.pages <= book.totalPages,
-        'A leitura ultrapassa o total de páginas do livro.',
+        bookUnitKind(book) === 'minutes'
+          ? 'O registro ultrapassa a duração do audiolivro.'
+          : 'A leitura ultrapassa o total de páginas do livro.',
       );
       next = {
         ...records,
@@ -1204,6 +1250,24 @@ export function applyRecordCommand(
       };
       break;
     }
+    case 'saveStudySession':
+      next = {
+        ...records,
+        studySessions: upsert(records.studySessions ?? [], command.value, 'id'),
+      };
+      break;
+    case 'deleteStudySession':
+      assert(
+        (records.studySessions ?? []).some((item) => item.id === command.id),
+        'Sessão de estudo não encontrada.',
+      );
+      next = {
+        ...records,
+        studySessions: (records.studySessions ?? []).filter(
+          (item) => item.id !== command.id,
+        ),
+      };
+      break;
   }
   // Cotações de tickers removidos da carteira deixam de ser guardadas.
   if (next.finance?.marketQuotes) {

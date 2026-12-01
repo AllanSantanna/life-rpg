@@ -1,7 +1,7 @@
 # Persistência local e evolução real
 
 Fonte de verdade: IndexedDB `life-rpg:records` (schema 1), com as stores `state`
-e `copies`. O payload canônico usa `{ version: 9, data: PlayerState }`, acompanhado
+e `copies`. O payload canônico usa `{ version: 10, data: PlayerState }`, acompanhado
 de uma revisão. `transactionalStateStorage.ts` implementa importação, cópias e
 comparação da revisão dentro de transações `readwrite`; o hook
 `app/usePlayerState.ts` confirma o salvamento somente após o commit.
@@ -18,7 +18,8 @@ Importar usa o mesmo caminho transacional de restaurar uma cópia.
 
 - Perfil pessoal e preferências de navegação/filtros.
 - `records`: todos os dados reais dos quatro pilares, inclusive contas,
-  investimentos, cotações, caixinhas, livros, leituras, treinos e sono.
+  investimentos, cotações, caixinhas, livros, leituras, sessões de estudo,
+  treinos e sono.
 - `missionEvents`: confirmações explícitas do usuário, com ID da missão, data
   civil, estado concluído/desfeito e `source: 'user'`. Uma entrada por missão/data.
 - `modules`: pilares desativados pelo jogador (`disabledPillars`), ver
@@ -123,7 +124,7 @@ da versão nova. Não há backend nem sincronização entre dispositivos. Veja o
 
 1. Abra no mesmo endereço usado anteriormente. O progresso deve refletir apenas
    seus registros e missões confirmadas, mantendo o perfil e os quatro pilares.
-2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 9 e a revisão. A chave legada deve permanecer igual. Recarregue:
+2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 10 e a revisão. A chave legada deve permanecer igual. Recarregue:
    XP/nível devem permanecer iguais, sem novo crédito ou migração.
 3. Em uma origem/navegador sem dados, confira nível 1/0 XP, Radar zero e conquistas
    bloqueadas. Registre um treino: 150 XP. Sua quest automática de treino não duplica esse prêmio.
@@ -172,7 +173,7 @@ envelope original.
 `records.advancedWorkouts` é opcional, com contrato interno `version: 1`.
 Guarda a preferência, exercícios personalizados, fichas e snapshots de sessões
 com séries, cargas, repetições, RIR e observações. A ausência do campo representa
-modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v9 hoje),
+modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v10 hoje),
 sem migração ou gravação na montagem. Desativar o modo preserva o conteúdo.
 Recordes, volumes e evolução são projeções; não existe crédito de XP avançado.
 A conclusão pode atualizar atomicamente o registro diário existente por data.
@@ -189,3 +190,17 @@ ativos); nenhum outro campo é alterado. Como na v7 → v8, a abertura não regr
 o envelope; a primeira ação grava a v9. Uma versão anterior do app vê a v9 como
 desconhecida e não grava por cima da escolha do jogador. Desativar um pilar não
 apaga registros: XP, Radar e classe são projeções filtradas pelos pilares ativos.
+
+## Conhecimento ampliado e migração v9 → v10
+
+A v10 acrescenta somente campos opcionais ao pilar Conhecimento:
+`records.studySessions` (sessões de estudo: `id`, `date`, `kind`, `subject`,
+`minutes` de 1 a 1.440 e `notes` opcional) e, em cada livro, `author`, `format`
+(`print`, `ebook` ou `audio`; ausente = físico), `coverUrl` (HTTPS) e `notes`
+(até 2.000 caracteres, sem texto vazio). Em audiolivros, `totalPages` e
+`readings[].pages` guardam **minutos**; os nomes dos campos foram mantidos para
+preservar os registros existentes. Um livro com leituras não troca entre
+audiolivro e páginas. A v9 é válida sem alteração: a migração apenas valida os
+dados e troca o envelope; a abertura não regrava e a primeira ação grava a v10.
+Uma versão anterior do app vê a v10 como desconhecida e não grava por cima das
+sessões, capas e anotações.

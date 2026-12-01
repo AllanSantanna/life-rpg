@@ -98,6 +98,7 @@ function previewRows(preview: BackupPreview): [string, string][] {
       [
         plural(c.books, 'livro', 'livros'),
         plural(c.readings, 'leitura', 'leituras'),
+        plural(c.studySessions, 'sessão de estudo', 'sessões de estudo'),
       ].join(', '),
     ],
     [

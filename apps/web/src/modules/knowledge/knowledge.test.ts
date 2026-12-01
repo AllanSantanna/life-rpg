@@ -1,0 +1,384 @@
+import { describe, expect, it, vi } from 'vitest';
+import { applyRecordCommand, isLifeRecords } from '../records/commands';
+import { emptyRecords, type LifeRecords } from '../records/types';
+import type { RecordCommand } from '../records/types';
+import { projectEffortActivities, recordReward } from '../records/progression';
+import { assertPillarCommand } from '../records/pillarModules';
+import { indexActivities } from '../statistics/aggregation';
+import { bookPace, formatMinutes, readingStats } from './calculations';
+import {
+  BOOK_SEARCH_UNAVAILABLE,
+  isCoverUrl,
+  parseGoogleBooks,
+  parseOpenLibrary,
+  searchBooks,
+} from './bookSearch';
+import {
+  createInitialPlayerState,
+  isPlayerState,
+  migratePlayerState,
+} from '../../app/playerState';
+
+const today = '2026-11-20';
+const apply = (records: LifeRecords, command: RecordCommand) =>
+  applyRecordCommand(records, command, today);
+const session = (id: string, date = today, minutes = 30) =>
+  ({
+    type: 'saveStudySession',
+    value: { id, date, kind: 'language', subject: 'Inglês', minutes },
+  }) as const;
+
+describe('Sessões de estudo', () => {
+  it('cria, corrige e exclui sessões com validação', () => {
+    let records = apply(emptyRecords(), session('s1'));
+    expect(records.studySessions).toEqual([
+      {
+        id: 's1',
+        date: today,
+        kind: 'language',
+        subject: 'Inglês',
+        minutes: 30,
+      },
+    ]);
+    records = apply(records, {
+      type: 'saveStudySession',
+      value: {
+        id: 's1',
+        date: today,
+        kind: 'course',
+        subject: 'Python',
+        minutes: 45,
+        notes: 'Listas e dicionários.',
+      },
+    });
+    expect(records.studySessions).toHaveLength(1);
+    expect(records.studySessions![0]!.notes).toBe('Listas e dicionários.');
+    records = apply(records, { type: 'deleteStudySession', id: 's1' });
+    expect(records.studySessions).toEqual([]);
+    expect(() =>
+      apply(records, { type: 'deleteStudySession', id: 'ausente' }),
+    ).toThrow('Sessão de estudo não encontrada.');
+  });
+  it('recusa duração fora do limite, tipo desconhecido, data futura e anotação vazia', () => {
+    expect(() => apply(emptyRecords(), session('s', today, 0))).toThrow();
+    expect(() => apply(emptyRecords(), session('s', today, 1441))).toThrow();
+    expect(() => apply(emptyRecords(), session('s', '2026-11-21'))).toThrow(
+      'Informe uma data válida até hoje.',
+    );
+    expect(() =>
+      apply(emptyRecords(), {
+        type: 'saveStudySession',
+        value: {
+          id: 's',
+          date: today,
+          kind: 'dança' as never,
+          subject: 'Inglês',
+          minutes: 30,
+        },
+      }),
+    ).toThrow();
+    expect(
+      isLifeRecords({
+        ...emptyRecords(),
+        studySessions: [
+          {
+            id: 's',
+            date: today,
+            kind: 'study',
+            subject: 'Física',
+            minutes: 10,
+            notes: '   ',
+          },
+        ],
+      }),
+    ).toBe(false);
+  });
+  it('conta como um dia de Conhecimento, sem somar com a leitura do mesmo dia', () => {
+    let records = apply(emptyRecords(), session('s1'));
+    expect(recordReward(records, [], today)).toBe(100);
+    records = apply(records, session('s2'));
+    expect(recordReward(records, [], today)).toBe(100);
+    records = apply(records, {
+      type: 'saveBook',
+      value: { id: 'b', title: 'Livro', totalPages: 100 },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r', bookId: 'b', pages: 10, date: today },
+    });
+    expect(recordReward(records, [], today)).toBe(100);
+    records = apply(records, session('s3', '2026-11-19'));
+    expect(recordReward(records, [], today)).toBe(200);
+    expect(
+      projectEffortActivities([], [], records, today).filter(
+        (activity) => activity.area === 'Conhecimento',
+      ),
+    ).toEqual([
+      {
+        id: 'Conhecimento:2026-11-20',
+        area: 'Conhecimento',
+        daysAgo: 0,
+        effort: 1,
+      },
+      {
+        id: 'Conhecimento:2026-11-19',
+        area: 'Conhecimento',
+        daysAgo: 1,
+        effort: 1,
+      },
+    ]);
+    // Pilar desativado: sem XP e sem novos registros.
+    expect(recordReward(records, [], today, ['Treinos'])).toBe(0);
+    expect(() =>
+      assertPillarCommand({ disabledPillars: ['Conhecimento'] }, session('s4')),
+    ).toThrow('O pilar Conhecimento está desativado');
+  });
+});
+
+describe('Livros: formato, metadados e anotações', () => {
+  it('aceita autor, formato, capa HTTPS e anotações; recusa capa sem HTTPS', () => {
+    const records = apply(emptyRecords(), {
+      type: 'saveBook',
+      value: {
+        id: 'b',
+        title: 'Duna',
+        totalPages: 680,
+        author: 'Frank Herbert',
+        format: 'ebook',
+        coverUrl: 'https://covers.openlibrary.org/b/id/1-M.jpg',
+        notes: 'Política e ecologia.',
+      },
+    });
+    expect(records.books[0]).toMatchObject({ author: 'Frank Herbert' });
+    expect(() =>
+      apply(emptyRecords(), {
+        type: 'saveBook',
+        value: {
+          id: 'b',
+          title: 'Duna',
+          totalPages: 680,
+          coverUrl: 'http://exemplo.com/capa.jpg',
+        },
+      }),
+    ).toThrow();
+    expect(isCoverUrl('javascript:alert(1)')).toBe(false);
+    expect(isCoverUrl(`https://a.b/${'x'.repeat(2100)}`)).toBe(false);
+  });
+  it('audiolivro mede minutos e não troca de unidade depois de registros', () => {
+    let records = apply(emptyRecords(), {
+      type: 'saveBook',
+      value: { id: 'a', title: 'Sapiens', totalPages: 600, format: 'audio' },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r1', bookId: 'a', pages: 90, date: today },
+    });
+    expect(() =>
+      apply(records, {
+        type: 'saveReading',
+        value: { id: 'r2', bookId: 'a', pages: 511, date: today },
+      }),
+    ).toThrow('O registro ultrapassa a duração do audiolivro.');
+    expect(() =>
+      apply(records, {
+        type: 'saveBook',
+        value: { id: 'a', title: 'Sapiens', totalPages: 600 },
+      }),
+    ).toThrow('não pode trocar entre audiolivro e páginas');
+    // Físico ↔ e-book mantém a unidade (páginas): permitido.
+    records = apply(records, {
+      type: 'saveBook',
+      value: { id: 'p', title: 'Papel', totalPages: 100 },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r3', bookId: 'p', pages: 20, date: today },
+    });
+    expect(
+      apply(records, {
+        type: 'saveBook',
+        value: { id: 'p', title: 'Papel', totalPages: 100, format: 'ebook' },
+      }).books.find((book) => book.id === 'p')?.format,
+    ).toBe('ebook');
+    const stats = readingStats(records.books, records.readings, today, [
+      {
+        id: 's',
+        date: today,
+        kind: 'podcast',
+        subject: 'História',
+        minutes: 15,
+      },
+    ]);
+    expect(stats).toMatchObject({
+      total: 20,
+      weekly: 20,
+      weeklyMinutes: 105,
+      monthlyMinutes: 105,
+    });
+  });
+  it('calcula ritmo de 14 dias e previsão de término', () => {
+    let records = apply(emptyRecords(), {
+      type: 'saveBook',
+      value: { id: 'b', title: 'Livro', totalPages: 300 },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r1', bookId: 'b', pages: 70, date: '2026-11-10' },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r2', bookId: 'b', pages: 70, date: today },
+    });
+    // Leitura antiga fora da janela não entra no ritmo.
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r0', bookId: 'b', pages: 20, date: '2026-10-01' },
+    });
+    const pace = bookPace(records.books[0]!, records.readings, today);
+    expect(pace.perDay).toBe(10);
+    expect(pace.finishOn).toBe('2026-12-04');
+    expect(bookPace(records.books[0]!, records.readings, '2026-12-31')).toEqual(
+      { perDay: 0, finishOn: null },
+    );
+    expect(formatMinutes(45)).toBe('45 min');
+    expect(formatMinutes(120)).toBe('2 h');
+    expect(formatMinutes(95)).toBe('1 h 35 min');
+  });
+  it('mostra sessões e audiolivros no calendário de atividades', () => {
+    let records = apply(emptyRecords(), session('s1', today, 45));
+    records = apply(records, {
+      type: 'saveBook',
+      value: { id: 'a', title: 'Sapiens', totalPages: 600, format: 'audio' },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r', bookId: 'a', pages: 20, date: today },
+    });
+    const day = indexActivities(records).get(today)!;
+    expect(day.pillars.Conhecimento.details).toEqual([
+      'Audiolivro: Sapiens · 20 min',
+      'Idioma: Inglês · 45 min',
+    ]);
+    expect(day.pillars.Conhecimento.intensity).toBe(4);
+  });
+});
+
+describe('Busca de metadados', () => {
+  const google = {
+    items: [
+      {
+        id: 'g1',
+        volumeInfo: {
+          title: 'Dom Casmurro',
+          authors: ['Machado de Assis'],
+          pageCount: 256,
+          publishedDate: '1899-01-01',
+          imageLinks: {
+            thumbnail:
+              'http://books.google.com/books/content?id=g1&printsec=frontcover&img=1&zoom=1&edge=curl',
+          },
+        },
+      },
+      { id: 'sem-titulo', volumeInfo: {} },
+    ],
+  };
+  const openLibrary = {
+    docs: [
+      {
+        key: '/works/OL1W',
+        title: 'Dom Casmurro',
+        author_name: ['Machado de Assis'],
+        number_of_pages_median: 240,
+        cover_i: 42,
+        first_publish_year: 1899,
+      },
+    ],
+  };
+  const reply = (body: unknown, ok = true) =>
+    Promise.resolve({
+      ok,
+      status: ok ? 200 : 429,
+      json: () => Promise.resolve(body),
+    } as Response);
+
+  it('normaliza Google Books com capa HTTPS e descarta itens sem título', () => {
+    expect(parseGoogleBooks(google)).toEqual([
+      {
+        key: 'google:g1',
+        title: 'Dom Casmurro',
+        author: 'Machado de Assis',
+        pages: 256,
+        year: '1899',
+        coverUrl:
+          'https://books.google.com/books/content?id=g1&printsec=frontcover&img=1&zoom=1',
+        source: 'google',
+      },
+    ]);
+    expect(parseGoogleBooks({ nada: true })).toEqual([]);
+  });
+  it('normaliza Open Library com a URL de capa do serviço', () => {
+    expect(parseOpenLibrary(openLibrary)).toEqual([
+      {
+        key: 'openlibrary:/works/OL1W',
+        title: 'Dom Casmurro',
+        author: 'Machado de Assis',
+        pages: 240,
+        year: '1899',
+        coverUrl: 'https://covers.openlibrary.org/b/id/42-M.jpg',
+        source: 'openlibrary',
+      },
+    ]);
+  });
+  it('usa o Google primeiro e recorre ao Open Library em falha ou sem resultados', async () => {
+    const fetcher = vi.fn((url: string) =>
+      url.includes('googleapis') ? reply(google) : reply(openLibrary),
+    );
+    const first = await searchBooks('dom casmurro', {
+      fetcher: fetcher as never,
+    });
+    expect(first[0]?.source).toBe('google');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]![0]).toContain('q=dom%20casmurro');
+
+    const quota = vi.fn((url: string) =>
+      url.includes('googleapis') ? reply({}, false) : reply(openLibrary),
+    );
+    expect(
+      (await searchBooks('dom casmurro', { fetcher: quota as never }))[0]
+        ?.source,
+    ).toBe('openlibrary');
+
+    const empty = vi.fn((url: string) =>
+      url.includes('googleapis') ? reply({ items: [] }) : reply(openLibrary),
+    );
+    expect(
+      await searchBooks('dom casmurro', { fetcher: empty as never }),
+    ).toHaveLength(1);
+  });
+  it('falha com mensagem clara só quando as duas fontes falham', async () => {
+    const offline = vi.fn(() => Promise.reject(new TypeError('offline')));
+    await expect(
+      searchBooks('dom casmurro', { fetcher: offline as never }),
+    ).rejects.toThrow(BOOK_SEARCH_UNAVAILABLE);
+    expect(await searchBooks(' a ', { fetcher: offline as never })).toEqual([]);
+    expect(offline).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Armazenamento v10', () => {
+  it('migra a v9 sem alterar os dados e valida os campos novos', () => {
+    const v9 = createInitialPlayerState();
+    v9.records = apply(emptyRecords(), {
+      type: 'saveBook',
+      value: { id: 'b', title: 'Livro', totalPages: 10 },
+    });
+    const migrated = migratePlayerState(9, structuredClone(v9));
+    expect(migrated).toEqual(v9);
+    expect(migratePlayerState(9, { quebrado: true })).toBeNull();
+    const withSessions = {
+      ...v9,
+      records: apply(v9.records, session('s1')),
+    };
+    expect(isPlayerState(withSessions)).toBe(true);
+  });
+});

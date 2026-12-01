@@ -30,10 +30,10 @@ offline quando o aplicativo já está disponível offline.
 
 ## O que entra no backup
 
-O payload é o `PlayerState` completo, versão 9, exatamente como está no
+O payload é o `PlayerState` completo, versão 10, exatamente como está no
 canônico `state/current`. Um canônico de versão anterior que ainda não foi
-regravado (a abertura não regrava; a primeira ação grava a v9) é exportado já
-migrado para a v9 pelas migrações oficiais; conteúdo inválido ou de versão
+regravado (a abertura não regrava; a primeira ação grava a v10) é exportado já
+migrado para a v10 pelas migrações oficiais; conteúdo inválido ou de versão
 futura continua recusado:
 
 | Área                     | Conteúdo                                                                                             |
@@ -41,7 +41,7 @@ futura continua recusado:
 | Perfil e preferências    | `profile` (inclui gênero), `character` (avatar e classe), `preferences` do Radar e de missões        |
 | Finanças e investimentos | Movimentações, investimentos, operações, contas, transferências, avaliações, cotações observadas     |
 | Treinos                  | Registros diários, `advancedWorkouts` (exercícios, fichas, sessões, rotação, apelidos de importação) |
-| Descanso e Conhecimento  | Sono e meta; livros e leituras                                                                       |
+| Descanso e Conhecimento  | Sono e meta; livros (autor, formato, capa, anotações), leituras e sessões de estudo                  |
 | Quests e histórico       | `goals` (itens e atualizações), `missionEvents` e campos legados normalizados                        |
 | Modulação                | `modules` (pilares desativados nas Configurações)                                                    |
 

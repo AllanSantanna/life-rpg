@@ -89,6 +89,8 @@ export function commandPillar(command: RecordCommand): MissionCategory | null {
     case 'saveReading':
     case 'deleteReading':
     case 'finishBook':
+    case 'saveStudySession':
+    case 'deleteStudySession':
       return 'Conhecimento';
     case 'deleteAccount':
     case 'resetFinances':

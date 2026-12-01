@@ -17,7 +17,7 @@ import type {
 } from '../finances/types';
 import type { WorkoutDay } from '../workouts/types';
 import type { SleepDay } from '../rest/types';
-import type { Book, ReadingEntry } from '../knowledge/types';
+import type { Book, ReadingEntry, StudySession } from '../knowledge/types';
 export interface LifeRecords {
   advancedWorkouts?: AdvancedWorkoutState;
   finance?: FinanceLedger;
@@ -29,6 +29,8 @@ export interface LifeRecords {
   sleepGoalHours: number;
   books: Book[];
   readings: ReadingEntry[];
+  /** Sessões de estudo (idiomas, cursos, podcasts…), v10. Ausente = nenhuma. */
+  studySessions?: StudySession[];
 }
 export type RecordCommand =
   | { type: 'advancedWorkout'; command: AdvancedWorkoutCommand }
@@ -90,7 +92,9 @@ export type RecordCommand =
   | { type: 'deleteBook'; id: string }
   | { type: 'saveReading'; value: ReadingEntry }
   | { type: 'deleteReading'; id: string }
-  | { type: 'finishBook'; id: string; date: string; entryId: string };
+  | { type: 'finishBook'; id: string; date: string; entryId: string }
+  | { type: 'saveStudySession'; value: StudySession }
+  | { type: 'deleteStudySession'; id: string };
 /** Resultado da gravação local do estado atual (ver `usePlayerState`). */
 export type SaveOutcome = 'saved' | 'failed' | 'conflict';
 export interface RecordPageProps {

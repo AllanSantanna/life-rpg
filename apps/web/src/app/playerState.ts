@@ -47,7 +47,7 @@ export interface PlayerState extends LegacyPlayerState {
   records: LifeRecords;
   missionEvents: MissionEvent[];
   goals: GoalState;
-  /** Pilares desativados pelo jogador (modulação, v9). */
+  /** Pilares desativados pelo jogador (modulação, desde a v9). */
   modules: PillarModules;
 }
 /** Formato da v7/v8, anterior à modulação dos pilares e ao gênero do perfil. */
@@ -56,6 +56,12 @@ type V8PlayerState = Omit<PlayerState, 'modules' | 'profile'> & {
 };
 export const PLAYER_STORAGE_KEY = 'life-rpg:player-state';
 /**
+ * v10: amplia o pilar Conhecimento com campos opcionais. `records.studySessions`
+ * guarda sessões de estudo (idiomas, cursos, podcasts…) e cada livro pode ter
+ * autor, formato (físico, e-book, audiolivro), capa e anotações. A v9 é válida
+ * sem alteração; a troca de versão impede que uma versão antiga do app, que não
+ * conhece esses campos, grave por cima deles.
+ *
  * v9: acrescenta `modules` (pilares desativados) e `profile.gender`. Versões
  * anteriores recebem os quatro pilares ativos e gênero não informado; uma versão antiga do app vê a v9 como desconhecida
  * e não grava por cima da escolha do jogador.
@@ -66,7 +72,7 @@ export const PLAYER_STORAGE_KEY = 'life-rpg:player-state';
  * não grava por cima deles. Toda ampliação futura do vocabulário salvo exige
  * nova versão (ver storageContract.test.ts).
  */
-export const PLAYER_STORAGE_VERSION = 9;
+export const PLAYER_STORAGE_VERSION = 10;
 
 export function createInitialPlayerState(): PlayerState {
   return {
@@ -257,13 +263,15 @@ export function isPlayerState(value: unknown): value is PlayerState {
   );
 }
 /**
- * v1–v8 → v9: migra até o formato da v8, ativa os quatro pilares e marca o
- * gênero como não informado (nunca presumido).
+ * v9 → v10: os dados são validados e mantidos intactos (campos novos são
+ * opcionais). v1–v8 → v10: migra até o formato da v8, ativa os quatro pilares
+ * e marca o gênero como não informado (nunca presumido).
  */
 export function migratePlayerState(
   version: number,
   value: unknown,
 ): PlayerState | null {
+  if (version === 9) return isPlayerState(value) ? value : null;
   const previous = migrateToV8(version, value);
   return previous
     ? {

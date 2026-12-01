@@ -31,6 +31,7 @@ export interface BackupCounts {
   sleep: number;
   books: number;
   readings: number;
+  studySessions: number;
   goals: number;
   goalUpdates: number;
   missionEvents: number;
@@ -118,6 +119,7 @@ export function countBackupRecords(state: PlayerState): BackupCounts {
     sleep: records.sleep.length,
     books: records.books.length,
     readings: records.readings.length,
+    studySessions: records.studySessions?.length ?? 0,
     goals: state.goals.items.length,
     goalUpdates: state.goals.updates.length,
     missionEvents: state.missionEvents.length,

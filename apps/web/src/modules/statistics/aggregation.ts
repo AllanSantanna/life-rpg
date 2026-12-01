@@ -4,6 +4,7 @@ import { money } from '../finances/calculations';
 import { isInitialPosition } from '../finances/initialPosition';
 import { isDate, inLastDays, shiftDate } from '../records/dates';
 import type { LifeRecords } from '../records/types';
+import { studyKindLabels } from '../knowledge/types';
 import type {
   ActivityDay,
   ActivityIndex,
@@ -163,23 +164,45 @@ export function indexActivities(records: LifeRecords): ActivityIndex {
     );
   }
   const pages = new Map<string, number>();
+  const minutes = new Map<string, number>();
   for (const entry of records.readings) {
-    const title =
-      records.books.find((book) => book.id === entry.bookId)?.title ??
-      'Livro indisponível';
+    const book = records.books.find((item) => item.id === entry.bookId);
+    const title = book?.title ?? 'Livro indisponível';
+    const audio = book?.format === 'audio';
     add(
       entry.date,
       'Conhecimento',
-      `Leitura: ${title} · ${entry.pages} páginas`,
+      audio
+        ? `Audiolivro: ${title} · ${entry.pages} min`
+        : `Leitura: ${title} · ${entry.pages} páginas`,
       0,
     );
-    pages.set(entry.date, (pages.get(entry.date) ?? 0) + entry.pages);
+    const totals = audio ? minutes : pages;
+    totals.set(entry.date, (totals.get(entry.date) ?? 0) + entry.pages);
   }
-  for (const [date, total] of pages) {
+  for (const session of records.studySessions ?? []) {
+    add(
+      session.date,
+      'Conhecimento',
+      `${studyKindLabels[session.kind]}: ${session.subject} · ${session.minutes} min`,
+      0,
+    );
+    minutes.set(
+      session.date,
+      (minutes.get(session.date) ?? 0) + session.minutes,
+    );
+  }
+  const pageLevel = (total: number): Intensity =>
+    total <= 0 ? 0 : total < 10 ? 1 : total < 20 ? 2 : total < 40 ? 3 : 4;
+  const minuteLevel = (total: number): Intensity =>
+    total <= 0 ? 0 : total < 15 ? 1 : total < 30 ? 2 : total < 60 ? 3 : 4;
+  for (const date of new Set([...pages.keys(), ...minutes.keys()])) {
     const day = days.get(date);
     if (day)
-      day.pillars.Conhecimento.intensity =
-        total <= 0 ? 0 : total < 10 ? 1 : total < 20 ? 2 : total < 40 ? 3 : 4;
+      day.pillars.Conhecimento.intensity = Math.max(
+        pageLevel(pages.get(date) ?? 0),
+        minuteLevel(minutes.get(date) ?? 0),
+      ) as Intensity;
   }
   return days;
 }

@@ -90,7 +90,14 @@ function valuesFor(
   if (goal.metric === 'workouts')
     records.workouts.filter((e) => e.trained).forEach((e) => add(e.date, 1000));
   if (goal.metric === 'pages')
-    records.readings.forEach((e) => add(e.date, e.pages * 1000));
+    // Audiolivros medem minutos, não páginas.
+    records.readings
+      .filter(
+        (e) =>
+          records.books.find((book) => book.id === e.bookId)?.format !==
+          'audio',
+      )
+      .forEach((e) => add(e.date, e.pages * 1000));
   if (goal.metric === 'sleep')
     records.sleep.forEach((e) => add(e.date, e.hours * 1000));
   if (goal.metric === 'contributions')

@@ -18,7 +18,7 @@ interface DailyEffort {
   effort: number;
   qualifies: boolean;
 }
-/** Uma entrada por área/dia, sem dependência do valor financeiro ou volume de páginas. */
+/** Uma entrada por área/dia, sem dependência do valor financeiro, de páginas ou minutos. */
 export function recordEfforts(records: LifeRecords): DailyEffort[] {
   const days = new Map<string, DailyEffort>();
   function add(
@@ -52,6 +52,9 @@ export function recordEfforts(records: LifeRecords): DailyEffort[] {
         entry.hours >= records.sleepGoalHours,
       );
   for (const entry of records.readings) add(entry.date, 'Conhecimento', 1);
+  // Sessões de estudo valem como um dia de leitura: 1 por dia, sem somar.
+  for (const entry of records.studySessions ?? [])
+    add(entry.date, 'Conhecimento', 1);
   return [...days.values()];
 }
 /** Junta declarações reais datadas e registros, com um prêmio por área/dia. */

@@ -32,12 +32,22 @@ pilares não dependem dessas integrações.
   pessoal entre 1–24 horas. Alterá-la recalcula consistência e XP das noites salvas,
   sem acumular recompensas. A data fica fixa na edição; para trocar de data,
   remova o registro incorreto e cadastre o dia correto.
-- **Conhecimento:** apenas título e páginas totais. Leituras somam páginas de
-  sessões; edição substitui uma sessão e exclusão remove sua contribuição. Progresso
-  nunca excede o total. Diminuir o total do livro abaixo do já lido é bloqueado.
-  Concluir um livro registra as páginas restantes hoje, mantendo a entrada no
-  histórico; editar/excluir essa leitura corrige/desfaz a conclusão. Livros finalizados
-  ficam na biblioteca. Total, últimos 7 dias, mês atual e livros concluídos são derivados.
+- **Conhecimento:** o livro tem título e total obrigatórios; autor, formato
+  (físico, e-book ou audiolivro), capa e anotações são opcionais. A busca de
+  dados (Google Books, com Open Library como reserva) só preenche o formulário;
+  nada é salvo sem confirmação. Em audiolivros o total e as leituras são
+  **minutos**; um livro com leituras não troca entre audiolivro e páginas.
+  Leituras somam páginas (ou minutos) de sessões; edição substitui uma sessão e
+  exclusão remove sua contribuição. Progresso nunca excede o total. Diminuir o
+  total abaixo do já lido é bloqueado. Concluir um livro registra o restante
+  hoje, mantendo a entrada no histórico; editar/excluir essa leitura
+  corrige/desfaz a conclusão. Livros finalizados ficam na biblioteca. Livros em
+  andamento mostram o ritmo médio dos últimos 14 dias e a previsão de término
+  nesse ritmo. **Sessões de estudo** registram tipo (idioma, curso, estudo,
+  podcast, artigo, vídeo-aula, outro), assunto, minutos (1 a 1.440), data e
+  anotações. Páginas dos últimos 7 dias e do mês excluem audiolivros; “Estudo e
+  áudio” soma os minutos de audiolivros e sessões. A Quest automática de páginas
+  também ignora audiolivros.
 
 Datas são civis no fuso local do navegador; os cálculos de intervalos usam dias
 inteiros para não depender de horário de verão. Formulários bloqueiam datas futuras.
@@ -55,7 +65,7 @@ Todo jogador começa no nível 1/0 XP; a origem fictícia anterior é removida p
 | Finanças     |                     80 | Ao menos uma movimentação, aporte ou retirada válida |
 | Treinos      |                    150 | Dia marcado Sim                                      |
 | Descanso     |                    120 | Sono >= meta pessoal atual                           |
-| Conhecimento |                    100 | Ao menos uma página registrada                       |
+| Conhecimento |                    100 | Ao menos uma leitura ou sessão de estudo             |
 
 Valores financeiros, páginas adicionais e várias entradas no mesmo dia não
 multiplicam XP. Cadastrar um investimento sem operação ou um livro sem leitura
@@ -90,7 +100,7 @@ XP é uma projeção: desativar um pilar retira dele também o XP já obtido enq
 estiver desativado, e reativar o restaura. Assim, o jogador nunca acumula mais
 XP do que os pilares que usa permitem. Conquistas não dão XP e continuam
 calculadas de todos os registros. A escolha é salva em `PlayerState.modules`
-(v9) e acompanha o backup. Regras em
+(desde a v9) e acompanha o backup. Regras em
 [pillarModules.ts](../apps/web/src/modules/records/pillarModules.ts).
 
 ## Radar e dados legados
@@ -100,10 +110,11 @@ metas semanais Finanças 3, Treinos 4, Descanso 7 e Conhecimento 5, proporcionai
 períodos de 7/30/90 dias. Janelas anteriores não se sobrepõem às atuais.
 
 Registros reais fornecem por área/dia: Finanças 1 independentemente de valor;
-Treinos 1 para Sim; Descanso `min(horas/meta, 1)`; Conhecimento 1 se houver leitura.
+Treinos 1 para Sim; Descanso `min(horas/meta, 1)`; Conhecimento 1 se houver leitura
+ou sessão de estudo (sessões valem como um dia de leitura, sem mínimo de minutos).
 Há no máximo 1 unidade por área/dia. Sono parcial contribui proporcionalmente para
-o radar, mas só dá XP quando a meta é atingida. Várias atividades financeiras ou
-leituras no mesmo dia não somam pontos extras.
+o radar, mas só dá XP quando a meta é atingida. Várias atividades financeiras,
+leituras ou sessões de estudo no mesmo dia não somam pontos extras.
 
 O histórico fictício não participa das projeções e é retirado pela migração v3.
 As missões efetivamente marcadas pelo usuário no catálogo antigo são preservadas
