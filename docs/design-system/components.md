@@ -165,6 +165,13 @@ de Treinos e na personalização de Estatísticas. Não crie outro estilo de swi
   Escape e restauração do foco. É específico de Finanças, não um modal global.
 - Calendário usa diálogo próprio; seletor usa listbox. Formulários de ficha são
   inline.
+- [FormDialog](../../apps/web/src/shared/components/FormDialog.tsx): janela
+  modal de **formulário** (top layer nativo, rolagem interna, no alto da tela
+  no celular), com foco no primeiro campo a preencher, Esc e “Fechar”, e
+  fechamento bloqueado durante `busy`. Usada pelas Ações rápidas e pelos
+  registros de Conhecimento (botões no topo da página abrem o formulário; nada
+  fica aberto sem motivo). Classes `.quick-dialog*`, mantidas da origem. Para
+  revisar ou confirmar uma operação, use `StatusDialog`.
 - [FeedbackToast](../../apps/web/src/shared/components/FeedbackToast.tsx) com
   [useToast](../../apps/web/src/shared/hooks/useToast.ts): confirmação visual
   **transitória e não bloqueante** de um registro concluído, no topo da tela

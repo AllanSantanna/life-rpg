@@ -36,6 +36,7 @@ import {
   type QuickActionsPreference,
 } from './quickActionsPreference';
 import './quickActions.css';
+import { FormDialog } from '../../shared/components/FormDialog';
 
 type Step = 'root' | 'workout' | 'finance';
 type QuickForm =
@@ -583,7 +584,7 @@ export function QuickActions({
         {toast}
       </p>
       {form && (
-        <QuickDialog
+        <FormDialog
           key={formRevision}
           title={formTitles[form.type]}
           busy={saving}
@@ -650,7 +651,7 @@ export function QuickActions({
               {saveError}
             </p>
           )}
-        </QuickDialog>
+        </FormDialog>
       )}
     </div>
   );
@@ -661,59 +662,3 @@ export function QuickActions({
  * e de qualquer elemento fixo, sem disputar `z-index`. Escape e o botão
  * Fechar encerram, exceto durante a gravação.
  */
-function QuickDialog({
-  title,
-  busy,
-  onClose,
-  children,
-}: {
-  title: string;
-  busy: boolean;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (typeof element.showModal === 'function') {
-      if (!element.open) element.showModal();
-    } else element.setAttribute('open', '');
-    // Foco no primeiro campo a preencher (as horas, as páginas, a descrição).
-    const frame = requestAnimationFrame(() =>
-      element
-        .querySelector<HTMLElement>(
-          'input[name="hours"], input[name="pages"], input[name="title"], input[name="description"]',
-        )
-        ?.focus(),
-    );
-    return () => {
-      cancelAnimationFrame(frame);
-      if (typeof element.close === 'function' && element.open) element.close();
-      else element.removeAttribute('open');
-    };
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      className="quick-dialog"
-      aria-label={title}
-      aria-busy={busy || undefined}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onClose();
-      }}
-    >
-      {children}
-      <button
-        type="button"
-        className="quick-dialog__close"
-        aria-label="Fechar"
-        disabled={busy}
-        onClick={onClose}
-      >
-        <Icon name="close" size={18} />
-      </button>
-    </dialog>
-  );
-}

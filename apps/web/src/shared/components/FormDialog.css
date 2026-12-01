@@ -1,0 +1,52 @@
+/* Janela de formulário (FormDialog): modal nativo (top layer), compacto e
+   com rolagem interna. No celular fica no alto da tela, longe do teclado
+   virtual. Classes mantidas das Ações rápidas, de onde o componente saiu. */
+.quick-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: var(--space-4) auto auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--color-foreground);
+}
+.quick-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-background) 72%, transparent);
+}
+.quick-dialog .record-form {
+  margin: 0;
+}
+.quick-dialog .record-form > h2 {
+  padding-right: 44px;
+}
+.quick-dialog__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+.quick-dialog__close:hover {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+}
+.quick-dialog__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .quick-dialog {
+    margin: auto;
+  }
+}
