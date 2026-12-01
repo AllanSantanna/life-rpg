@@ -1334,6 +1334,70 @@
     width: 40px;
     height: 60px;
   }
+  .book-cover--shelf {
+    width: 96px;
+    height: 144px;
+  }
+  /* Livros de anos anteriores: estante de capas agrupada por ano. */
+  .past-reads__year {
+    margin-top: var(--space-5);
+  }
+  .past-reads__year h3 {
+    margin-bottom: var(--space-3);
+    color: var(--color-knowledge);
+    font-size: 14px;
+  }
+  .past-reads__shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-4);
+  }
+  .past-reads__shelf > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    text-align: center;
+  }
+  .past-reads__shelf strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .past-reads__shelf p {
+    color: #b7a5a5;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .past-reads__list {
+    min-height: 160px;
+  }
+  .past-reads__review {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .past-reads__review > li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border: 1px solid #ffffff10;
+    border-radius: var(--control-radius);
+  }
+  .past-reads__review > li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .past-reads__review strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .past-reads__review p {
+    margin-top: var(--space-1);
+    color: #b7a5a5;
+    font-size: 12px;
+  }
   .book-cover img {
     width: 100%;
     height: 100%;

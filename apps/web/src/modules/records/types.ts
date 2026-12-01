@@ -17,7 +17,12 @@ import type {
 } from '../finances/types';
 import type { WorkoutDay } from '../workouts/types';
 import type { SleepDay } from '../rest/types';
-import type { Book, ReadingEntry, StudySession } from '../knowledge/types';
+import type {
+  Book,
+  PastRead,
+  ReadingEntry,
+  StudySession,
+} from '../knowledge/types';
 export interface LifeRecords {
   advancedWorkouts?: AdvancedWorkoutState;
   finance?: FinanceLedger;
@@ -31,6 +36,8 @@ export interface LifeRecords {
   readings: ReadingEntry[];
   /** Sessões de estudo (idiomas, cursos, podcasts…), v10. Ausente = nenhuma. */
   studySessions?: StudySession[];
+  /** Livros lidos em anos anteriores (só registro, sem XP), v10. */
+  pastReads?: PastRead[];
 }
 export type RecordCommand =
   | { type: 'advancedWorkout'; command: AdvancedWorkoutCommand }
@@ -94,7 +101,10 @@ export type RecordCommand =
   | { type: 'deleteReading'; id: string }
   | { type: 'finishBook'; id: string; date: string; entryId: string }
   | { type: 'saveStudySession'; value: StudySession }
-  | { type: 'deleteStudySession'; id: string };
+  | { type: 'deleteStudySession'; id: string }
+  /** Importa de uma vez livros lidos em anos anteriores (atômico). */
+  | { type: 'importPastReads'; values: PastRead[] }
+  | { type: 'deletePastRead'; id: string };
 /** Resultado da gravação local do estado atual (ver `usePlayerState`). */
 export type SaveOutcome = 'saved' | 'failed' | 'conflict';
 export interface RecordPageProps {

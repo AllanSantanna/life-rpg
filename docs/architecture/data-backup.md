@@ -36,14 +36,14 @@ regravado (a abertura não regrava; a primeira ação grava a v10) é exportado 
 migrado para a v10 pelas migrações oficiais; conteúdo inválido ou de versão
 futura continua recusado:
 
-| Área                     | Conteúdo                                                                                             |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Perfil e preferências    | `profile` (inclui gênero), `character` (avatar e classe), `preferences` do Radar e de missões        |
-| Finanças e investimentos | Movimentações, investimentos, operações, contas, transferências, avaliações, cotações observadas     |
-| Treinos                  | Registros diários, `advancedWorkouts` (exercícios, fichas, sessões, rotação, apelidos de importação) |
-| Descanso e Conhecimento  | Sono e meta; livros (autor, versão, formato, unidade, capa, anotações), leituras e sessões de estudo |
-| Quests e histórico       | `goals` (itens e atualizações), `missionEvents` e campos legados normalizados                        |
-| Modulação                | `modules` (pilares desativados nas Configurações)                                                    |
+| Área                     | Conteúdo                                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Perfil e preferências    | `profile` (inclui gênero), `character` (avatar e classe), `preferences` do Radar e de missões                                   |
+| Finanças e investimentos | Movimentações, investimentos, operações, contas, transferências, avaliações, cotações observadas                                |
+| Treinos                  | Registros diários, `advancedWorkouts` (exercícios, fichas, sessões, rotação, apelidos de importação)                            |
+| Descanso e Conhecimento  | Sono e meta; livros (autor, versão, formato, unidade, capa, anotações), leituras, sessões de estudo e livros de anos anteriores |
+| Quests e histórico       | `goals` (itens e atualizações), `missionEvents` e campos legados normalizados                                                   |
+| Modulação                | `modules` (pilares desativados nas Configurações)                                                                               |
 
 XP, nível, Radar, atributos e conquistas são **projeções** recalculadas desses
 registros; por isso são restaurados sem serem gravados à parte.

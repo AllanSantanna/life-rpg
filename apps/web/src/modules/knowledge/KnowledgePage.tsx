@@ -19,6 +19,7 @@ import {
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { plural } from '../../shared/lib/plural';
 import { BookCover } from './BookCover';
+import { PastReads } from './PastReads';
 import { bookFormatLabels, studyKindLabels, type Book } from './types';
 
 /** Ritmo médio formatado (uma casa decimal abaixo de 10). */
@@ -205,6 +206,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           )}
         </section>
       ))}
+      <PastReads pastReads={records.pastReads ?? []} today={today} run={run} />
       {/* Históricos começam recolhidos; o formulário de correção fica no topo. */}
       <Disclosure title="Sessões de estudo" count={sessions.length}>
         <ul className="record-list">

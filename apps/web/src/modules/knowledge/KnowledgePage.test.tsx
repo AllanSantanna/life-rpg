@@ -244,4 +244,99 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       within(expandSection('Histórico de leitura')).getByText(/3 capítulos/),
     ).toBeInTheDocument();
   });
+  it('importa livros de anos anteriores com capas, revisa e mostra por ano', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve(
+              url.includes('googleapis') && url.includes('Dom')
+                ? {
+                    items: [
+                      {
+                        id: 'g1',
+                        volumeInfo: {
+                          title: 'Dom Casmurro',
+                          authors: ['Machado de Assis'],
+                          imageLinks: {
+                            thumbnail: 'http://books.google.com/capa?id=g1',
+                          },
+                        },
+                      },
+                    ],
+                  }
+                : {},
+            ),
+        } as Response),
+      ),
+    );
+    open();
+    const history = expandSection('Livros lidos em anos anteriores');
+    fireEvent.click(
+      within(history).getByRole('button', { name: 'Importar livros lidos' }),
+    );
+    let form = screen.getByRole('form', { name: 'Importar livros lidos' });
+    type(form, 'Ano das leituras', '2024');
+    type(form, 'Livros lidos (um por linha)', '2030\nDuna');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Buscar capas e revisar' }),
+    );
+    expect(within(form).getByRole('alert')).toHaveTextContent(
+      'Ano fora do intervalo',
+    );
+    type(
+      form,
+      'Livros lidos (um por linha)',
+      'Dom Casmurro\nLivro errado\n2023\nDuna - Frank Herbert',
+    );
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Buscar capas e revisar' }),
+    );
+    form = await screen.findByRole('form', { name: 'Revisar importação' });
+    expect(form).toHaveTextContent(
+      '3 livros prontos para salvar; 1 capa encontrada.',
+    );
+    fireEvent.click(
+      within(form).getByRole('button', {
+        name: 'Remover Livro errado da importação',
+      }),
+    );
+    expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBeNull();
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Salvar 2 livros' }),
+    );
+    expect(stored().records.pastReads).toEqual([
+      expect.objectContaining({
+        year: 2024,
+        title: 'Dom Casmurro',
+        author: 'Machado de Assis',
+        coverUrl: 'https://books.google.com/capa?id=g1',
+      }),
+      expect.objectContaining({
+        year: 2023,
+        title: 'Duna',
+        author: 'Frank Herbert',
+      }),
+    ]);
+    // Só registro: nenhum XP de leitura.
+    expect(stored().records.readings).toEqual([]);
+    const y2024 = within(screen.getByRole('region', { name: 'Lidos em 2024' }));
+    expect(y2024.getByText('Dom Casmurro')).toBeInTheDocument();
+    expect(y2024.getByText('Machado de Assis')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Lidos em 2023' }),
+    ).toHaveTextContent('Duna');
+    const years = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((item) => item.textContent);
+    expect(years).toEqual(['2024 · 1 livro', '2023 · 1 livro']);
+    fireEvent.click(
+      y2024.getByRole('button', { name: 'Remover Dom Casmurro, lido em 2024' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
+    expect(stored().records.pastReads).toHaveLength(1);
+  });
 });

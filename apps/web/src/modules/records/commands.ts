@@ -31,6 +31,7 @@ import {
   bookFormats,
   type BookFormat,
   KNOWLEDGE_NOTES_MAX,
+  PAST_READ_YEAR_MIN,
   STUDY_MINUTES_MAX,
   studyKinds,
 } from '../knowledge/types';
@@ -572,6 +573,22 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
         cents(item.minutes) &&
         item.minutes <= STUDY_MINUTES_MAX &&
         optionalNotes(item.notes),
+    )
+  )
+    return false;
+  if (
+    value.pastReads !== undefined &&
+    !list(
+      value.pastReads,
+      (item) =>
+        text(item.id) &&
+        typeof item.year === 'number' &&
+        Number.isSafeInteger(item.year) &&
+        item.year >= PAST_READ_YEAR_MIN &&
+        item.year <= 9999 &&
+        text(item.title) &&
+        (item.author === undefined || text(item.author)) &&
+        (item.coverUrl === undefined || isCoverUrl(item.coverUrl)),
     )
   )
     return false;
@@ -1276,6 +1293,33 @@ export function applyRecordCommand(
       next = {
         ...records,
         studySessions: upsert(records.studySessions ?? [], command.value, 'id'),
+      };
+      break;
+    case 'importPastReads': {
+      assert(command.values.length > 0, 'Adicione ao menos um livro.');
+      const year = Number(today.slice(0, 4));
+      assert(
+        command.values.every(
+          (item) => item.year >= PAST_READ_YEAR_MIN && item.year <= year,
+        ),
+        `Informe anos entre ${PAST_READ_YEAR_MIN} e ${year}.`,
+      );
+      next = {
+        ...records,
+        pastReads: [...(records.pastReads ?? []), ...command.values],
+      };
+      break;
+    }
+    case 'deletePastRead':
+      assert(
+        (records.pastReads ?? []).some((item) => item.id === command.id),
+        'Livro não encontrado no histórico.',
+      );
+      next = {
+        ...records,
+        pastReads: (records.pastReads ?? []).filter(
+          (item) => item.id !== command.id,
+        ),
       };
       break;
     case 'deleteStudySession':

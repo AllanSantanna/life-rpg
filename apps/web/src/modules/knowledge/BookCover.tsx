@@ -11,7 +11,7 @@ export function BookCover({
   size = 'list',
 }: {
   url?: string | undefined;
-  size?: 'list' | 'result';
+  size?: 'list' | 'result' | 'shelf';
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const broken = !url || failed === url;

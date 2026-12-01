@@ -50,6 +50,15 @@ pilares não dependem dessas integrações.
   unidades: páginas e capítulos dos últimos 7 dias aparecem separados, e
   “Estudo e áudio” soma os minutos de audiolivros e sessões. A Quest automática
   de páginas e o Comando por voz consideram apenas livros medidos em páginas.
+  **Livros lidos em anos anteriores** são um registro histórico à parte da
+  biblioteca: o jogador escolhe um ano e cola um livro por linha (opcionalmente
+  “Título - Autor”); uma linha só com um ano (ex.: 2023) inicia o grupo daquele
+  ano. O app busca capa e autor de cada título (duas consultas por vez, até 200
+  livros por importação), mostra a revisão e só grava ao confirmar. Repetições
+  do mesmo título no mesmo ano são ignoradas. O histórico aparece agrupado por
+  ano, do mais recente ao mais antigo, e **não gera XP nem conta para Radar,
+  classe ou conquistas**. Um livro cujo título é só um número de quatro
+  dígitos (ex.: 1984) precisa do autor na linha para não ser lido como ano.
 
 Datas são civis no fuso local do navegador; os cálculos de intervalos usam dias
 inteiros para não depender de horário de verão. Formulários bloqueiam datas futuras.

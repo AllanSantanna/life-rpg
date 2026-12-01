@@ -78,3 +78,17 @@ export interface StudySession {
 /** Limites de texto livre dos registros de Conhecimento. */
 export const KNOWLEDGE_NOTES_MAX = 2000;
 export const STUDY_MINUTES_MAX = 1440;
+
+/**
+ * Livro lido em anos anteriores, importado como registro histórico (v10).
+ * Só guarda o ano: não dá XP, não entra no Radar, na classe nem nas
+ * conquistas, e não faz parte da biblioteca em andamento.
+ */
+export interface PastRead {
+  id: string;
+  year: number;
+  title: string;
+  author?: string;
+  coverUrl?: string;
+}
+export const PAST_READ_YEAR_MIN = 1900;

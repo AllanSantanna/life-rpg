@@ -99,6 +99,11 @@ export function syntheticPlayer(scale = 1): PlayerState {
     pages: 10,
     date: day(i),
   }));
+  r.pastReads = range(scale).map((i) => ({
+    id: `past-${i}`,
+    year: 2000 + (i % 25),
+    title: `Leitura antiga ${i}`,
+  }));
   r.studySessions = range(scale).map((i) => ({
     id: `study-${i}`,
     date: day(i),

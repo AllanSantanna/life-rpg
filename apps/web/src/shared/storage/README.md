@@ -203,7 +203,9 @@ minutos no audiolivro e páginas nos demais; `pages` exige formato não áudio e
 `minutes` exige audiolivro, enquanto `chapters` vale para qualquer formato.
 `totalPages` e `readings[].pages` guardam a quantidade nessa unidade; os nomes
 dos campos foram mantidos para preservar os registros existentes. Um livro com
-leituras não troca de unidade. A v9 é válida sem alteração: a migração apenas valida os
+leituras não troca de unidade. `records.pastReads` guarda livros lidos em anos
+anteriores (`id`, `year` de 1900 até o ano atual, `title`, `author` e `coverUrl`
+opcionais): é só registro, sem efeito em XP, Radar, classe ou conquistas. A v9 é válida sem alteração: a migração apenas valida os
 dados e troca o envelope; a abertura não regrava e a primeira ação grava a v10.
 Uma versão anterior do app vê a v10 como desconhecida e não grava por cima das
 sessões, capas e anotações.
