@@ -221,14 +221,15 @@ export function listenedFromPosition(
 }
 
 /**
- * Posição acumulada ao fim de cada leitura (por livro, em ordem de data e
- * ID): no audiolivro, é o ponto em que o ouvinte parou naquela sessão.
+ * Posição acumulada ao fim de cada leitura (por livro, em ordem de data): no
+ * audiolivro, é o ponto em que o ouvinte parou naquela sessão. No mesmo dia,
+ * vale a ordem de registro (a ordenação é estável), não o ID aleatório.
  */
 export function readingEndPositions(readings: readonly ReadingEntry[]) {
   const ends = new Map<string, number>();
   const totals = new Map<string, number>();
-  for (const entry of [...readings].sort(
-    (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
+  for (const entry of [...readings].sort((a, b) =>
+    a.date.localeCompare(b.date),
   )) {
     const total = (totals.get(entry.bookId) ?? 0) + entry.pages;
     totals.set(entry.bookId, total);

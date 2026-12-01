@@ -16,6 +16,7 @@ import {
   defaultBookUnit,
   formatMinutes,
   listenedFromPosition,
+  readingEndPositions,
 } from './calculations';
 import {
   bookFormatLabels,
@@ -278,9 +279,15 @@ export function ReadingForm({
   const kind = selected ? bookUnitKind(selected) : 'pages';
   // Audiolivro: a pessoa informa onde parou (posição); o app calcula o tempo
   // ouvido a partir do que já estava registrado.
+  // Novo registro: parte do total já ouvido. Correção: parte de onde a
+  // sessão começou (soma das anteriores), como no Histórico de leitura.
   const audioBefore =
     selected && kind === 'minutes'
-      ? listenedFromPosition(selected, readings, 0, reading?.id).before
+      ? reading
+        ? (readingEndPositions(
+            readings.filter((entry) => entry.bookId === selected.id),
+          ).get(reading.id) ?? reading.pages) - reading.pages
+        : listenedFromPosition(selected, readings, 0).before
       : 0;
   const [position, setPosition] = useState(
     reading && kind === 'minutes'

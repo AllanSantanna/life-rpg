@@ -350,6 +350,15 @@ describe('Livros: formato, metadados e anotações', () => {
       { id: 'c', bookId: 'z', pages: 7, date: '2026-11-11' },
     ]);
     expect(Object.fromEntries(ends)).toEqual({ a: 140, b: 185, c: 7 });
+    // Mesmo dia: vale a ordem de registro, independente do ID.
+    const sameDay = readingEndPositions([
+      { id: 'z-primeira', bookId: 'a', pages: 140, date: '2026-11-13' },
+      { id: 'a-segunda', bookId: 'a', pages: 45, date: '2026-11-13' },
+    ]);
+    expect(Object.fromEntries(sameDay)).toEqual({
+      'z-primeira': 140,
+      'a-segunda': 185,
+    });
     expect(readingAmount(book, 140)).toBe('2 h 20 min');
     expect(readingAmount({ unit: 'chapters' }, 1)).toBe('1 capítulo');
     expect(readingAmount(undefined, 12)).toBe('12 páginas');

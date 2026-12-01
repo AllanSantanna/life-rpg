@@ -303,6 +303,29 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(within(form).getByLabelText('Parei em')).toHaveTextContent(
       '3 h 5 min',
     );
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Cancelar edição' }),
+    );
+    // Sessão anterior: começa em 0 e termina em 2 h 20 min, como no histórico.
+    fireEvent.click(
+      history.getByRole('button', {
+        name: /Editar leitura de Sapiens, .*2 h 20 min ouvidos/,
+      }),
+    );
+    form = screen.getByRole('form', { name: 'Corrigir leitura' });
+    expect(within(form).getByLabelText('Parei em')).toHaveTextContent(
+      '2 h 20 min',
+    );
+    selectTime(within(form).getByLabelText('Parei em'), '02:30');
+    expect(form).toHaveTextContent(
+      'Nesta sessão: 2 h 30 min ouvidos (de 0 min até 2 h 30 min).',
+    );
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Salvar leitura' }),
+    );
+    expect(
+      stored().records.readings.map((entry: { pages: number }) => entry.pages),
+    ).toEqual([150, 45]);
   });
   it('cadastra a Bíblia NTLH por capítulos e registra a leitura em capítulos', () => {
     open();
