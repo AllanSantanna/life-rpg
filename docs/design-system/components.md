@@ -68,7 +68,10 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   (sessões, recordes, ciclos de Quests, grupos do mapa). Áreas de seção de página
   usam `Disclosure`: em Finanças, “Avaliações manuais” e
   “Configurações financeiras” foram convertidas para seguir as seções de histórico
-  do mesmo módulo.
+  do mesmo módulo. Os históricos de Descanso (“Histórico de sono”) e de
+  Conhecimento (“Sessões de estudo” e “Histórico de leitura”) também usam
+  `Disclosure`, recolhidos por padrão e com a contagem no título; editar um item
+  abre o formulário no topo da página.
 - [ContextHelp](../../apps/web/src/shared/components/ContextHelp.tsx): ajuda
   contextual. Botão circular “?” (24 px, área de toque de 44 px) com nome
   acessível “Ajuda sobre {título}”, que abre uma janela não modal

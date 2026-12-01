@@ -1,4 +1,5 @@
 import { selectDate, selectOption } from '../test/selectOption';
+import { expandSection } from '../test/disclosure';
 import {
   cardAction,
   confirmDeletion,
@@ -195,6 +196,8 @@ describe('Fluxos reais dos quatro pilares', () => {
     input(form, 'Horas dormidas', '7,5');
     click(form, 'Salvar registro');
     expect(stored().records.sleep[0].hours).toBe(7.5);
+    // O histórico começa recolhido: abre-se para corrigir um dia anterior.
+    expandSection('Histórico de sono');
     fireEvent.click(
       screen.getByRole('button', { name: 'Editar sono de 12/11/2026' }),
     );
@@ -210,9 +213,7 @@ describe('Fluxos reais dos quatro pilares', () => {
     app.unmount();
     render(<App />);
     expect(screen.getByLabelText('Meta diária em horas')).toHaveValue('9');
-    expect(
-      screen.getByRole('region', { name: 'Histórico de sono' }),
-    ).toHaveTextContent('8,5 h');
+    expect(expandSection('Histórico de sono')).toHaveTextContent('8,5 h');
     const before = stored().records.sleep;
     fireEvent.click(
       screen.getByRole('button', { name: 'Excluir sono de 12/11/2026' }),
@@ -262,9 +263,7 @@ describe('Fluxos reais dos quatro pilares', () => {
     expect(
       screen.getByRole('region', { name: 'Livros concluídos' }),
     ).toHaveTextContent('Minha jornada');
-    const history = within(
-      screen.getByRole('region', { name: 'Histórico de leitura' }),
-    );
+    const history = within(expandSection('Histórico de leitura'));
     fireEvent.click(
       history.getAllByRole('button', { name: /Editar leitura/ })[0]!,
     );

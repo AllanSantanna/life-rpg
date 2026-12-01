@@ -1,3 +1,4 @@
+import { expandSection } from '../test/disclosure';
 import {
   cardAction,
   financeTab,
@@ -189,6 +190,7 @@ describe('Seletores customizados nos módulos do aplicativo', () => {
     expect(
       within(form).getByRole('combobox', { name: 'Livro da leitura' }),
     ).toHaveTextContent('O começo');
+    expandSection('Histórico de leitura');
     fireEvent.click(screen.getByRole('button', { name: /Editar leitura/ }));
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
     expect(

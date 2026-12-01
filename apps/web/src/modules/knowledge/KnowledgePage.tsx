@@ -1,4 +1,5 @@
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
+import { Disclosure } from '../../shared/components/Disclosure';
 import { useCommand } from '../records/useCommand';
 import { newId } from '../records/form';
 import { useState } from 'react';
@@ -204,8 +205,8 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           )}
         </section>
       ))}
-      <section className="panel record-section" aria-label="Sessões de estudo">
-        <h2>Sessões de estudo</h2>
+      {/* Históricos começam recolhidos; o formulário de correção fica no topo. */}
+      <Disclosure title="Sessões de estudo" count={sessions.length}>
         <ul className="record-list">
           {[...sessions]
             .sort((a, b) => b.date.localeCompare(a.date))
@@ -254,12 +255,8 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
             Registre aulas de idioma, cursos, podcasts e outros estudos.
           </Empty>
         )}
-      </section>
-      <section
-        className="panel record-section"
-        aria-label="Histórico de leitura"
-      >
-        <h2>Histórico de leitura</h2>
+      </Disclosure>
+      <Disclosure title="Histórico de leitura" count={records.readings.length}>
         <p className="record-hint">
           Concluir um livro registra o que falta (páginas, capítulos ou minutos)
           na data de hoje. Corrija essa entrada para ajustar ou desfazer a
@@ -305,7 +302,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
             })}
         </ul>
         {!records.readings.length && <Empty>Nenhuma leitura registrada.</Empty>}
-      </section>
+      </Disclosure>
     </div>
   );
 }

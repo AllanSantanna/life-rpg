@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { expandSection } from '../../test/disclosure';
 import {
   cleanup,
   fireEvent,
@@ -328,9 +329,7 @@ describe('ação rápida: Sono e Leitura', () => {
     view.unmount();
     window.history.replaceState(null, '', '/descanso');
     render(<App />);
-    expect(screen.getByLabelText('Histórico de sono')).toHaveTextContent(
-      '7,5 h',
-    );
+    expect(expandSection('Histórico de sono')).toHaveTextContent('7,5 h');
   });
 
   it('confirma o sucesso também em StrictMode (efeitos remontados)', async () => {

@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
 import { PLAYER_STORAGE_KEY } from '../../app/playerState';
 import { selectOption } from '../../test/selectOption';
+import { expandSection } from '../../test/disclosure';
 
 afterEach(() => {
   cleanup();
@@ -45,9 +46,13 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
         notes: 'Funções.',
       }),
     ]);
-    const list = within(
-      screen.getByRole('region', { name: 'Sessões de estudo' }),
-    );
+    // Histórico começa recolhido, com a contagem no título.
+    const toggle = screen.getByRole('button', {
+      name: 'Sessões de estudo (1)',
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Python')).toBeNull();
+    const list = within(expandSection('Sessões de estudo'));
     expect(list.getByText('Python')).toBeInTheDocument();
     fireEvent.click(
       list.getByRole('button', { name: /Editar sessão Curso: Python/ }),
@@ -236,9 +241,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       screen.getByText('Páginas · últimos 7 dias').nextSibling,
     ).toHaveTextContent('0');
     expect(
-      within(
-        screen.getByRole('region', { name: 'Histórico de leitura' }),
-      ).getByText(/3 capítulos/),
+      within(expandSection('Histórico de leitura')).getByText(/3 capítulos/),
     ).toBeInTheDocument();
   });
 });

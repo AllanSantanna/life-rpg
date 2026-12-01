@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { expandSection } from '../../test/disclosure';
 import { StrictMode, useState } from 'react';
 import {
   act,
@@ -378,9 +379,7 @@ describe('confirmação por pilar', () => {
     view.unmount();
     window.history.replaceState(null, '', '/descanso');
     render(<App />);
-    expect(screen.getByLabelText('Histórico de sono')).toHaveTextContent(
-      '7,5 h',
-    );
+    expect(expandSection('Histórico de sono')).toHaveTextContent('7,5 h');
   });
 
   it('sono existente: pergunta antes de substituir; não duplica', async () => {
