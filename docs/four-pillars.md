@@ -37,8 +37,12 @@ pilares não dependem dessas integrações.
   são opcionais. A busca de dados (Google Books, com Open Library como reserva)
   só preenche o formulário; nada é salvo sem confirmação. O leitor escolhe a
   **unidade de progresso**: páginas ou capítulos no físico e no e-book; minutos
-  ou capítulos no audiolivro. Em minutos, a duração total (até 99 h 59 min) e
-  o tempo ouvido usam o seletor oficial de duração. O total e as leituras ficam nessa unidade, e um
+  ou capítulos no audiolivro. Em minutos, a duração total (até 99 h 59 min)
+  usa o seletor oficial de duração, e o registro pede **onde a pessoa parou**
+  (“Parei em”): o app calcula o tempo ouvido como a posição menos o que já
+  estava registrado, mostra o resultado antes de salvar e recusa posição
+  anterior à atual ou além do fim. Na correção, a posição exibida é onde
+  aquela leitura terminou; a quantidade gravada continua em minutos. O total e as leituras ficam nessa unidade, e um
   livro com leituras não troca de unidade. Leituras somam a quantidade de cada
   sessão; edição substitui uma sessão e exclusão remove sua contribuição.
   Progresso nunca excede o total. Diminuir o total abaixo do já lido é

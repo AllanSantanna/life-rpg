@@ -11,6 +11,7 @@ import {
   bookPace,
   booksPerYear,
   formatMinutes,
+  listenedFromPosition,
   quickSteps,
   readingStats,
 } from './calculations';
@@ -317,6 +318,29 @@ describe('Livros: formato, metadados e anotações', () => {
     expect(voiceContext(records, today).books.map((book) => book.id)).toEqual([
       'p',
     ]);
+  });
+  it('calcula o tempo ouvido pela posição em que o ouvinte parou', () => {
+    const book = {
+      id: 'a',
+      title: 'Áudio',
+      totalPages: 600,
+      format: 'audio' as const,
+    };
+    const readings = [
+      { id: 'r1', bookId: 'a', pages: 100, date: today },
+      { id: 'r2', bookId: 'a', pages: 50, date: today },
+      { id: 'x', bookId: 'outro', pages: 999, date: today },
+    ];
+    expect(listenedFromPosition(book, readings, 200)).toEqual({
+      before: 150,
+      listened: 50,
+    });
+    // Na correção, a própria leitura não conta como “antes”.
+    expect(listenedFromPosition(book, readings, 200, 'r2')).toEqual({
+      before: 100,
+      listened: 100,
+    });
+    expect(listenedFromPosition(book, readings, 120).listened).toBe(-30);
   });
   it('calcula ritmo de 14 dias e previsão de término', () => {
     let records = apply(emptyRecords(), {

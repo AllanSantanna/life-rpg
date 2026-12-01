@@ -15,6 +15,7 @@ import {
   bookUnitsFor,
   defaultBookUnit,
   formatMinutes,
+  listenedFromPosition,
 } from './calculations';
 import {
   bookFormatLabels,
@@ -47,14 +48,14 @@ const AUDIO_MAX_HOURS = 99;
 const amountLabels: Record<BookUnit, string> = {
   pages: 'Páginas lidas neste registro',
   chapters: 'Capítulos lidos neste registro',
-  minutes: 'Tempo ouvido neste registro',
+  minutes: 'Parei em',
 };
 const amountHints: Record<BookUnit, string> = {
   pages: 'Informe as páginas lidas nesta sessão, não a página atual do livro.',
   chapters:
     'Informe os capítulos lidos nesta sessão, não o capítulo atual do livro.',
   minutes:
-    'Informe o tempo ouvido nesta sessão, não a posição atual do audiolivro.',
+    'Informe a posição do audiolivro em que você parou; o app calcula quanto ouviu.',
 };
 
 /**
@@ -275,11 +276,20 @@ export function ReadingForm({
     books.find((item) => item.id === chosenId) ??
     (books[0] as Book | undefined);
   const kind = selected ? bookUnitKind(selected) : 'pages';
-  // Tempo ouvido (audiolivro) no seletor oficial de duração.
-  const initialMinutes = reading?.pages ?? defaultPages;
-  const [listened, setListened] = useState(
-    initialMinutes ? minutesToDuration(initialMinutes) : '',
+  // Audiolivro: a pessoa informa onde parou (posição); o app calcula o tempo
+  // ouvido a partir do que já estava registrado.
+  const audioBefore =
+    selected && kind === 'minutes'
+      ? listenedFromPosition(selected, readings, 0, reading?.id).before
+      : 0;
+  const [position, setPosition] = useState(
+    reading && kind === 'minutes'
+      ? minutesToDuration(audioBefore + reading.pages, AUDIO_MAX_HOURS)
+      : '',
   );
+  const positionMinutes = durationMinutes(position);
+  const listened =
+    positionMinutes === null ? null : positionMinutes - audioBefore;
   const unit = selected ? bookUnit(selected) : (['página', 'páginas'] as const);
   const remaining =
     selected && !reading ? bookProgress(selected, readings).remaining : null;
@@ -287,8 +297,13 @@ export function ReadingForm({
     <RecordForm
       title={reading ? 'Corrigir leitura' : 'Registrar leitura'}
       onSubmit={(data) => {
-        if (kind === 'minutes' && !durationMinutes(listened))
-          return 'Escolha o tempo ouvido.';
+        if (kind === 'minutes' && selected) {
+          if (positionMinutes === null) return 'Escolha onde você parou.';
+          if (positionMinutes > selected.totalPages)
+            return `A posição passa do fim do audiolivro (${formatMinutes(selected.totalPages)}).`;
+          if (listened === null || listened <= 0)
+            return `Escolha uma posição depois de ${formatMinutes(audioBefore)}, onde você já estava.`;
+        }
         const error = run({
           type: 'saveReading',
           value: {
@@ -314,7 +329,10 @@ export function ReadingForm({
             label="Livro da leitura"
             name="bookId"
             value={selected?.id}
-            onChange={setChosenId}
+            onChange={(id) => {
+              setChosenId(id);
+              setPosition('');
+            }}
             options={books.map((item) => ({
               value: item.id,
               label: item.title,
@@ -330,14 +348,15 @@ export function ReadingForm({
             <CustomTimePicker
               label={amountLabels.minutes}
               mode="duration"
+              maxHours={AUDIO_MAX_HOURS}
               required
-              value={listened}
-              onChange={setListened}
+              value={position}
+              onChange={setPosition}
             />
             <input
               type="hidden"
               name="pages"
-              value={durationMinutes(listened) ?? ''}
+              value={listened !== null && listened > 0 ? listened : ''}
             />
           </>
         ) : (
@@ -351,15 +370,25 @@ export function ReadingForm({
           />
         )}
       </Field>
+      {kind === 'minutes' && selected && (
+        <p className="record-hint reading-position" aria-live="polite">
+          {listened !== null && listened > 0 ? (
+            <>
+              Nesta sessão: <strong>{formatMinutes(listened)}</strong> ouvidos
+              (de {formatMinutes(audioBefore)} até{' '}
+              {formatMinutes(positionMinutes!)}).
+            </>
+          ) : (
+            `Você estava em ${formatMinutes(audioBefore)} de ${formatMinutes(selected.totalPages)}.`
+          )}
+        </p>
+      )}
       <DateField today={today} value={reading?.date ?? defaultDate} />
       <p className="record-hint">
         {amountHints[kind]}
         {remaining !== null &&
-          ` Restam ${
-            kind === 'minutes'
-              ? formatMinutes(remaining)
-              : plural(remaining, unit[0], unit[1])
-          }.`}
+          kind !== 'minutes' &&
+          ` Restam ${plural(remaining, unit[0], unit[1])}.`}
       </p>
       <Actions
         submit={reading ? 'Salvar leitura' : 'Adicionar leitura'}

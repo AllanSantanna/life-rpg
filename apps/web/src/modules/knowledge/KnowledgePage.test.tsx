@@ -232,14 +232,18 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       totalPages: 600,
     });
     form = screen.getByRole('form', { name: 'Registrar leitura' });
-    expect(form).toHaveTextContent('Restam 10 h.');
-    selectTime(
-      within(form).getByLabelText('Tempo ouvido neste registro'),
-      '02:20',
+    // A pessoa informa onde parou; o app calcula quanto ouviu.
+    expect(form).toHaveTextContent('Você estava em 0 min de 10 h.');
+    selectTime(within(form).getByLabelText('Parei em'), '02:20');
+    expect(form).toHaveTextContent(
+      'Nesta sessão: 2 h 20 min ouvidos (de 0 min até 2 h 20 min).',
     );
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar leitura' }),
     );
+    expect(stored().records.readings).toEqual([
+      expect.objectContaining({ pages: 140 }),
+    ]);
     const row = within(screen.getByRole('region', { name: 'Lendo agora' }));
     expect(row.getByText(/2 h 20 min \/ 10 h/)).toBeInTheDocument();
     expect(
@@ -255,6 +259,40 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(
       screen.getByText('Estudo e áudio · 7 dias').nextSibling,
     ).toHaveTextContent('2 h 20 min');
+    // Segunda sessão: posição antes da atual e além do fim são recusadas.
+    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    expect(form).toHaveTextContent('Você estava em 2 h 20 min de 10 h.');
+    selectTime(within(form).getByLabelText('Parei em'), '01:00');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    expect(within(form).getByRole('alert')).toHaveTextContent(
+      'Escolha uma posição depois de 2 h 20 min, onde você já estava.',
+    );
+    selectTime(within(form).getByLabelText('Parei em'), '10:30');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    expect(within(form).getByRole('alert')).toHaveTextContent(
+      'A posição passa do fim do audiolivro (10 h).',
+    );
+    selectTime(within(form).getByLabelText('Parei em'), '03:05');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    expect(
+      stored().records.readings.map((entry: { pages: number }) => entry.pages),
+    ).toEqual([140, 45]);
+    // Correção: a posição mostrada é onde a leitura terminou.
+    fireEvent.click(
+      within(expandSection('Histórico de leitura')).getAllByRole('button', {
+        name: /Editar leitura de Sapiens/,
+      })[0]!,
+    );
+    form = screen.getByRole('form', { name: 'Corrigir leitura' });
+    expect(within(form).getByLabelText('Parei em')).toHaveTextContent(
+      '3 h 5 min',
+    );
   });
   it('cadastra a Bíblia NTLH por capítulos e registra a leitura em capítulos', () => {
     open();

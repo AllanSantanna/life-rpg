@@ -201,3 +201,21 @@ export function booksPerYear(
     entry(first + index),
   );
 }
+
+/**
+ * Audiolivro registrado pela posição em que o ouvinte parou: o tempo ouvido
+ * é a posição menos o que já estava registrado (sem contar a própria leitura,
+ * na correção). `listened` ≤ 0 significa posição antes do ponto atual.
+ */
+export function listenedFromPosition(
+  book: Book,
+  readings: readonly ReadingEntry[],
+  position: number,
+  editingId?: string,
+) {
+  const before = bookProgress(
+    book,
+    readings.filter((entry) => entry.id !== editingId),
+  ).pages;
+  return { before, listened: position - before };
+}
