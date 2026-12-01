@@ -6037,6 +6037,50 @@ input.custom-date-picker__validation {
 .knowledge-timeline__more {
   margin-top: var(--space-4);
 }
+/* Mesmo livro várias vezes no dia: uma linha com o total e os registros
+   recolhidos em “Ver N registros”. */
+.knowledge-timeline__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+}
+.knowledge-timeline__chevron {
+  transform: rotate(90deg);
+  transition: transform 0.16s;
+}
+.knowledge-timeline__toggle[aria-expanded='true'] .knowledge-timeline__chevron {
+  transform: rotate(-90deg);
+}
+.knowledge-timeline__entries {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-1);
+  margin-left: calc(32px + var(--space-3));
+  padding-left: var(--space-3);
+  border-left: 2px solid
+    color-mix(in srgb, var(--color-knowledge) 35%, transparent);
+}
+.knowledge-timeline__entries > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: #b7a5a5;
+  font-size: 12px;
+}
+.knowledge-timeline__entries > li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-timeline__chevron {
+    transition: none;
+  }
+}
 
 /* Conhecimento: ações de registro no topo; os formulários abrem em janela. */
 .knowledge-actions {

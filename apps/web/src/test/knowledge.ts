@@ -33,6 +33,11 @@ export function historyAction(
   index = 0,
 ) {
   const history = within(knowledgeHistory());
+  // Registros do mesmo livro no dia ficam recolhidos: abre todos.
+  for (const toggle of history.queryAllByRole('button', {
+    name: /^Ver \d+ registros de /,
+  }))
+    fireEvent.click(toggle);
   const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   fireEvent.click(
     history.getAllByRole('button', {

@@ -309,6 +309,18 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       history.getByText('Nada registrado neste filtro.'),
     ).toBeInTheDocument();
     fireEvent.click(history.getByRole('button', { name: 'Audiolivros' }));
+    // Os dois trechos do dia viram uma linha com o total e onde parou.
+    expect(
+      history.getByText(
+        'Audiolivro · 3 h 5 min ouvidos · parou em 3 h 5 min · 2 registros',
+      ),
+    ).toBeInTheDocument();
+    const toggle = history.getByRole('button', {
+      name: 'Ver 2 registros de Sapiens',
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(
       history.getByText(
         /Audiolivro · 2 h 20 min ouvidos · parou em 2 h 20 min/,

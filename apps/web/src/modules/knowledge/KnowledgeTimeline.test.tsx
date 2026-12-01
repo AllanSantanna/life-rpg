@@ -86,6 +86,56 @@ describe('Linha do tempo de Conhecimento', () => {
     );
   });
 
+  it('junta os registros do mesmo livro no dia numa linha', () => {
+    const { region, run } = show(
+      [
+        { id: 'r1', bookId: 'b', pages: 5, date: today },
+        { id: 'r2', bookId: 'b', pages: 5, date: today },
+        { id: 'r3', bookId: 'b', pages: 10, date: today },
+        { id: 'r4', bookId: 'b', pages: 5, date: shiftDate(today, -1) },
+      ],
+      [
+        {
+          id: 's1',
+          date: today,
+          kind: 'language',
+          subject: 'Inglês',
+          minutes: 30,
+        },
+      ],
+    );
+    const day = within(region.getByRole('region', { name: 'Hoje' }));
+    // Uma linha para o livro (total do dia) e outra para a sessão.
+    expect(day.getAllByRole('listitem')).toHaveLength(2);
+    expect(day.getByText('20 páginas · 3 registros')).toBeInTheDocument();
+    expect(day.queryByRole('button', { name: /^Ações de Curto/ })).toBeNull();
+    // Dia com um registro só continua com o menu direto.
+    expect(
+      within(region.getByRole('region', { name: 'Ontem' })).getByRole(
+        'button',
+        { name: 'Ações de Curto, 5 páginas' },
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      day.getByRole('button', { name: 'Ver 3 registros de Curto' }),
+    );
+    expect(
+      day.getAllByRole('button', { name: /^Ações de Curto/ }),
+    ).toHaveLength(3);
+    fireEvent.click(
+      day.getByRole('button', { name: 'Ações de Curto, 10 páginas' }),
+    );
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Excluir Curto, 10 páginas' }),
+    );
+    fireEvent.click(day.getByRole('button', { name: 'Confirmar exclusão' }));
+    expect(run).toHaveBeenCalledWith({ type: 'deleteReading', id: 'r3' });
+    fireEvent.click(
+      day.getByRole('button', { name: 'Ocultar registros de Curto' }),
+    );
+    expect(day.queryByRole('button', { name: /^Ações de Curto/ })).toBeNull();
+  });
+
   it('mostra os dias aos poucos', () => {
     const readings = Array.from(
       { length: TIMELINE_PAGE_DAYS + 3 },

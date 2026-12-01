@@ -111,7 +111,11 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   leituras e sessões agrupadas por dia (“Hoje”, “Ontem”, data) com o total do
   dia, filtros `.filter-button` com `aria-pressed` (Tudo, Livros, Audiolivros,
   Sessões), capa em miniatura, marco “Concluiu o livro”, `ActionMenu` “Ações”
-  (Editar, Excluir) em cada item e “Mostrar mais dias” (7 por vez).
+  (Editar, Excluir) em cada item e “Mostrar mais dias” (7 por vez). Registros do mesmo livro no mesmo dia viram
+  uma linha com o total e um botão `.text-action` “Ver N registros”
+  (`aria-expanded`, seta que gira) que abre a sublista com o menu de cada
+  registro. Na estante de anos anteriores, “Remover” fica alinhado na base de
+  cada livro da fileira.
   Na edição do livro, [CoverSearch](../../apps/web/src/modules/knowledge/CoverSearch.tsx)
   (“Procurar capa”, `.filter-button`) abre uma busca com campo e botão
   “Buscar”; as capas aparecem numa grade de botões com `aria-pressed` e nome

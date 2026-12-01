@@ -49,7 +49,10 @@ pilares não dependem dessas integrações.
   com a contagem no rótulo. A **Linha do tempo** reúne leituras e sessões de
   estudo agrupadas por dia, com o total do dia sem misturar unidades,
   filtros (Tudo, Livros, Audiolivros, Sessões), capa, marco “Concluiu o livro”,
-  menu “Ações” (Editar, Excluir com confirmação) e 7 dias por vez. A aba
+  menu “Ações” (Editar, Excluir com confirmação) e 7 dias por vez. Vários
+  registros do mesmo livro no mesmo dia (toques de +5 páginas, trechos de
+  audiolivro) aparecem numa linha com o total do dia e “N registros”; “Ver N
+  registros” abre os individuais para corrigir ou excluir. A aba
   **Concluídos** lista os livros terminados em linhas compactas (capa pequena,
   autor, data de conclusão), do mais recente ao mais antigo, 10 por vez, com
   “Editar livro” e “Remover” no menu “Ações”. Na linha do tempo, as
