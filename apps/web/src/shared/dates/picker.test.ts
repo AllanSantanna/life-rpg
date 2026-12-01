@@ -19,6 +19,19 @@ describe('Datas civis dos calendários', () => {
     expect(pickerDisplay('2026-11-13', 'date')).toBe('13/11/2026');
     expect(maskPickerText('13112026', 'date')).toBe('13/11/2026');
     expect(maskPickerText('112026', 'month')).toBe('11/2026');
+    expect(parsePickerText('2024', 'year')).toBe('2024');
+    expect(parsePickerText('24', 'year')).toBeNull();
+    expect(parsePickerText('0000', 'year')).toBeNull();
+    expect(pickerDisplay('2024', 'year')).toBe('2024');
+    expect(maskPickerText('20a24x9', 'year')).toBe('2024');
+    expect(pickerBounds('year', '1900', '2026')).toEqual({
+      lower: '1900-01-01',
+      upper: '2026-12-31',
+    });
+    expect(pickerError('2027', 'year', true, '1900', '2026')).toBe(
+      'Escolha um ano até 2026.',
+    );
+    expect(pickerError('', 'year', true)).toBe('Escolha um ano.');
   });
   it('preserva o dia possível em viradas de mês e limita os extremos de anos', () => {
     expect(shiftMonth('2026-12', 1)).toBe('2027-01');

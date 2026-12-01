@@ -279,7 +279,18 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       within(history).getByRole('button', { name: 'Importar livros lidos' }),
     );
     let form = screen.getByRole('form', { name: 'Importar livros lidos' });
-    type(form, 'Ano das leituras', '2024');
+    // Seletor oficial no modo ano: abre já na grade de anos.
+    fireEvent.click(within(form).getByLabelText('Ano das leituras'));
+    const calendar = screen.getByRole('dialog', {
+      name: 'Selecionar ano: Ano das leituras',
+    });
+    expect(
+      within(calendar).getByRole('button', { name: 'Ano 2027' }),
+    ).toBeDisabled();
+    fireEvent.click(within(calendar).getByRole('button', { name: 'Ano 2024' }));
+    expect(within(form).getByLabelText('Ano das leituras')).toHaveTextContent(
+      '2024',
+    );
     type(form, 'Livros lidos (um por linha)', '2030\nDuna');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Buscar capas e revisar' }),

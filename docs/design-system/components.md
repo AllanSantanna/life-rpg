@@ -43,8 +43,10 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   `describedBy` e `invalid` associam dicas e erros ao campo. Reutilize em novas
   escolhas; não introduza `<select>` nativo.
 - [CustomDatePicker](../../apps/web/src/shared/components/CustomDatePicker.tsx):
-  `mode` de data/mês, limites ISO, obrigatório, leitura e desabilitado. Reutilize
-  no lugar de `input type="date"` / `type="month"`.
+  `mode` de data, mês ou ano (`year`: grade de anos e valor `AAAA`, usado no ano
+  das leituras importadas em Conhecimento), limites ISO, obrigatório, leitura e
+  desabilitado. Reutilize no lugar de `input type="date"` / `type="month"` e de
+  campos numéricos para escolher um ano.
 - [CustomTimePicker](../../apps/web/src/shared/components/CustomTimePicker.tsx):
   horário de 24 horas (`HH:mm`), controlado por `value/onChange`, com `required`,
   `disabled` e `describedBy`. Reutilize no lugar de `input type="time"`.

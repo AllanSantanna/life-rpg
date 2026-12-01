@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
+import { CustomDatePicker } from '../../shared/components/CustomDatePicker';
 import { Disclosure } from '../../shared/components/Disclosure';
 import { plural } from '../../shared/lib/plural';
 import { formNumber, formText, newId } from '../records/form';
@@ -112,15 +113,15 @@ export function PastReads({
       {importing && step.kind === 'edit' && (
         <RecordForm title="Importar livros lidos" onSubmit={prepare}>
           <Field label="Ano das leituras">
-            <input
+            <CustomDatePicker
+              label="Ano das leituras"
+              mode="year"
               name="year"
-              type="number"
-              min={PAST_READ_YEAR_MIN}
-              max={maxYear}
-              step="1"
               required
+              min={String(PAST_READ_YEAR_MIN)}
+              max={String(maxYear)}
               value={year}
-              onChange={(event) => setYear(event.target.value)}
+              onChange={setYear}
             />
           </Field>
           <Field label="Livros lidos (um por linha)">

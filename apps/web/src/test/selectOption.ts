@@ -11,7 +11,7 @@ export function selectDate(control: HTMLElement, value: string) {
   fireEvent.click(control);
   const calendar = screen.getByRole('dialog');
   fireEvent.change(
-    within(calendar).getByRole('textbox', { name: /^Digitar (data|mês)$/ }),
+    within(calendar).getByRole('textbox', { name: /^Digitar (data|mês|ano)$/ }),
     { target: { value } },
   );
   fireEvent.click(within(calendar).getByRole('button', { name: 'Aplicar' }));

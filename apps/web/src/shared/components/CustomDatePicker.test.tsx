@@ -166,6 +166,32 @@ describe('Calendário customizado', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mês atual' }));
     expect(saved()).toBe('2026-11');
   });
+  it('seleciona só o ano na grade de anos, com limites, digitação e ano atual', () => {
+    picker({ mode: 'year', defaultValue: '2024', min: '1900', max: '2026' });
+    expect(control()).toHaveTextContent('2024');
+    let dialog = open();
+    expect(dialog).toHaveAccessibleName('Selecionar ano: Data do registro');
+    expect(
+      within(dialog).getByRole('grid', { name: 'Anos de 2017 a 2028' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ano 2027' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Ano 2019' }));
+    expect(saved()).toBe('2019');
+    dialog = open();
+    const typed = within(dialog).getByRole('textbox', { name: 'Digitar ano' });
+    fireEvent.change(typed, { target: { value: '18a99' } });
+    expect(typed).toHaveValue('1899');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'a partir de 1900',
+    );
+    fireEvent.change(typed, { target: { value: '2001' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(saved()).toBe('2001');
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Ano atual' }));
+    expect(saved()).toBe('2026');
+  });
   it('fecha por clique fora e mantém navegação de foco dentro do calendário até Escape', () => {
     picker();
     const dialog = open();
