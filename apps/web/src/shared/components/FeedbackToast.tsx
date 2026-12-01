@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ShownToast } from '../hooks/useToast';
 
 /** Tempo visível; com ação, um pouco mais para dar tempo de desfazer. */
@@ -35,7 +36,9 @@ export function FeedbackToast({
       : toast?.tone === 'celebrate'
         ? 'trophy'
         : 'check';
-  return (
+  // Portal no body: um ancestral com transform/animação tornaria o
+  // `position: fixed` relativo à página, e o aviso sairia da tela.
+  return createPortal(
     <div
       className="feedback-toast-region"
       role={toast?.tone === 'error' ? 'alert' : 'status'}
@@ -79,6 +82,7 @@ export function FeedbackToast({
           </button>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
