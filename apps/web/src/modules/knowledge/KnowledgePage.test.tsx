@@ -14,11 +14,11 @@ import {
 } from '../../app/playerState';
 import { emptyRecords } from '../records/types';
 import { selectOption, selectTime } from '../../test/selectOption';
-import { expandSection } from '../../test/disclosure';
 import {
   knowledgeForm,
   historyAction,
   knowledgeHistory,
+  knowledgeTab,
 } from '../../test/knowledge';
 
 afterEach(() => {
@@ -72,13 +72,16 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
         notes: 'Funções.',
       }),
     ]);
-    // Histórico único começa recolhido, com a contagem no título.
+    // Biblioteca e histórico começa recolhida; a aba mostra a contagem.
     const toggle = screen.getByRole('button', {
-      name: 'Histórico de leitura e estudo (1)',
+      name: 'Biblioteca e histórico',
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Python')).toBeNull();
     const list = within(knowledgeHistory());
+    expect(
+      screen.getByRole('tab', { name: 'Linha do tempo (1)' }),
+    ).toHaveAttribute('aria-selected', 'true');
     // Agrupado por dia, com o total do dia no cabeçalho.
     expect(
       list.getByRole('heading', { level: 3, name: 'Hoje 50 min' }),
@@ -417,7 +420,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       ),
     );
     open();
-    const history = expandSection('Livros lidos em anos anteriores');
+    const history = knowledgeTab('Anos anteriores');
     fireEvent.click(
       within(history).getByRole('button', { name: 'Importar livros lidos' }),
     );
@@ -477,16 +480,31 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     ]);
     // Só registro: nenhum XP de leitura.
     expect(stored().records.readings).toEqual([]);
-    const y2024 = within(screen.getByRole('region', { name: 'Lidos em 2024' }));
-    expect(y2024.getByText('Dom Casmurro')).toBeInTheDocument();
-    expect(y2024.getByText('Machado de Assis')).toBeInTheDocument();
+    // Um ano por vez: o mais recente aparece e os outros ficam nos botões.
+    const yearPicker = within(
+      screen.getByRole('group', { name: 'Escolher ano' }),
+    );
+    expect(
+      yearPicker.getAllByRole('button').map((item) => item.textContent),
+    ).toEqual(['2023', '2024']);
+    expect(yearPicker.getByRole('button', { name: '2024' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.queryByRole('region', { name: 'Lidos em 2023' })).toBeNull();
+    fireEvent.click(yearPicker.getByRole('button', { name: '2023' }));
     expect(
       screen.getByRole('region', { name: 'Lidos em 2023' }),
     ).toHaveTextContent('Duna');
-    const years = screen
-      .getAllByRole('heading', { level: 3 })
-      .map((item) => item.textContent);
-    expect(years).toEqual(['2024 · 1 livro', '2023 · 1 livro']);
+    expect(
+      screen
+        .getAllByRole('heading', { level: 3 })
+        .map((item) => item.textContent),
+    ).toEqual(['2023 · 1 livro']);
+    fireEvent.click(yearPicker.getByRole('button', { name: '2024' }));
+    const y2024 = within(screen.getByRole('region', { name: 'Lidos em 2024' }));
+    expect(y2024.getByText('Dom Casmurro')).toBeInTheDocument();
+    expect(y2024.getByText('Machado de Assis')).toBeInTheDocument();
     fireEvent.click(
       y2024.getByRole('button', { name: 'Remover Dom Casmurro, lido em 2024' }),
     );
@@ -611,7 +629,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(screen.getByText('Idioma: Inglês · 30 min')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
     expect(screen.queryByText('Sessão registrada')).toBeNull();
-    const history = expandSection('Livros lidos em anos anteriores');
+    const history = knowledgeTab('Anos anteriores');
     fireEvent.click(
       within(history).getByRole('button', { name: 'Importar livros lidos' }),
     );
@@ -818,13 +836,19 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       stored().records.books.map((book: { title: string }) => book.title),
     ).toEqual(['Terminado', 'Pela edição']);
     expect(stored().records.readings).toHaveLength(1);
-    // Livros concluídos.
-    fireEvent.click(
-      within(
-        screen.getByRole('region', { name: 'Livros concluídos' }),
-      ).getByRole('button', { name: 'Remover livro Terminado' }),
+    // Livros concluídos: aba própria, remover pelo menu Ações.
+    knowledgeTab('Concluídos');
+    const done = within(
+      screen.getByRole('region', { name: 'Livros concluídos' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
+    fireEvent.click(done.getByRole('button', { name: 'Ações de Terminado' }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Remover livro Terminado' }),
+    );
+    expect(
+      done.getByText(/“Terminado” será removido com 1 leitura registrada/),
+    ).toBeInTheDocument();
+    fireEvent.click(done.getByRole('button', { name: 'Confirmar remoção' }));
     expect(stored().records.readings).toEqual([]);
     // Tela de edição: remove e volta para Conhecimento com o aviso.
     fireEvent.click(

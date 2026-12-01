@@ -1,4 +1,4 @@
-import { knowledgeForm, historyAction } from '../test/knowledge';
+import { knowledgeForm, historyAction, knowledgeTab } from '../test/knowledge';
 import { selectDate, selectOption } from '../test/selectOption';
 import { expandSection } from '../test/disclosure';
 import {
@@ -260,11 +260,13 @@ describe('Fluxos reais dos quatro pilares', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Concluir Minha jornada' }),
     );
+    knowledgeTab('Concluídos');
     expect(
       screen.getByRole('region', { name: 'Livros concluídos' }),
     ).toHaveTextContent('Minha jornada');
     app.unmount();
     render(<App />);
+    knowledgeTab('Concluídos');
     expect(
       screen.getByRole('region', { name: 'Livros concluídos' }),
     ).toHaveTextContent('Minha jornada');

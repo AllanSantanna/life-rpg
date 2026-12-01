@@ -98,14 +98,20 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   usam `Disclosure`: em Finanças, “Avaliações manuais” e
   “Configurações financeiras” foram convertidas para seguir as seções de histórico
   do mesmo módulo. Os históricos de Descanso (“Histórico de sono”) e de
-  Conhecimento (“Histórico de leitura e estudo”) também usam `Disclosure`,
-  recolhidos por padrão e com a contagem no título; editar um item abre o
-  formulário no topo da página. O histórico de Conhecimento é uma linha do
-  tempo ([KnowledgeTimeline](../../apps/web/src/modules/knowledge/KnowledgeTimeline.tsx)):
+  Conhecimento também usam `Disclosure`, recolhidos por padrão; editar um item
+  abre o formulário de correção. Em Conhecimento, a seção
+  [KnowledgeHistory](../../apps/web/src/modules/knowledge/KnowledgeHistory.tsx)
+  (“Biblioteca e histórico”) combina `Disclosure` e `Tabs`: Linha do tempo,
+  Concluídos ([CompletedBooks](../../apps/web/src/modules/knowledge/CompletedBooks.tsx),
+  linhas compactas, 10 por vez, `ActionMenu`) e Anos anteriores (um ano por vez,
+  escolhido em `.filter-button` com `aria-pressed`). Para históricos longos,
+  prefira esse arranjo (uma lista por vez e paginação) a empilhar seções. A
+  linha do tempo
+  ([KnowledgeTimeline](../../apps/web/src/modules/knowledge/KnowledgeTimeline.tsx)) mostra:
   leituras e sessões agrupadas por dia (“Hoje”, “Ontem”, data) com o total do
   dia, filtros `.filter-button` com `aria-pressed` (Tudo, Livros, Audiolivros,
   Sessões), capa em miniatura, marco “Concluiu o livro”, `ActionMenu` “Ações”
-  (Editar, Excluir) em cada item e “Mostrar mais dias” (14 por vez).
+  (Editar, Excluir) em cada item e “Mostrar mais dias” (7 por vez).
   Na edição do livro, [CoverSearch](../../apps/web/src/modules/knowledge/CoverSearch.tsx)
   (“Procurar capa”, `.filter-button`) abre uma busca com campo e botão
   “Buscar”; as capas aparecem numa grade de botões com `aria-pressed` e nome

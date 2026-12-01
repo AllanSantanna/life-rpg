@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { ActionMenu } from '../../shared/components/ActionMenu';
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
-import { Disclosure } from '../../shared/components/Disclosure';
 import { Icon } from '../../shared/components/Icon';
 import { plural } from '../../shared/lib/plural';
 import { Empty } from '../records/RecordUI';
@@ -29,7 +28,7 @@ const filters: { id: TimelineFilter; label: string }[] = [
   { id: 'sessions', label: 'Sessões' },
 ];
 /** Dias exibidos por vez; “Mostrar mais dias” acrescenta o mesmo tanto. */
-export const TIMELINE_PAGE_DAYS = 14;
+export const TIMELINE_PAGE_DAYS = 7;
 
 type Entry =
   | {
@@ -82,8 +81,9 @@ function dayTotal(entries: readonly Entry[]) {
 /**
  * Histórico único de Conhecimento: leituras (livros e audiolivros) e sessões
  * de estudo numa linha do tempo agrupada por dia, com total do dia, capa,
- * marco de conclusão, filtros e “Mostrar mais dias”. Cada item tem um menu
- * “Ações” (Editar, Excluir); excluir abre a confirmação oficial na linha.
+ * marco de conclusão, filtros e “Mostrar mais dias” (7 por vez). Cada item
+ * tem um menu “Ações” (Editar, Excluir); excluir abre a confirmação oficial
+ * na linha. Fica na aba “Linha do tempo” de `KnowledgeHistory`.
  */
 export function KnowledgeTimeline({
   books,
@@ -176,7 +176,7 @@ export function KnowledgeTimeline({
   }
 
   return (
-    <Disclosure title="Histórico de leitura e estudo" count={all.length}>
+    <section aria-label="Histórico de leitura e estudo">
       <div
         className="knowledge-timeline__filters"
         role="group"
@@ -341,6 +341,6 @@ export function KnowledgeTimeline({
             : 'Suas leituras e sessões de estudo aparecerão aqui, agrupadas por dia.'}
         </Empty>
       )}
-    </Disclosure>
+    </section>
   );
 }

@@ -1346,7 +1346,7 @@
   }
   .past-reads__shelf {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: var(--space-4);
   }
   .past-reads__shelf > li {
@@ -6038,4 +6038,30 @@ input.custom-date-picker__validation {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Conhecimento: Biblioteca e histórico, uma lista por vez (abas oficiais). */
+.knowledge-history {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.knowledge-history__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 560px;
+}
+/* No celular o rótulo com contagem quebra dentro da aba, sem desalinhar. */
+.knowledge-history__list .filter-button {
+  padding-inline: var(--space-2);
+  line-height: 1.3;
+  text-align: center;
+}
+.knowledge-history__panel {
+  min-width: 0;
+}
+/* Anos anteriores: botões de ano afastados de “Importar livros lidos”. */
+.past-reads__years {
+  margin-top: var(--space-4);
 }

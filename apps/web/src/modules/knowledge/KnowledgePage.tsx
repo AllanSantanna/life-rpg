@@ -26,8 +26,7 @@ import { BookProgress } from './BookProgress';
 import { QuickAddButtons } from './QuickAddButtons';
 import { plural } from '../../shared/lib/plural';
 import { BookCover } from './BookCover';
-import { PastReads } from './PastReads';
-import { KnowledgeTimeline } from './KnowledgeTimeline';
+import { KnowledgeHistory } from './KnowledgeHistory';
 import { bookFormatLabels, type Book } from './types';
 
 /** Ritmo médio formatado (uma casa decimal abaixo de 10). */
@@ -113,115 +112,101 @@ export function KnowledgePage({
     ).length;
     return bookRemovalDetail(item.title, count);
   }
-  /** Lendo agora (em andamento, com botões rápidos) ou livros concluídos. */
-  function bookSection(completed: boolean) {
+  /**
+   * Lendo agora: livros em andamento, com progresso, ritmo e botões rápidos.
+   * Os concluídos ficam na aba “Concluídos” de Biblioteca e histórico.
+   */
+  function readingNow() {
     return (
-      <section
-        className="panel record-section"
-        aria-label={completed ? 'Livros concluídos' : 'Lendo agora'}
-      >
-        <h2>{completed ? 'Livros concluídos' : 'Lendo agora'}</h2>
+      <section className="panel record-section" aria-label="Lendo agora">
+        <h2>Lendo agora</h2>
         <ul className="record-list">
-          {records.books
-            .filter(
-              (item) =>
-                bookProgress(item, records.readings).completed === completed,
-            )
-            .map((item) => {
-              const progress = bookProgress(item, records.readings);
-              const [one, many] = bookUnit(item);
-              const audio = bookUnitKind(item) === 'minutes';
-              return (
-                <li
-                  key={item.id}
-                  className="book-row"
-                  data-highlighted={highlight === item.id || undefined}
-                >
-                  <BookCover url={item.coverUrl} />
-                  <div>
-                    <strong>{item.title}</strong>
-                    {identity(item) && <p>{identity(item)}</p>}
-                    <BookProgress
-                      label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
-                      value={progress.pages}
-                      max={item.totalPages}
-                    >
-                      {audio
-                        ? `${formatMinutes(progress.pages)} / ${formatMinutes(item.totalPages)}`
-                        : plural(
-                            item.totalPages,
-                            one,
-                            many,
-                            `${progress.pages} / ${item.totalPages}`,
-                          )}{' '}
-                      ·{' '}
-                      {audio
-                        ? `${formatMinutes(progress.remaining)} restantes`
-                        : `${progress.remaining} restantes`}{' '}
-                      · {progress.percent}%
-                    </BookProgress>
-                    {!completed && (
-                      <p className="book-row__pace">{paceText(item)}</p>
-                    )}
-                    {!completed && (
-                      <QuickAddButtons
-                        title={item.title}
-                        steps={quickSteps(item, progress.remaining)}
-                        unit={[one, many]}
-                        onAdd={(step) => quickAdd(item, step)}
-                      />
-                    )}
-                    {item.notes && (
-                      <details className="book-row__notes">
-                        <summary>Anotações e aprendizados</summary>
-                        <p>{item.notes}</p>
-                      </details>
-                    )}
-                  </div>
-                  <div className="record-actions">
-                    <button
-                      type="button"
-                      onClick={() => onEditBook?.(item.id)}
-                      aria-label={`Editar livro ${item.title}`}
-                    >
-                      Editar livro
-                    </button>
-                    {!completed && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          run({
-                            type: 'finishBook',
-                            id: item.id,
-                            date: today,
-                            entryId: newId(),
-                          })
-                        }
-                        aria-label={`Concluir ${item.title}`}
-                      >
-                        Concluir
-                      </button>
-                    )}
-                    <ConfirmAction
-                      label="Remover"
-                      ariaLabel={`Remover livro ${item.title}`}
-                      className=""
-                      confirmLabel="Confirmar remoção"
-                      detail={removalDetail(item)}
-                      onConfirm={() => run({ type: 'deleteBook', id: item.id })}
-                    />
-                  </div>
-                </li>
-              );
-            })}
+          {inProgress.map((item) => {
+            const progress = bookProgress(item, records.readings);
+            const [one, many] = bookUnit(item);
+            const audio = bookUnitKind(item) === 'minutes';
+            return (
+              <li
+                key={item.id}
+                className="book-row"
+                data-highlighted={highlight === item.id || undefined}
+              >
+                <BookCover url={item.coverUrl} />
+                <div>
+                  <strong>{item.title}</strong>
+                  {identity(item) && <p>{identity(item)}</p>}
+                  <BookProgress
+                    label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
+                    value={progress.pages}
+                    max={item.totalPages}
+                  >
+                    {audio
+                      ? `${formatMinutes(progress.pages)} / ${formatMinutes(item.totalPages)}`
+                      : plural(
+                          item.totalPages,
+                          one,
+                          many,
+                          `${progress.pages} / ${item.totalPages}`,
+                        )}{' '}
+                    ·{' '}
+                    {audio
+                      ? `${formatMinutes(progress.remaining)} restantes`
+                      : `${progress.remaining} restantes`}{' '}
+                    · {progress.percent}%
+                  </BookProgress>
+                  <p className="book-row__pace">{paceText(item)}</p>
+                  <QuickAddButtons
+                    title={item.title}
+                    steps={quickSteps(item, progress.remaining)}
+                    unit={[one, many]}
+                    onAdd={(step) => quickAdd(item, step)}
+                  />
+                  {item.notes && (
+                    <details className="book-row__notes">
+                      <summary>Anotações e aprendizados</summary>
+                      <p>{item.notes}</p>
+                    </details>
+                  )}
+                </div>
+                <div className="record-actions">
+                  <button
+                    type="button"
+                    onClick={() => onEditBook?.(item.id)}
+                    aria-label={`Editar livro ${item.title}`}
+                  >
+                    Editar livro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      run({
+                        type: 'finishBook',
+                        id: item.id,
+                        date: today,
+                        entryId: newId(),
+                      })
+                    }
+                    aria-label={`Concluir ${item.title}`}
+                  >
+                    Concluir
+                  </button>
+                  <ConfirmAction
+                    label="Remover"
+                    ariaLabel={`Remover livro ${item.title}`}
+                    className=""
+                    confirmLabel="Confirmar remoção"
+                    detail={removalDetail(item)}
+                    onConfirm={() => run({ type: 'deleteBook', id: item.id })}
+                  />
+                </div>
+              </li>
+            );
+          })}
         </ul>
-        {!records.books.some(
-          (item) =>
-            bookProgress(item, records.readings).completed === completed,
-        ) && (
+        {!inProgress.length && (
           <Empty>
-            {completed
-              ? 'Os livros finalizados ficarão guardados aqui.'
+            {records.books.length
+              ? 'Nenhum livro em andamento. Cadastre o próximo para continuar.'
               : 'Cadastre um livro para começar.'}
           </Empty>
         )}
@@ -274,7 +259,7 @@ export function KnowledgePage({
           </ActionButton>
         )}
       </div>
-      {bookSection(false)}
+      {readingNow()}
       {form && (
         // Chave por formulário: trocar de “novo” para “corrigir” recomeça o
         // estado (livro escolhido, posição, duração) em vez de reaproveitá-lo.
@@ -316,7 +301,6 @@ export function KnowledgePage({
         </FormDialog>
       )}
       <FeedbackToast toast={toast} onDismiss={dismiss} />
-      {bookSection(true)}
       {booksYears.length > 0 && (
         <section
           className="panel record-section"
@@ -326,20 +310,17 @@ export function KnowledgePage({
           <BooksPerYearChart rows={booksYears} />
         </section>
       )}
-      <PastReads
-        pastReads={records.pastReads ?? []}
-        today={today}
-        run={run}
-        highlight={highlight}
-      />
-      {/* Histórico único, recolhido; editar abre a janela de correção. */}
-      <KnowledgeTimeline
+      {/* Concluídos, linha do tempo e anos anteriores numa seção com abas;
+          editar um registro abre a janela de correção. */}
+      <KnowledgeHistory
         books={records.books}
         readings={records.readings}
         sessions={sessions}
+        pastReads={records.pastReads ?? []}
         today={today}
         highlight={highlight}
         run={run}
+        onEditBook={onEditBook}
         onEditReading={(id) => setForm({ type: 'reading', id })}
         onEditSession={(id) => setForm({ type: 'session', id })}
       />

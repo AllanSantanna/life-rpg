@@ -1,11 +1,25 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expandSection } from './disclosure';
 
+export const KNOWLEDGE_LIBRARY = 'Biblioteca e histórico';
 export const KNOWLEDGE_HISTORY = 'Histórico de leitura e estudo';
+type KnowledgeTab = 'Linha do tempo' | 'Concluídos' | 'Anos anteriores';
 
-/** Abre o histórico único de Conhecimento (recolhido por padrão). */
+/**
+ * Abre “Biblioteca e histórico” (recolhida por padrão), escolhe a aba e
+ * devolve o painel. O rótulo da aba traz a contagem: “Concluídos (2)”.
+ */
+export function knowledgeTab(name: KnowledgeTab) {
+  expandSection(KNOWLEDGE_LIBRARY);
+  const tab = screen.getByRole('tab', { name: new RegExp(`^${name} \\(`) });
+  if (tab.getAttribute('aria-selected') !== 'true') fireEvent.click(tab);
+  return screen.getByRole('tabpanel');
+}
+
+/** Linha do tempo de leituras e sessões (aba padrão da biblioteca). */
 export function knowledgeHistory() {
-  return expandSection(KNOWLEDGE_HISTORY);
+  knowledgeTab('Linha do tempo');
+  return screen.getByRole('region', { name: KNOWLEDGE_HISTORY });
 }
 
 /**

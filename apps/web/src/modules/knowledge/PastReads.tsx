@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
 import { CustomDatePicker } from '../../shared/components/CustomDatePicker';
-import { Disclosure } from '../../shared/components/Disclosure';
 import { plural } from '../../shared/lib/plural';
 import { formNumber, formText, newId } from '../records/form';
 import { Actions, Empty, Field, RecordForm } from '../records/RecordUI';
@@ -16,6 +15,9 @@ import {
 } from './pastReads';
 import { PAST_READ_YEAR_MIN, type PastRead } from './types';
 
+/** Capas mostradas por vez na estante do ano. */
+export const PAST_SHELF_PAGE = 12;
+
 type Review = { draft: PastReadDraft; coverUrl?: string; author?: string }[];
 type Step =
   | { kind: 'edit' }
@@ -26,7 +28,8 @@ type Step =
  * Livros lidos em anos anteriores: registro histórico com capa, sem XP,
  * Radar, classe ou conquistas. A importação tem duas etapas: colar a lista
  * (um livro por linha, anos como separadores) e revisar as capas encontradas
- * antes de salvar. Nada é gravado sem “Salvar”.
+ * antes de salvar. Nada é gravado sem “Salvar”. Mostra um ano por vez,
+ * escolhido nos botões de ano, na aba “Anos anteriores” de `KnowledgeHistory`.
  */
 export function PastReads({
   pastReads,
@@ -48,9 +51,24 @@ export function PastReads({
   const [step, setStep] = useState<Step>({ kind: 'edit' });
   const [text, setText] = useState('');
   const [year, setYear] = useState(String(maxYear - 1));
+  // Ordem cronológica nos botões (como no gráfico de livros por ano).
   const years = [...new Set(pastReads.map((item) => item.year))].sort(
-    (a, b) => b - a,
+    (a, b) => a - b,
   );
+  // Um ano por vez (o mais recente, ou o recém-importado em destaque), com
+  // as capas do ano aos poucos.
+  const [shownYear, setShownYear] = useState<number | null>(null);
+  const [shelfSize, setShelfSize] = useState(PAST_SHELF_PAGE);
+  const highlightedYear = highlight?.startsWith('ano:')
+    ? Number(highlight.slice(4))
+    : null;
+  useEffect(() => {
+    if (!highlightedYear) return;
+    setShownYear(highlightedYear);
+    setShelfSize(PAST_SHELF_PAGE);
+  }, [highlightedYear]);
+  const activeYear =
+    shownYear !== null && years.includes(shownYear) ? shownYear : years.at(-1);
 
   function close() {
     setImporting(false);
@@ -94,10 +112,7 @@ export function PastReads({
   }
 
   return (
-    <Disclosure
-      title="Livros lidos em anos anteriores"
-      count={pastReads.length}
-    >
+    <section aria-label="Livros lidos em anos anteriores">
       <p className="record-hint">
         Registro histórico das suas leituras passadas, agrupado por ano. Não
         gera XP nem conta para Radar, classe ou conquistas.
@@ -220,44 +235,80 @@ export function PastReads({
           />
         </RecordForm>
       )}
-      {years.map((item) => {
-        const books = pastReads.filter((book) => book.year === item);
-        return (
-          <section
-            key={item}
-            className="past-reads__year"
-            aria-label={`Lidos em ${item}`}
-            data-highlighted={highlight === `ano:${item}` || undefined}
-          >
-            <h3>
-              {item} · {plural(books.length, 'livro', 'livros')}
-            </h3>
-            <ul className="past-reads__shelf">
-              {books.map((book) => (
-                <li key={book.id}>
-                  <BookCover url={book.coverUrl} size="shelf" />
-                  <strong>{book.title}</strong>
-                  {book.author && <p>{book.author}</p>}
-                  <ConfirmAction
-                    label="Remover"
-                    ariaLabel={`Remover ${book.title}, lido em ${item}`}
-                    detail={`${book.title} será removido do histórico de ${item}.`}
-                    confirmLabel="Confirmar remoção"
-                    onConfirm={() =>
-                      run({ type: 'deletePastRead', id: book.id })
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {years.length > 1 && (
+        <div
+          className="knowledge-timeline__filters past-reads__years"
+          role="group"
+          aria-label="Escolher ano"
+        >
+          {years.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className="filter-button"
+              aria-pressed={item === activeYear}
+              onClick={() => {
+                setShownYear(item);
+                setShelfSize(PAST_SHELF_PAGE);
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
+      {years
+        .filter((item) => item === activeYear)
+        .map((item) => {
+          const books = pastReads.filter((book) => book.year === item);
+          return (
+            <section
+              key={item}
+              className="past-reads__year"
+              aria-label={`Lidos em ${item}`}
+              data-highlighted={highlight === `ano:${item}` || undefined}
+            >
+              <h3>
+                {item} · {plural(books.length, 'livro', 'livros')}
+              </h3>
+              <ul className="past-reads__shelf">
+                {books.slice(0, shelfSize).map((book) => (
+                  <li key={book.id}>
+                    <BookCover url={book.coverUrl} size="shelf" />
+                    <strong>{book.title}</strong>
+                    {book.author && <p>{book.author}</p>}
+                    <ConfirmAction
+                      label="Remover"
+                      ariaLabel={`Remover ${book.title}, lido em ${item}`}
+                      detail={`${book.title} será removido do histórico de ${item}.`}
+                      confirmLabel="Confirmar remoção"
+                      onConfirm={() =>
+                        run({ type: 'deletePastRead', id: book.id })
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+              {books.length > shelfSize && (
+                <button
+                  type="button"
+                  className="filter-button knowledge-timeline__more"
+                  onClick={() =>
+                    setShelfSize((value) => value + PAST_SHELF_PAGE)
+                  }
+                >
+                  Mostrar mais livros de {item} ({books.length - shelfSize}{' '}
+                  restantes)
+                </button>
+              )}
+            </section>
+          );
+        })}
       {!pastReads.length && !importing && (
         <Empty>
           Importe as leituras de anos anteriores para guardar sua estante.
         </Empty>
       )}
-    </Disclosure>
+    </section>
   );
 }

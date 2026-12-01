@@ -43,10 +43,16 @@ pilares não dependem dessas integrações.
   estava registrado, mostra o resultado antes de salvar e recusa posição
   anterior à atual ou além do fim. Na correção, a posição exibida é onde
   aquela leitura terminou; a quantidade gravada continua em minutos.
-  O **Histórico de leitura e estudo** reúne leituras e sessões de estudo numa
-  linha do tempo agrupada por dia, com o total do dia sem misturar unidades,
+  **Biblioteca e histórico** é uma única seção, recolhida por padrão, com três
+  abas para que só uma lista apareça por vez e a página não cresça com o
+  acervo: **Linha do tempo**, **Concluídos** e **Anos anteriores**, cada uma
+  com a contagem no rótulo. A **Linha do tempo** reúne leituras e sessões de
+  estudo agrupadas por dia, com o total do dia sem misturar unidades,
   filtros (Tudo, Livros, Audiolivros, Sessões), capa, marco “Concluiu o livro”,
-  menu “Ações” (Editar, Excluir com confirmação) e 14 dias por vez. Nele, as
+  menu “Ações” (Editar, Excluir com confirmação) e 7 dias por vez. A aba
+  **Concluídos** lista os livros terminados em linhas compactas (capa pequena,
+  autor, data de conclusão), do mais recente ao mais antigo, 10 por vez, com
+  “Editar livro” e “Remover” no menu “Ações”. Na linha do tempo, as
   sessões de audiolivro aparecem junto das demais leituras, com o tempo ouvido e a posição em que pararam (“Audiolivro · 45 min
   ouvidos · parou em 3 h 5 min”); os avisos de confirmação também usam tempo. O total e as leituras ficam nessa unidade, e um
   livro com leituras não troca de unidade. Leituras somam a quantidade de cada
@@ -76,7 +82,7 @@ pilares não dependem dessas integrações.
   **Procurar capa** busca capas no Google Books e no Open Library ao mesmo
   tempo (com título e autor já preenchidos) e mostra só os resultados com
   capa; escolher uma capa a coloca no formulário, e ela é gravada ao salvar.
-  **Remover livro** está em Lendo agora, em Livros concluídos e na tela de
+  **Remover livro** está em Lendo agora, na aba Concluídos e na tela de
   edição: a confirmação informa quantas leituras saem junto e que progresso,
   XP e Radar desses dias são recalculados; não há como desfazer. Livros de
   anos anteriores são removidos um a um na própria estante.
@@ -95,8 +101,9 @@ pilares não dependem dessas integrações.
   “Título - Autor”); uma linha só com um ano (ex.: 2023) inicia o grupo daquele
   ano. O app busca capa e autor de cada título (duas consultas por vez, até 200
   livros por importação), mostra a revisão e só grava ao confirmar. Repetições
-  do mesmo título no mesmo ano são ignoradas. O histórico aparece agrupado por
-  ano, do mais recente ao mais antigo, e **não gera XP nem conta para Radar,
+  do mesmo título no mesmo ano são ignoradas. A aba Anos anteriores mostra um
+  ano por vez (o mais recente, ou o recém-importado), escolhido nos botões de
+  ano em ordem cronológica, e **não gera XP nem conta para Radar,
   classe ou conquistas**. Um livro cujo título é só um número de quatro
   dígitos (ex.: 1984) precisa do autor na linha para não ser lido como ano.
 

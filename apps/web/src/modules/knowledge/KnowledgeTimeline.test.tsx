@@ -34,12 +34,11 @@ function show(
       onEditSession={vi.fn()}
     />,
   );
-  fireEvent.click(
-    screen.getByRole('button', { name: /^Histórico de leitura e estudo/ }),
-  );
   return {
     run,
-    region: within(screen.getByRole('region', { name: /Histórico/ })),
+    region: within(
+      screen.getByRole('region', { name: 'Histórico de leitura e estudo' }),
+    ),
   };
 }
 
