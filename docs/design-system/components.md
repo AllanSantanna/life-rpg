@@ -71,6 +71,12 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   identidade do app. Quantidades decimais (carga, horas de sono) seguem com
   texto e `inputMode="decimal"`; células compactas da grade de séries de
   Treinos mantêm o campo sem setas (`.session-set-row`).
+- [Tabs](../../apps/web/src/shared/components/Tabs.tsx): abas oficiais
+  (`tablist`/`tab`/`tabpanel`) com roving tabIndex, setas, Home e End e botões
+  `.filter-button` com `.active`; um painel mostra só a aba ativa. `className`
+  escolhe o bloco de estilos (`{className}__list`, `__panel`). Usado em
+  Finanças (`FinanceTabs`) e na “Biblioteca e histórico” de Conhecimento.
+  Reutilize em vez de criar abas locais.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
   **oficial** de seção recolhível, usado em Finanças e no Mapa muscular. Botão com
   `aria-expanded`/`aria-controls` no título e seta (`chevron`) que gira; conteúdo
@@ -367,7 +373,7 @@ restritos ao módulo Finanças até que outra tela precise do mesmo contrato:
 
 | Componente           | Uso                                                                                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `FinanceTabs`        | `tablist/tab/tabpanel`, roving tabIndex, setas, Home/End; botões com `.filter-button` e `.active`            |
+| `FinanceTabs`        | [Tabs oficial](../../apps/web/src/shared/components/Tabs.tsx) com o bloco de estilos `finance-tabs`          |
 | `Disclosure`         | Usa o [Disclosure oficial](../../apps/web/src/shared/components/Disclosure.tsx); a cópia local foi removida  |
 | `InlineForm`         | Envolve um `RecordForm` aberto sob demanda: foca o primeiro campo e devolve o foco ao controle que o abriu   |
 | `DeleteConfirmation` | Exclusões financeiras via `FinancialConfirmation`, com “Confirmar exclusão” e cancelamento sem alterar dados |
