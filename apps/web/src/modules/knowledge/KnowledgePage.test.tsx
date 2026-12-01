@@ -15,6 +15,7 @@ import {
 import { emptyRecords } from '../records/types';
 import { selectOption, selectTime } from '../../test/selectOption';
 import { expandSection } from '../../test/disclosure';
+import { historyAction, knowledgeHistory } from '../../test/knowledge';
 
 afterEach(() => {
   cleanup();
@@ -67,17 +68,20 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
         notes: 'Funções.',
       }),
     ]);
-    // Histórico começa recolhido, com a contagem no título.
+    // Histórico único começa recolhido, com a contagem no título.
     const toggle = screen.getByRole('button', {
-      name: 'Sessões de estudo (1)',
+      name: 'Histórico de leitura e estudo (1)',
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Python')).toBeNull();
-    const list = within(expandSection('Sessões de estudo'));
+    const list = within(knowledgeHistory());
+    // Agrupado por dia, com o total do dia no cabeçalho.
+    expect(
+      list.getByRole('heading', { level: 3, name: 'Hoje 50 min' }),
+    ).toBeInTheDocument();
     expect(list.getByText('Python')).toBeInTheDocument();
-    fireEvent.click(
-      list.getByRole('button', { name: /Editar sessão Curso: Python/ }),
-    );
+    expect(list.getByText('Curso · 50 min')).toBeInTheDocument();
+    historyAction('Curso: Python', 'Editar');
     form = screen.getByRole('form', { name: 'Corrigir sessão de estudo' });
     expect(within(form).getByLabelText('Duração da sessão')).toHaveTextContent(
       '50 min',
@@ -96,10 +100,12 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       within(form).getByRole('button', { name: 'Salvar sessão' }),
     );
     expect(stored().records.studySessions[0].minutes).toBe(90);
-    expect(list.getByText(/1 h 30 min/)).toBeInTheDocument();
-    fireEvent.click(
-      list.getByRole('button', { name: /Excluir sessão Curso: Python/ }),
-    );
+    expect(list.getByText('Curso · 1 h 30 min')).toBeInTheDocument();
+    // Excluir pelo menu abre a confirmação oficial na própria linha.
+    historyAction('Curso: Python', 'Excluir');
+    expect(
+      list.getByText(/A sessão de 1 h 30 min será excluída/),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar exclusão' }));
     expect(stored().records.studySessions).toEqual([]);
   });
@@ -284,7 +290,16 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       stored().records.readings.map((entry: { pages: number }) => entry.pages),
     ).toEqual([140, 45]);
     // No histórico de leitura, o audiolivro aparece em tempo e onde parou.
-    const history = within(expandSection('Histórico de leitura'));
+    const history = within(knowledgeHistory());
+    expect(
+      history.getByRole('heading', { level: 3, name: 'Hoje 3 h 5 min' }),
+    ).toBeInTheDocument();
+    // Filtro: só audiolivros continuam visíveis; Sessões fica vazio.
+    fireEvent.click(history.getByRole('button', { name: 'Sessões' }));
+    expect(
+      history.getByText('Nada registrado neste filtro.'),
+    ).toBeInTheDocument();
+    fireEvent.click(history.getByRole('button', { name: 'Audiolivros' }));
     expect(
       history.getByText(
         /Audiolivro · 2 h 20 min ouvidos · parou em 2 h 20 min/,
@@ -294,11 +309,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       history.getByText(/Audiolivro · 45 min ouvidos · parou em 3 h 5 min/),
     ).toBeInTheDocument();
     // Correção: a posição mostrada é onde a leitura terminou.
-    fireEvent.click(
-      history.getByRole('button', {
-        name: /Editar leitura de Sapiens, .*45 min ouvidos/,
-      }),
-    );
+    historyAction('Sapiens, 45 min ouvidos', 'Editar');
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
     expect(within(form).getByLabelText('Parei em')).toHaveTextContent(
       '3 h 5 min',
@@ -307,11 +318,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       within(form).getByRole('button', { name: 'Cancelar edição' }),
     );
     // Sessão anterior: começa em 0 e termina em 2 h 20 min, como no histórico.
-    fireEvent.click(
-      history.getByRole('button', {
-        name: /Editar leitura de Sapiens, .*2 h 20 min ouvidos/,
-      }),
-    );
+    historyAction('Sapiens, 2 h 20 min ouvidos', 'Editar');
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
     expect(within(form).getByLabelText('Parei em')).toHaveTextContent(
       '2 h 20 min',
@@ -367,9 +374,14 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(
       screen.getByText('Páginas · últimos 7 dias').nextSibling,
     ).toHaveTextContent('0');
+    // Total do dia no cabeçalho e o registro com capa e quantidade.
+    const history = within(knowledgeHistory());
     expect(
-      within(expandSection('Histórico de leitura')).getByText(/3 capítulos/),
+      history.getByRole('heading', { level: 3, name: 'Hoje 3 capítulos' }),
     ).toBeInTheDocument();
+    expect(history.getByText('Bíblia Sagrada').closest('li')).toHaveTextContent(
+      '3 capítulos',
+    );
   });
   it('importa livros de anos anteriores com capas, revisa e mostra por ano', async () => {
     vi.stubGlobal(

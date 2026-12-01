@@ -78,9 +78,14 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   usam `Disclosure`: em Finanças, “Avaliações manuais” e
   “Configurações financeiras” foram convertidas para seguir as seções de histórico
   do mesmo módulo. Os históricos de Descanso (“Histórico de sono”) e de
-  Conhecimento (“Sessões de estudo” e “Histórico de leitura”) também usam
-  `Disclosure`, recolhidos por padrão e com a contagem no título; editar um item
-  abre o formulário no topo da página.
+  Conhecimento (“Histórico de leitura e estudo”) também usam `Disclosure`,
+  recolhidos por padrão e com a contagem no título; editar um item abre o
+  formulário no topo da página. O histórico de Conhecimento é uma linha do
+  tempo ([KnowledgeTimeline](../../apps/web/src/modules/knowledge/KnowledgeTimeline.tsx)):
+  leituras e sessões agrupadas por dia (“Hoje”, “Ontem”, data) com o total do
+  dia, filtros `.filter-button` com `aria-pressed` (Tudo, Livros, Audiolivros,
+  Sessões), capa em miniatura, marco “Concluiu o livro”, `ActionMenu` “Ações”
+  (Editar, Excluir) em cada item e “Mostrar mais dias” (14 por vez).
 - [ContextHelp](../../apps/web/src/shared/components/ContextHelp.tsx): ajuda
   contextual. Botão circular “?” (24 px, área de toque de 44 px) com nome
   acessível “Ajuda sobre {título}”, que abre uma janela não modal
@@ -98,6 +103,9 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   Mostra a consequência, “Confirmar …” e “Cancelar”; o foco vai para Cancelar ao
   abrir, Escape cancela e o foco volta ao gatilho. Usa `.strength-confirm`,
   `.record-primary` e `.filter-button`. Reutilize em vez de excluir no clique.
+  `startOpen` abre direto na confirmação, para “Excluir” escolhido num
+  `ActionMenu`; `onClose` avisa o fechamento (quem chama devolve o foco ao
+  menu), como na linha do tempo de Conhecimento.
 - Os três compartilham [useAnchoredPopover](../../apps/web/src/shared/components/useAnchoredPopover.ts)
   para portal, geometria, fechamento e movimento reduzido.
 - Confirmação com prévia (Gerenciamento de dados nas Configurações): o `DataBackup` reutiliza

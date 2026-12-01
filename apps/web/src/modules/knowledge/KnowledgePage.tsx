@@ -1,5 +1,4 @@
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
-import { Disclosure } from '../../shared/components/Disclosure';
 import { useKnowledgeCommands } from './useKnowledgeCommands';
 import { bookRemovalDetail } from './feedback';
 import { FeedbackToast } from '../../shared/components/FeedbackToast';
@@ -18,8 +17,6 @@ import {
   booksPerYear,
   PACE_WINDOW_DAYS,
   quickSteps,
-  readingAmount,
-  readingEndPositions,
   readingStats,
 } from './calculations';
 import { BooksPerYearChart } from './BooksPerYearChart';
@@ -28,7 +25,8 @@ import { QuickAddButtons } from './QuickAddButtons';
 import { plural } from '../../shared/lib/plural';
 import { BookCover } from './BookCover';
 import { PastReads } from './PastReads';
-import { bookFormatLabels, studyKindLabels, type Book } from './types';
+import { KnowledgeTimeline } from './KnowledgeTimeline';
+import { bookFormatLabels, type Book } from './types';
 
 /** Ritmo médio formatado (uma casa decimal abaixo de 10). */
 function rate(value: number) {
@@ -76,7 +74,19 @@ export function KnowledgePage({
     records.readings,
     records.pastReads ?? [],
   );
-  const endPositions = readingEndPositions(records.readings);
+  /** Abre a correção no formulário do topo e leva a pessoa até ele. */
+  function editIn(select: (id: string) => void, id: string, formName: string) {
+    select(id);
+    requestAnimationFrame(() => {
+      const form = document.querySelector<HTMLFormElement>(
+        `form[aria-label="${formName}"]`,
+      );
+      form?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      form
+        ?.querySelector<HTMLElement>('input:not([type="hidden"]), button')
+        ?.focus({ preventScroll: true });
+    });
+  }
   const saved = (clear: () => void) => () => {
     clear();
     setRevision((value) => value + 1);
@@ -278,115 +288,19 @@ export function KnowledgePage({
         run={run}
         highlight={highlight}
       />
-      {/* Históricos começam recolhidos; o formulário de correção fica no topo. */}
-      <Disclosure title="Sessões de estudo" count={sessions.length}>
-        <ul className="record-list">
-          {[...sessions]
-            .sort((a, b) => b.date.localeCompare(a.date))
-            .map((item) => {
-              const kind = studyKindLabels[item.kind];
-              const summary = `${kind}: ${item.subject}, ${displayDate(item.date)}, ${formatMinutes(item.minutes)}`;
-              return (
-                <li
-                  key={item.id}
-                  data-highlighted={highlight === item.id || undefined}
-                >
-                  <div>
-                    <strong>{item.subject}</strong>
-                    <p>
-                      {kind} · {displayDate(item.date)} ·{' '}
-                      {formatMinutes(item.minutes)}
-                    </p>
-                    {item.notes && (
-                      <details className="book-row__notes">
-                        <summary>Anotações e aprendizados</summary>
-                        <p>{item.notes}</p>
-                      </details>
-                    )}
-                  </div>
-                  <div className="record-actions">
-                    <button
-                      type="button"
-                      onClick={() => setSessionId(item.id)}
-                      aria-label={`Editar sessão ${summary}`}
-                    >
-                      Editar sessão
-                    </button>
-                    <ConfirmAction
-                      label="Excluir sessão"
-                      ariaLabel={`Excluir sessão ${summary}`}
-                      className=""
-                      detail={`A sessão de ${formatMinutes(item.minutes)} em ${displayDate(item.date)} será excluída; o XP e o Radar são recalculados.`}
-                      onConfirm={() =>
-                        run({ type: 'deleteStudySession', id: item.id })
-                      }
-                    />
-                  </div>
-                </li>
-              );
-            })}
-        </ul>
-        {!sessions.length && (
-          <Empty>
-            Registre aulas de idioma, cursos, podcasts e outros estudos.
-          </Empty>
-        )}
-      </Disclosure>
-      <Disclosure title="Histórico de leitura" count={records.readings.length}>
-        <p className="record-hint">
-          Concluir um livro registra o que falta (páginas, capítulos ou minutos)
-          na data de hoje. Corrija essa entrada para ajustar ou desfazer a
-          conclusão.
-        </p>
-        <ul className="record-list">
-          {[...records.readings]
-            .sort((a, b) => b.date.localeCompare(a.date))
-            .map((item) => {
-              const target = records.books.find(
-                (book) => book.id === item.bookId,
-              );
-              const title = target?.title;
-              const audio = !!target && bookUnitKind(target) === 'minutes';
-              // Audiolivro: tempo ouvido e onde parou, como no registro.
-              const amount = audio
-                ? `${readingAmount(target, item.pages)} ouvidos`
-                : readingAmount(target, item.pages);
-              const stoppedAt = audio ? endPositions.get(item.id) : undefined;
-              return (
-                <li key={item.id}>
-                  <div>
-                    <strong>{title}</strong>
-                    <p>
-                      {displayDate(item.date)}
-                      {audio && ' · Audiolivro'} · {amount}
-                      {stoppedAt !== undefined &&
-                        ` · parou em ${formatMinutes(stoppedAt)}`}
-                    </p>
-                  </div>
-                  <div className="record-actions">
-                    <button
-                      type="button"
-                      onClick={() => setReadingId(item.id)}
-                      aria-label={`Editar leitura de ${title}, ${displayDate(item.date)}, ${amount}`}
-                    >
-                      Editar leitura
-                    </button>
-                    <ConfirmAction
-                      label="Excluir leitura"
-                      ariaLabel={`Excluir leitura de ${title}, ${displayDate(item.date)}, ${amount}`}
-                      className=""
-                      detail={`A leitura de ${amount} em ${displayDate(item.date)} será excluída; o progresso do livro e o XP são recalculados.`}
-                      onConfirm={() =>
-                        run({ type: 'deleteReading', id: item.id })
-                      }
-                    />
-                  </div>
-                </li>
-              );
-            })}
-        </ul>
-        {!records.readings.length && <Empty>Nenhuma leitura registrada.</Empty>}
-      </Disclosure>
+      {/* Histórico único, recolhido; editar rola até o formulário no topo. */}
+      <KnowledgeTimeline
+        books={records.books}
+        readings={records.readings}
+        sessions={sessions}
+        today={today}
+        highlight={highlight}
+        run={run}
+        onEditReading={(id) => editIn(setReadingId, id, 'Corrigir leitura')}
+        onEditSession={(id) =>
+          editIn(setSessionId, id, 'Corrigir sessão de estudo')
+        }
+      />
     </div>
   );
 }

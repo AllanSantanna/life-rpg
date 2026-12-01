@@ -5878,3 +5878,95 @@ input.custom-date-picker__validation {
   color: #b7a5a5;
   font-size: 12px;
 }
+
+/* Histórico de leitura e estudo: linha do tempo agrupada por dia. */
+.book-cover--thumb {
+  width: 32px;
+  height: 48px;
+}
+.knowledge-timeline__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.knowledge-timeline__filters [aria-pressed='true'] {
+  color: var(--color-foreground);
+  border-color: color-mix(in srgb, var(--color-knowledge) 55%, transparent);
+  background: color-mix(in srgb, var(--color-knowledge) 12%, transparent);
+}
+.knowledge-timeline__day + .knowledge-timeline__day {
+  margin-top: var(--space-5);
+}
+.knowledge-timeline__day h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  font-size: 14px;
+  border-bottom: 1px solid #ffffff14;
+}
+.knowledge-timeline__day h3 small {
+  color: var(--color-knowledge);
+  font-size: 12px;
+  font-weight: 400;
+}
+.knowledge-timeline__list {
+  display: grid;
+  gap: var(--space-1);
+}
+.knowledge-timeline__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.knowledge-timeline__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 48px;
+  color: var(--color-knowledge);
+  background: var(--color-background);
+  border: 1px solid #ffffff1a;
+  border-radius: var(--control-radius);
+}
+.knowledge-timeline__text {
+  flex: 1;
+  min-width: 0;
+}
+.knowledge-timeline__text strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.knowledge-timeline__text p {
+  margin-top: 2px;
+  color: #b7a5a5;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.knowledge-timeline__text .knowledge-timeline__finished {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  color: var(--color-knowledge);
+  background: color-mix(in srgb, var(--color-knowledge) 12%, transparent);
+  border-radius: 999px;
+}
+.knowledge-timeline__menu {
+  flex: none;
+}
+.knowledge-timeline__confirm {
+  flex-basis: 100%;
+}
+.knowledge-timeline__more {
+  margin-top: var(--space-4);
+}

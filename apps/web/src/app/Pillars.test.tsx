@@ -1,3 +1,4 @@
+import { historyAction } from '../test/knowledge';
 import { selectDate, selectOption } from '../test/selectOption';
 import { expandSection } from '../test/disclosure';
 import {
@@ -267,10 +268,7 @@ describe('Fluxos reais dos quatro pilares', () => {
     expect(
       screen.getByRole('region', { name: 'Livros concluídos' }),
     ).toHaveTextContent('Minha jornada');
-    const history = within(expandSection('Histórico de leitura'));
-    fireEvent.click(
-      history.getAllByRole('button', { name: /Editar leitura/ })[0]!,
-    );
+    historyAction('Minha jornada', 'Editar');
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
     input(form, 'Páginas lidas neste registro', '20');
     click(form, 'Salvar leitura');
