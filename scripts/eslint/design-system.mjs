@@ -44,7 +44,7 @@ export default {
           temporalNumber:
             'Campo numérico de data, ano, horário ou duração: use CustomDatePicker (mode "date", "month" ou "year") ou CustomTimePicker (mode "time" ou "duration", com maxHours se passar de 23 h). Consulte "Qual controle usar" em docs/design-system/components.md.',
           numberMode:
-            'Campo type="number" precisa de inputMode="numeric" (inteiros) ou "decimal" para abrir o teclado numérico no celular. Consulte "Qual controle usar" em docs/design-system/components.md.',
+            'Evite input type="number" (mostra as setas nativas do navegador): para quantidade inteira use NumberStepper; para decimal, texto com inputMode="decimal". Campo legado mantido precisa ao menos de inputMode. Consulte "Qual controle usar" em docs/design-system/components.md.',
           color:
             'Reutilize tokens de cor ou classes existentes; evite cores literais no JSX. Consulte docs/design-system/colors.md.',
         },

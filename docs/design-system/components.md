@@ -42,8 +42,8 @@ aparência. Esta tabela é obrigatória para qualquer formulário novo; o ESLint
 | Horário (hora do dia)                      | `CustomTimePicker` (modo `time`)                                                      | `input type="time"`, dois campos numéricos |
 | Duração ou tempo decorrido                 | `CustomTimePicker mode="duration"`; `maxHours` acima de 23 h (até 99)                 | `input type="number"` em minutos ou horas  |
 | Posição numa mídia (“Parei em 3 h 5 min”)  | `CustomTimePicker mode="duration"` (o app calcula a diferença)                        | Pedir que a pessoa calcule o tempo         |
-| Quantidade inteira (páginas, séries, dias) | `input type="number" inputMode="numeric"`, `min`/`max`/`step` e exemplo               | `type="number"` sem `inputMode`            |
-| Quantidade decimal (carga, horas de sono)  | `inputMode="decimal"` (texto aceita vírgula)                                          | `type="number"` sem `inputMode`            |
+| Quantidade inteira (páginas, séries, dias) | `NumberStepper` (“−” campo “+”, teclado numérico, `min`/`max`)                        | `input type="number"` (setas nativas)      |
+| Quantidade decimal (carga, horas de sono)  | Texto com `inputMode="decimal"` (aceita vírgula)                                      | `input type="number"`                      |
 | Dinheiro                                   | `MoneyInput`                                                                          | Campo numérico com centavos manuais        |
 | Escolha entre opções                       | `CustomSelect`; poucas opções visíveis podem usar `.filter-button` com `aria-pressed` | `<select>` nativo                          |
 | Texto longo                                | `textarea` com a classe do módulo (ex.: `.knowledge-notes`)                           | `input` para anotações                     |
@@ -53,6 +53,12 @@ nova prop) e documente aqui, como foi feito com `mode="year"` e
 `mode="duration"`. Não crie um campo paralelo nem desative a regra para o
 módulo. As horas de sono continuam decimais (`7,5`) por serem uma quantidade
 de horas, não um horário nem uma duração escolhida em colunas.
+
+Os `input type="number"` que ainda existem em Treinos e Metas são legado
+anterior ao `NumberStepper` (a grade compacta de séries, `.session-set-row`,
+esconde as setas nativas). Não copie esse padrão: o campo nativo exibe as
+setas do navegador, fora da identidade escura/vermelha do app. Em telas
+novas, ou ao mexer num desses campos, use `NumberStepper`.
 
 - `Field`: label envolvendo rótulo e campo. `RecordForm`: título, `FormData` e
   captura de erro com `role="alert"`. `DateField`, `Summary`, `Empty` e
