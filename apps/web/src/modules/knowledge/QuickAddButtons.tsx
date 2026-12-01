@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { plural } from '../../shared/lib/plural';
 
 /**
- * Botões de registro rápido de “Lendo agora”. Ao tocar, a quantidade (“+5”)
- * sobe a partir do próprio botão e some: a resposta aparece onde a ação
- * aconteceu. Toques seguidos empilham os indicadores. Com movimento reduzido,
- * o indicador só aparece e some, sem deslocamento.
+ * Botões de registro rápido de “Lendo agora”. Ao tocar, o próprio botão
+ * acende um brilho verde sutil e rápido (confirmação no lugar da ação).
+ * Toques seguidos reiniciam o brilho. Com movimento reduzido, só um
+ * contorno verde breve, sem expansão.
  */
 export function QuickAddButtons({
   title,
@@ -21,7 +21,7 @@ export function QuickAddButtons({
 }) {
   const [one, many] = unit;
   const sequence = useRef(0);
-  const [floats, setFloats] = useState<{ id: number; step: number }[]>([]);
+  const [glows, setGlows] = useState<{ id: number; step: number }[]>([]);
   return (
     <div
       className="book-row__quick"
@@ -37,25 +37,28 @@ export function QuickAddButtons({
           onClick={() => {
             if (!onAdd(step)) return;
             sequence.current += 1;
-            setFloats((items) => [...items, { id: sequence.current, step }]);
+            const id = sequence.current;
+            // Um brilho por botão: um novo toque reinicia a animação.
+            setGlows((items) => [
+              ...items.filter((item) => item.step !== step),
+              { id, step },
+            ]);
           }}
         >
           +{step} {step === 1 ? one : many}
-          {floats
+          {glows
             .filter((item) => item.step === step)
             .map((item) => (
               <span
                 key={item.id}
-                className="book-row__float"
+                className="book-row__glow"
                 aria-hidden="true"
                 onAnimationEnd={() =>
-                  setFloats((items) =>
+                  setGlows((items) =>
                     items.filter((other) => other.id !== item.id),
                   )
                 }
-              >
-                +{step}
-              </span>
+              />
             ))}
         </button>
       ))}

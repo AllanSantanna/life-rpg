@@ -387,14 +387,13 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(toast.closest('.feedback-toast')).toHaveTextContent(
       '3/1189 capítulos · 0%',
     );
-    // Resposta no lugar da ação: “+3” sobe do botão e a barra marca o avanço.
+    // Brilho verde rápido no próprio botão tocado.
     const button = now.getByRole('button', {
       name: 'Registrar 3 capítulos hoje em Bíblia Sagrada',
     });
-    expect(button.querySelector('.book-row__float')).toHaveTextContent('+3');
-    expect(
-      button.closest('li')!.querySelector('.book-progress'),
-    ).toHaveAttribute('data-boost', '1');
+    expect(button.querySelector('.book-row__glow')).toBeInTheDocument();
+    fireEvent.animationEnd(button.querySelector('.book-row__glow')!);
+    expect(button.querySelector('.book-row__glow')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(stored().records.readings).toEqual([]);
     expect(await screen.findByText('Registro desfeito')).toBeInTheDocument();

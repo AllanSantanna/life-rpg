@@ -5801,18 +5801,8 @@ input.custom-date-picker__validation {
     box-shadow: 0 0 0 1px transparent;
   }
 }
-/* Progresso do livro: a barra cresce na cor do pilar; ao avançar, um brilho
-   percorre a parte preenchida e o texto pulsa uma vez. */
-.book-progress__text {
-  transform-origin: left center;
-}
-.book-progress[data-boost] .book-progress__text {
-  animation: book-progress-pop 420ms ease-out;
-}
-.book-progress__bar {
-  position: relative;
-}
-/* Sem camada: vence o utilitário bg-primary do ProgressBar compartilhado. */
+/* Progresso do livro: a barra cresce suavemente na cor do pilar.
+   Sem camada: vence o utilitário bg-primary do ProgressBar compartilhado. */
 .book-progress [role='progressbar'] > div,
 .book-edit-summary [role='progressbar'] > div {
   background: linear-gradient(
@@ -5821,81 +5811,35 @@ input.custom-date-picker__validation {
     var(--color-knowledge)
   );
   box-shadow: none;
-  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.book-progress__shine {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  border-radius: 999px;
-  pointer-events: none;
-}
-.book-progress__shine::after {
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, #ffffffb3, transparent);
-  content: '';
-  animation: book-progress-shine 900ms ease-out 150ms both;
-}
-@keyframes book-progress-shine {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(260%);
-  }
-}
-@keyframes book-progress-pop {
-  40% {
-    color: var(--color-foreground);
-    transform: scale(1.04);
-  }
-}
-/* Botão rápido: a quantidade sobe a partir do botão e some. */
+/* Botão rápido: brilho verde sutil e rápido ao tocar. */
 .book-row__quick-button {
   position: relative;
 }
-.book-row__quick-button:active {
-  transform: scale(0.96);
-}
-.book-row__float {
+.book-row__glow {
   position: absolute;
-  bottom: 100%;
-  left: 50%;
-  padding: 2px var(--space-2);
-  color: var(--color-knowledge);
-  background: color-mix(
-    in srgb,
-    var(--color-knowledge) 14%,
-    var(--color-surface)
-  );
-  border: 1px solid color-mix(in srgb, var(--color-knowledge) 40%, transparent);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  inset: -1px;
+  border-radius: inherit;
   pointer-events: none;
-  animation: book-float 900ms ease-out forwards;
+  animation: quick-glow 450ms ease-out forwards;
 }
-@keyframes book-float {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 8px) scale(0.8);
+@keyframes quick-glow {
+  0% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-finances) 80%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--color-finances) 35%, transparent);
+    background: color-mix(in srgb, var(--color-finances) 12%, transparent);
   }
-  25% {
-    opacity: 1;
-    transform: translate(-50%, -4px) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -28px) scale(1);
+  100% {
+    box-shadow:
+      0 0 0 1px transparent,
+      0 0 0 6px transparent;
+    background: transparent;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .feedback-toast,
-  .book-progress[data-boost] .book-progress__text,
-  .book-progress__shine::after {
+  .feedback-toast {
     animation: none;
   }
   .book-progress [role='progressbar'] > div {
@@ -5906,16 +5850,13 @@ input.custom-date-picker__validation {
     box-shadow: 0 0 0 1px
       color-mix(in srgb, var(--color-foreground) 30%, transparent);
   }
-  .book-row__quick-button:active {
-    transform: none;
-  }
-  /* Só aparece e some: a animação curta de opacidade remove o indicador. */
-  .book-row__float {
-    animation: book-float-fade 600ms ease-out forwards;
-    transform: translateX(-50%);
+  /* Só um contorno verde breve, sem expansão. */
+  .book-row__glow {
+    animation: quick-glow-fade 300ms ease-out forwards;
+    box-shadow: 0 0 0 1px var(--color-finances);
   }
 }
-@keyframes book-float-fade {
+@keyframes quick-glow-fade {
   to {
     opacity: 0;
   }

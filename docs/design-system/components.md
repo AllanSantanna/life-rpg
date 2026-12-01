@@ -162,10 +162,10 @@ de Treinos e na personalização de Estatísticas. Não crie outro estilo de swi
   operações maiores continuam no `StatusDialog`. Usado em Conhecimento, com o
   destaque `data-highlighted` (contorno neutro que se apaga em 1,6 s, sem pintar
   a linha) no item criado ou alterado. Avanços de leitura não usam esse
-  destaque: a resposta aparece onde a ação aconteceu (`QuickAddButtons`: a
-  quantidade sobe a partir do botão; `BookProgress`: a barra cresce na cor do
-  pilar com um brilho e o texto pulsa). Com movimento reduzido, só opacidade e
-  largura mudam. As Ações rápidas mantêm o aviso próprio junto ao botão.
+  destaque: o botão rápido tocado acende um brilho verde sutil de 450 ms
+  (`QuickAddButtons`) e a barra do livro cresce suavemente na cor do pilar
+  (`BookProgress`). Com movimento reduzido, só um contorno breve e a largura
+  mudam. As Ações rápidas mantêm o aviso próprio junto ao botão.
 - [StatusDialog](../../apps/web/src/shared/components/StatusDialog.tsx): diálogo
   modal compartilhado para **revisar** uma operação antes de executá-la
   (`tone="review"`, ícone `clipboard`) e **confirmar** que ela foi concluída
