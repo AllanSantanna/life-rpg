@@ -20,7 +20,8 @@ const links: { id: View; label: string; icon: IconName; number: string }[] = [
 function isActive(link: View, current: View) {
   return (
     current === link ||
-    (link === 'pillars' && pillarViews.includes(current)) ||
+    (link === 'pillars' &&
+      (pillarViews.includes(current) || current === 'bookEdit')) ||
     (link === 'profile' && (current === 'classes' || current === 'profileEdit'))
   );
 }

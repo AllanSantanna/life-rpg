@@ -29,6 +29,7 @@ import { FinancesPage } from '../modules/finances/FinancesPage';
 import { WorkoutsPage } from '../modules/workouts/WorkoutsPage';
 import { RestPage } from '../modules/rest/RestPage';
 import { KnowledgePage } from '../modules/knowledge/KnowledgePage';
+import { BookEditPage } from '../modules/knowledge/BookEditPage';
 import { usePlayerState, type Persistence } from './usePlayerState';
 import { StorageBackups } from './StorageBackups';
 import { DataBackup } from './DataBackup';
@@ -68,6 +69,7 @@ const viewPillars: Partial<Record<View, MissionCategory>> = {
   workouts: 'Treinos',
   rest: 'Descanso',
   knowledge: 'Conhecimento',
+  bookEdit: 'Conhecimento',
 };
 
 const titles: Record<View, string> = {
@@ -82,6 +84,7 @@ const titles: Record<View, string> = {
   workouts: 'Treinos',
   rest: 'Descanso',
   knowledge: 'Conhecimento',
+  bookEdit: 'Editar livro',
   settings: 'Configurações',
 };
 const persistenceLabels: Record<Persistence['kind'], string> = {
@@ -95,7 +98,8 @@ const persistenceLabels: Record<Persistence['kind'], string> = {
 };
 export function App() {
   const today = useToday();
-  const { view, navigate, goalId, classSlug, section } = useUrlNavigation();
+  const { view, navigate, goalId, classSlug, bookId, section } =
+    useUrlNavigation();
   const {
     state,
     setState,
@@ -503,7 +507,18 @@ export function App() {
             )}
             {view === 'rest' && !pillarOff && <RestPage {...recordProps} />}
             {view === 'knowledge' && !pillarOff && (
-              <KnowledgePage {...recordProps} />
+              <KnowledgePage
+                {...recordProps}
+                onEditBook={(id) => navigate('bookEdit', id)}
+              />
+            )}
+            {view === 'bookEdit' && !pillarOff && (
+              <BookEditPage
+                key={`book-edit-${bookId}-${dataEpoch}`}
+                {...recordProps}
+                bookId={bookId}
+                onBack={() => navigate('knowledge')}
+              />
             )}
             {view === 'classes' && (
               <ClassGallery

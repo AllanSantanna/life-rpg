@@ -5701,3 +5701,142 @@ input.custom-date-picker__validation {
   overflow-y: auto;
   padding: 2px;
 }
+
+/* Confirmação visual transitória (FeedbackToast): topo da tela, acima do
+   conteúdo e da navegação, sem cobrir o botão de ação rápida. */
+.feedback-toast-region {
+  position: fixed;
+  top: max(var(--space-4), env(safe-area-inset-top));
+  left: 50%;
+  z-index: 120;
+  width: min(440px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.feedback-toast {
+  --toast-accent: var(--color-positive);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  color: var(--color-foreground);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--toast-accent) 55%, transparent);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 12px 32px #0000008c;
+  pointer-events: auto;
+  animation: feedback-toast-in 220ms ease-out;
+}
+.feedback-toast[data-tone='celebrate'] {
+  --toast-accent: var(--color-knowledge);
+}
+.feedback-toast[data-tone='error'] {
+  --toast-accent: var(--color-error);
+}
+.feedback-toast__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--toast-accent);
+  background: color-mix(in srgb, var(--toast-accent) 16%, transparent);
+  border-radius: 999px;
+}
+.feedback-toast__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.feedback-toast__text span {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.feedback-toast__action {
+  flex: none;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  color: var(--toast-accent);
+  font-size: var(--text-control);
+  font-weight: 600;
+  border-radius: var(--control-radius);
+}
+.feedback-toast__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  color: var(--color-muted);
+  border-radius: var(--control-radius);
+}
+.feedback-toast__action:hover,
+.feedback-toast__close:hover {
+  background: #ffffff0f;
+}
+.feedback-toast button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@keyframes feedback-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+/* Destaque breve do item recém-criado ou alterado. */
+[data-highlighted] {
+  animation: record-highlight 2400ms ease-out;
+}
+@keyframes record-highlight {
+  0%,
+  35% {
+    background: color-mix(
+      in srgb,
+      var(--area-color, var(--color-primary)) 16%,
+      transparent
+    );
+    box-shadow: inset 3px 0 0 var(--area-color, var(--color-primary));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-toast {
+    animation: none;
+  }
+  [data-highlighted] {
+    animation: none;
+    background: color-mix(
+      in srgb,
+      var(--area-color, var(--color-primary)) 12%,
+      transparent
+    );
+  }
+}
+/* Editar livro: capa e progresso acima do formulário. */
+.book-edit-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.book-edit-summary > div {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.book-edit-summary strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.book-edit-summary p {
+  color: #b7a5a5;
+  font-size: 12px;
+}
+.book-edit-summary [role='progressbar'] > div {
+  background: var(--color-knowledge);
+}

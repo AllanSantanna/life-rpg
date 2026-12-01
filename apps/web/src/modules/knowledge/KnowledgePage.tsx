@@ -1,10 +1,11 @@
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
 import { Disclosure } from '../../shared/components/Disclosure';
-import { useCommand } from '../records/useCommand';
+import { useKnowledgeCommands } from './useKnowledgeCommands';
+import { FeedbackToast } from '../../shared/components/FeedbackToast';
 import { newId } from '../records/form';
 import { useState } from 'react';
 import type { RecordPageProps } from '../records/types';
-import { Empty, Summary, RecordFeedback } from '../records/RecordUI';
+import { Empty, Summary } from '../records/RecordUI';
 import { BookForm, ReadingForm, StudySessionForm } from './KnowledgeForms';
 import { displayDate } from '../records/dates';
 import {
@@ -43,20 +44,26 @@ function identity(book: Book) {
     .join(' · ');
 }
 
-export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
-  const [bookId, setBookId] = useState<string | null>(null);
+export function KnowledgePage({
+  records,
+  today,
+  onCommand,
+  whenSaved,
+  onEditBook,
+}: RecordPageProps & {
+  /** Abre a tela de edição do livro (`/conhecimento/livro/<id>`). */
+  onEditBook?: (id: string) => void;
+}) {
   const [readingId, setReadingId] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  /** Último registro rápido, para “Desfazer”. */
-  const [last, setLast] = useState<{
-    bookId: string;
-    entryId: string;
-    text: string;
-  } | null>(null);
-  const { run, message } = useCommand(onCommand);
+  // Confirmação visual de cada registro, depois da gravação confirmada.
+  const { run, toast, dismiss, highlight } = useKnowledgeCommands({
+    records,
+    onCommand,
+    ...(whenSaved ? { whenSaved } : {}),
+  });
   const sessions = records.studySessions ?? [];
-  const book = records.books.find((item) => item.id === bookId);
   const reading = records.readings.find((item) => item.id === readingId);
   const session = sessions.find((item) => item.id === sessionId);
   const stats = readingStats(records.books, records.readings, today, sessions);
@@ -102,7 +109,11 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
               const [one, many] = bookUnit(item);
               const audio = bookUnitKind(item) === 'minutes';
               return (
-                <li key={item.id} className="book-row">
+                <li
+                  key={item.id}
+                  className="book-row"
+                  data-highlighted={highlight === item.id || undefined}
+                >
                   <BookCover url={item.coverUrl} />
                   <div>
                     <strong>{item.title}</strong>
@@ -149,24 +160,6 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
                         ))}
                       </div>
                     )}
-                    {last?.bookId === item.id && (
-                      <p className="book-row__last" role="status">
-                        Registrado: {last.text}.{' '}
-                        <button
-                          type="button"
-                          className="text-action"
-                          onClick={() => {
-                            const error = run({
-                              type: 'deleteReading',
-                              id: last.entryId,
-                            });
-                            if (!error) setLast(null);
-                          }}
-                        >
-                          Desfazer
-                        </button>
-                      </p>
-                    )}
                     {item.notes && (
                       <details className="book-row__notes">
                         <summary>Anotações e aprendizados</summary>
@@ -177,7 +170,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
                   <div className="record-actions">
                     <button
                       type="button"
-                      onClick={() => setBookId(item.id)}
+                      onClick={() => onEditBook?.(item.id)}
                       aria-label={`Editar livro ${item.title}`}
                     >
                       Editar livro
@@ -218,19 +211,10 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
   }
   /** Registro de um toque: a quantidade com a data de hoje. */
   function quickAdd(item: Book, amount: number) {
-    const entryId = newId();
-    const error = run({
+    run({
       type: 'saveReading',
-      value: { id: entryId, bookId: item.id, pages: amount, date: today },
+      value: { id: newId(), bookId: item.id, pages: amount, date: today },
     });
-    if (!error) {
-      const [one, many] = bookUnit(item);
-      setLast({
-        bookId: item.id,
-        entryId,
-        text: `+${plural(amount, one, many)} hoje`,
-      });
-    }
   }
   return (
     <div className="pillar-page" data-area="Conhecimento">
@@ -247,12 +231,11 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
       />
       {bookSection(false)}
       <div className="record-columns">
+        {/* Só cadastro: a edição abre a tela própria do livro. */}
         <BookForm
-          key={`book:${bookId}:${revision}`}
-          book={book}
+          key={`book:${revision}`}
           run={run}
-          onSaved={saved(() => setBookId(null))}
-          onCancel={book ? () => setBookId(null) : undefined}
+          onSaved={saved(() => undefined)}
         />
         {records.books.length > 0 && (
           <ReadingForm
@@ -275,7 +258,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           onCancel={session ? () => setSessionId(null) : undefined}
         />
       </div>
-      <RecordFeedback message={message} />
+      <FeedbackToast toast={toast} onDismiss={dismiss} />
       {bookSection(true)}
       {booksYears.length > 0 && (
         <section
@@ -286,7 +269,12 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           <BooksPerYearChart rows={booksYears} />
         </section>
       )}
-      <PastReads pastReads={records.pastReads ?? []} today={today} run={run} />
+      <PastReads
+        pastReads={records.pastReads ?? []}
+        today={today}
+        run={run}
+        highlight={highlight}
+      />
       {/* Históricos começam recolhidos; o formulário de correção fica no topo. */}
       <Disclosure title="Sessões de estudo" count={sessions.length}>
         <ul className="record-list">
@@ -296,7 +284,10 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
               const kind = studyKindLabels[item.kind];
               const summary = `${kind}: ${item.subject}, ${displayDate(item.date)}, ${formatMinutes(item.minutes)}`;
               return (
-                <li key={item.id}>
+                <li
+                  key={item.id}
+                  data-highlighted={highlight === item.id || undefined}
+                >
                   <div>
                     <strong>{item.subject}</strong>
                     <p>

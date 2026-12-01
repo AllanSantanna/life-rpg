@@ -10,6 +10,8 @@ export type View =
   | 'workouts'
   | 'rest'
   | 'knowledge'
+  /** Edição de um livro: `/conhecimento/livro/<id>`. */
+  | 'bookEdit'
   | 'settings';
 export const pillarViews: View[] = [
   'pillars',

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  bookFromPath,
   appPath,
   classFromPath,
   publicPath,
@@ -50,6 +51,13 @@ describe('rotas sob a base de publicação', () => {
     expect(classFromPath('/perfil/classes/guardiao/')).toBe('guardiao');
     // Caminhos mais profundos não são rotas do app.
     expect(viewFromPath('/perfil/classes/guardiao/extra')).toBe('home');
+    expect(viewFromPath('/life-rpg/conhecimento/livro/abc')).toBe('home');
+    expect(
+      viewFromPath(appPath('/life-rpg/conhecimento/livro/a%20b', '/life-rpg')),
+    ).toBe('bookEdit');
+    expect(bookFromPath('/conhecimento/livro/a%20b')).toBe('a b');
+    expect(bookFromPath('/conhecimento/livro')).toBeNull();
+    expect(viewFromPath('/conhecimento/livro/abc/extra')).toBe('home');
   });
 });
 

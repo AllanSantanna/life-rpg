@@ -33,8 +33,11 @@ export function PastReads({
   today,
   run,
   search,
+  highlight = null,
 }: {
   pastReads: readonly PastRead[];
+  /** `ano:<AAAA>` destaca o grupo do ano recém-importado. */
+  highlight?: string | null;
   today: string;
   run: (command: RecordCommand) => string | null;
   /** Injeção para testes. */
@@ -224,6 +227,7 @@ export function PastReads({
             key={item}
             className="past-reads__year"
             aria-label={`Lidos em ${item}`}
+            data-highlighted={highlight === `ano:${item}` || undefined}
           >
             <h3>
               {item} · {plural(books.length, 'livro', 'livros')}

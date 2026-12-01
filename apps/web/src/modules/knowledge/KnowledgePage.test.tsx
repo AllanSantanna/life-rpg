@@ -361,7 +361,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
     expect(stored().records.pastReads).toHaveLength(1);
   });
-  it('registra a leitura de hoje com um toque em Lendo agora e permite desfazer', () => {
+  it('registra a leitura de hoje com um toque em Lendo agora e permite desfazer', async () => {
     open();
     const form = screen.getByRole('form', { name: 'Cadastrar livro' });
     type(form, 'Título do livro', 'Bíblia Sagrada');
@@ -382,11 +382,18 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(stored().records.readings).toEqual([
       expect.objectContaining({ pages: 3, date: '2026-11-13' }),
     ]);
-    expect(now.getByRole('status')).toHaveTextContent(
-      'Registrado: +3 capítulos hoje.',
+    // Confirmação visual depois da gravação, com o progresso real e Desfazer.
+    const toast = await screen.findByText('+3 capítulos em “Bíblia Sagrada”');
+    expect(toast.closest('.feedback-toast')).toHaveTextContent(
+      '3/1189 capítulos · 0%',
     );
-    fireEvent.click(now.getByRole('button', { name: 'Desfazer' }));
+    expect(now.getByText('Bíblia Sagrada').closest('li')).toHaveAttribute(
+      'data-highlighted',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(stored().records.readings).toEqual([]);
+    expect(await screen.findByText('Registro desfeito')).toBeInTheDocument();
     fireEvent.click(
       now.getByRole('button', {
         name: 'Registrar 1 capítulo hoje em Bíblia Sagrada',
@@ -431,5 +438,107 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     fireEvent.keyDown(bars[0]!, { key: 'End' });
     expect(bars[2]).toHaveFocus();
     expect(chart.getByRole('row', { name: '2025 1 1 0' })).toBeInTheDocument();
+  });
+  it('confirma visualmente cadastro, leitura, conclusão, sessão e importação', async () => {
+    open();
+    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    type(form, 'Título do livro', 'Curto');
+    type(form, 'Total de páginas', '20');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(await screen.findByText('Livro adicionado')).toBeInTheDocument();
+    expect(
+      screen.getByText('“Curto” está em Lendo agora.'),
+    ).toBeInTheDocument();
+    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    type(form, 'Páginas lidas neste registro', '5');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    expect(
+      await screen.findByText('+5 páginas em “Curto”'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir Curto' }));
+    expect(await screen.findByText('Livro concluído!')).toBeInTheDocument();
+    expect(
+      screen.getByText('Parabéns, você terminou “Curto”.'),
+    ).toBeInTheDocument();
+    form = screen.getByRole('form', { name: 'Registrar sessão de estudo' });
+    type(form, 'Assunto', 'Inglês');
+    type(form, 'Duração (minutos)', '30');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar sessão' }),
+    );
+    expect(await screen.findByText('Sessão registrada')).toBeInTheDocument();
+    expect(screen.getByText('Idioma: Inglês · 30 min')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+    expect(screen.queryByText('Sessão registrada')).toBeNull();
+    const history = expandSection('Livros lidos em anos anteriores');
+    fireEvent.click(
+      within(history).getByRole('button', { name: 'Importar livros lidos' }),
+    );
+    form = screen.getByRole('form', { name: 'Importar livros lidos' });
+    type(form, 'Livros lidos (um por linha)', '2023\nA\n2024\nB');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Buscar capas e revisar' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Salvar 2 livros' }),
+    );
+    expect(
+      await screen.findByText('2 livros adicionados ao histórico'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('De 2023 a 2024.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Lidos em 2024' }),
+    ).toHaveAttribute('data-highlighted', 'true');
+  });
+
+  it('edita o livro numa tela própria e volta com a confirmação', async () => {
+    open();
+    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    type(form, 'Título do livro', 'Rascunho');
+    type(form, 'Total de páginas', '100');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    const id = stored().records.books[0].id;
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar livro Rascunho' }),
+    );
+    expect(window.location.pathname).toBe(`/conhecimento/livro/${id}`);
+    // O cadastro da página não é reaproveitado: a edição tem tela própria.
+    expect(screen.queryByRole('form', { name: 'Cadastrar livro' })).toBeNull();
+    const edit = screen.getByRole('form', { name: 'Editar livro' });
+    expect(
+      screen.getByRole('region', { name: 'Situação do livro' }),
+    ).toHaveTextContent('0 / 100 páginas · 0%');
+    type(edit, 'Título do livro', 'Versão final');
+    fireEvent.click(within(edit).getByRole('button', { name: 'Salvar livro' }));
+    expect(await screen.findByText('Livro atualizado')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/conhecimento');
+    expect(stored().records.books[0].title).toBe('Versão final');
+    expect(
+      within(screen.getByRole('region', { name: 'Lendo agora' }))
+        .getByText('Versão final')
+        .closest('li'),
+    ).toHaveAttribute('data-highlighted', 'true');
+    // Cancelar volta sem alterar nada.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar livro Versão final' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(window.location.pathname).toBe('/conhecimento');
+  });
+
+  it('mostra aviso quando o livro da tela de edição não existe', () => {
+    window.history.replaceState(null, '', '/conhecimento/livro/inexistente');
+    render(<App />);
+    expect(screen.getByText('Livro não encontrado')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Voltar a Conhecimento' }),
+    );
+    expect(window.location.pathname).toBe('/conhecimento');
   });
 });

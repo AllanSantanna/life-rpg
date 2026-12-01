@@ -149,7 +149,19 @@ de Treinos e na personalização de Estatísticas. Não crie outro estilo de swi
 - `FinancialConfirmation` usa `<dialog>`, título associado, cancelamento por
   Escape e restauração do foco. É específico de Finanças, não um modal global.
 - Calendário usa diálogo próprio; seletor usa listbox. Formulários de ficha são
-  inline. Não há abstração global de toast.
+  inline.
+- [FeedbackToast](../../apps/web/src/shared/components/FeedbackToast.tsx) com
+  [useToast](../../apps/web/src/shared/hooks/useToast.ts): confirmação visual
+  **transitória e não bloqueante** de um registro concluído, no topo da tela
+  (acima da navegação, sem cobrir o botão de ação rápida). Tons `success`
+  (ícone `check`), `celebrate` (ícone `trophy`, ex.: livro concluído) e `error`
+  (falha de gravação, anunciada como alerta). Título curto, detalhe com o dado
+  real e ação opcional (ex.: “Desfazer”); some em 4,5 s (7 s com ação), pausa
+  com mouse ou foco e tem “Fechar aviso”. Um aviso por vez. Anuncie sucesso só
+  depois de `whenSaved()`. Erros de campo continuam no `RecordForm`; revisões e
+  operações maiores continuam no `StatusDialog`. Usado em Conhecimento, com o
+  destaque `data-highlighted` (fundo e barra na cor do pilar por 2,4 s) no item
+  criado ou alterado. As Ações rápidas mantêm o aviso próprio junto ao botão.
 - [StatusDialog](../../apps/web/src/shared/components/StatusDialog.tsx): diálogo
   modal compartilhado para **revisar** uma operação antes de executá-la
   (`tone="review"`, ícone `clipboard`) e **confirmar** que ela foi concluída
