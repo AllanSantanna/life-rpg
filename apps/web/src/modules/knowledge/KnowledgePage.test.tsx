@@ -8,7 +8,11 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
-import { PLAYER_STORAGE_KEY } from '../../app/playerState';
+import {
+  createInitialPlayerState,
+  PLAYER_STORAGE_KEY,
+} from '../../app/playerState';
+import { emptyRecords } from '../records/types';
 import { selectOption } from '../../test/selectOption';
 import { expandSection } from '../../test/disclosure';
 
@@ -77,7 +81,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(stored().records.studySessions).toEqual([]);
   });
 
-  it('preenche título, autor, páginas e capa pela busca, sem salvar antes de confirmar', async () => {
+  it('sugere livros ao digitar o título e preenche autor, páginas e capa, sem salvar antes de confirmar', async () => {
     const fetcher = vi.fn((url: string) =>
       Promise.resolve({
         ok: true,
@@ -107,15 +111,21 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     vi.stubGlobal('fetch', fetcher);
     open();
     const form = screen.getByRole('form', { name: 'Cadastrar livro' });
-    const search = within(form).getByRole('searchbox');
-    fireEvent.change(search, { target: { value: 'dom casmurro' } });
-    // Enter busca, não envia o formulário do livro.
-    fireEvent.keyDown(search, { key: 'Enter' });
-    fireEvent.click(
-      await within(form).findByRole('button', {
-        name: 'Usar dados de Dom Casmurro',
-      }),
+    const title = within(form).getByRole('combobox', {
+      name: 'Título do livro',
+    });
+    fireEvent.change(title, { target: { value: 'dom casmurro' } });
+    // Sugestões aparecem após a pausa na digitação; setas e Enter escolhem
+    // a sugestão sem enviar o formulário do livro.
+    await within(form).findByRole('option', { name: /Dom Casmurro/ });
+    expect(title).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(title, { key: 'ArrowDown' });
+    expect(title).toHaveAttribute(
+      'aria-activedescendant',
+      within(form).getByRole('option').id,
     );
+    fireEvent.keyDown(title, { key: 'Enter' });
+    expect(title).toHaveAttribute('aria-expanded', 'false');
     expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBeNull();
     expect(within(form).getByLabelText('Título do livro')).toHaveValue(
       'Dom Casmurro',
@@ -135,9 +145,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
         coverUrl: 'https://books.google.com/capa?id=g1',
       }),
     ]);
-    const row = within(
-      screen.getByRole('region', { name: 'Livros em andamento' }),
-    );
+    const row = within(screen.getByRole('region', { name: 'Lendo agora' }));
     expect(row.getByText('Machado de Assis')).toBeInTheDocument();
     expect(
       row.getByText('Sem registros nos últimos 14 dias.'),
@@ -151,15 +159,22 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     );
     open();
     const form = screen.getByRole('form', { name: 'Cadastrar livro' });
-    fireEvent.change(within(form).getByRole('searchbox'), {
-      target: { value: 'qualquer' },
-    });
-    fireEvent.click(within(form).getByRole('button', { name: 'Buscar' }));
-    await waitFor(() =>
-      expect(form).toHaveTextContent(
-        'Não foi possível buscar os dados do livro',
-      ),
+    fireEvent.change(
+      within(form).getByRole('combobox', { name: 'Título do livro' }),
+      { target: { value: 'qualquer' } },
     );
+    await waitFor(() =>
+      expect(form).toHaveTextContent('Sugestões indisponíveis agora'),
+    );
+    // O título digitado continua valendo para salvar manualmente.
+    type(form, 'Total de páginas', '120');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(stored().records.books[0]).toMatchObject({
+      title: 'qualquer',
+      totalPages: 120,
+    });
   });
 
   it('audiolivro registra minutos e mostra ritmo e previsão', () => {
@@ -180,9 +195,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar leitura' }),
     );
-    const row = within(
-      screen.getByRole('region', { name: 'Livros em andamento' }),
-    );
+    const row = within(screen.getByRole('region', { name: 'Lendo agora' }));
     expect(row.getByText(/2 h 20 min \/ 10 h/)).toBeInTheDocument();
     expect(
       row.getByText(/Ritmo: 10 minutos\/dia · previsão de término/),
@@ -227,9 +240,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar leitura' }),
     );
-    const row = within(
-      screen.getByRole('region', { name: 'Livros em andamento' }),
-    );
+    const row = within(screen.getByRole('region', { name: 'Lendo agora' }));
     expect(row.getByText('NTLH · E-book')).toBeInTheDocument();
     expect(
       row.getByText(/3 \/ 1189 capítulos · 1186 restantes/),
@@ -349,5 +360,76 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
     expect(stored().records.pastReads).toHaveLength(1);
+  });
+  it('registra a leitura de hoje com um toque em Lendo agora e permite desfazer', () => {
+    open();
+    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    type(form, 'Título do livro', 'Bíblia Sagrada');
+    selectOption(
+      within(form).getByLabelText('Registrar progresso por'),
+      'Capítulos',
+    );
+    type(form, 'Total de capítulos', '1189');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    const now = within(screen.getByRole('region', { name: 'Lendo agora' }));
+    fireEvent.click(
+      now.getByRole('button', {
+        name: 'Registrar 3 capítulos hoje em Bíblia Sagrada',
+      }),
+    );
+    expect(stored().records.readings).toEqual([
+      expect.objectContaining({ pages: 3, date: '2026-11-13' }),
+    ]);
+    expect(now.getByRole('status')).toHaveTextContent(
+      'Registrado: +3 capítulos hoje.',
+    );
+    fireEvent.click(now.getByRole('button', { name: 'Desfazer' }));
+    expect(stored().records.readings).toEqual([]);
+    fireEvent.click(
+      now.getByRole('button', {
+        name: 'Registrar 1 capítulo hoje em Bíblia Sagrada',
+      }),
+    );
+    expect(now.getByText(/1 \/ 1189 capítulos/)).toBeInTheDocument();
+  });
+
+  it('mostra o gráfico de livros lidos por ano com valores e alternativa em tabela', () => {
+    localStorage.setItem(
+      PLAYER_STORAGE_KEY,
+      JSON.stringify({
+        version: 10,
+        data: {
+          ...createInitialPlayerState(),
+          records: {
+            ...emptyRecords(),
+            pastReads: [
+              { id: 'a', year: 2023, title: 'A' },
+              { id: 'b', year: 2023, title: 'B' },
+              { id: 'c', year: 2025, title: 'C' },
+            ],
+          },
+        },
+      }),
+    );
+    open();
+    const chart = within(
+      screen.getByRole('region', { name: 'Livros lidos por ano' }),
+    );
+    expect(chart.getByText('3 livros no total')).toBeInTheDocument();
+    const bars = chart.getAllByRole('img');
+    expect(bars.map((bar) => bar.getAttribute('aria-label'))).toEqual([
+      '2023: 2 livros (2 importados)',
+      '2024: 0 livros',
+      '2025: 1 livro (1 importado)',
+    ]);
+    fireEvent.focus(bars[0]!);
+    expect(
+      chart.getByText('2023 · 2 livros (2 importados)'),
+    ).toBeInTheDocument();
+    fireEvent.keyDown(bars[0]!, { key: 'End' });
+    expect(bars[2]).toHaveFocus();
+    expect(chart.getByRole('row', { name: '2025 1 1 0' })).toBeInTheDocument();
   });
 });

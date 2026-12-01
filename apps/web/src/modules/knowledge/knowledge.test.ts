@@ -6,7 +6,14 @@ import { projectEffortActivities, recordReward } from '../records/progression';
 import { assertPillarCommand } from '../records/pillarModules';
 import { indexActivities } from '../statistics/aggregation';
 import { voiceContext } from '../voice-commands/commands';
-import { bookPace, formatMinutes, readingStats } from './calculations';
+import {
+  bookFinishedOn,
+  bookPace,
+  booksPerYear,
+  formatMinutes,
+  quickSteps,
+  readingStats,
+} from './calculations';
 import {
   BOOK_SEARCH_UNAVAILABLE,
   isCoverUrl,
@@ -355,6 +362,53 @@ describe('Livros: formato, metadados e anotações', () => {
       'Idioma: Inglês · 45 min',
     ]);
     expect(day.pillars.Conhecimento.intensity).toBe(4);
+  });
+});
+
+describe('Lendo agora e livros por ano', () => {
+  it('oferece incrementos pela unidade, limitados ao que falta', () => {
+    const paged = { id: 'p', title: 'P', totalPages: 300 };
+    expect(quickSteps(paged, 300)).toEqual([5, 10, 20]);
+    expect(quickSteps(paged, 12)).toEqual([5, 10]);
+    expect(quickSteps(paged, 3)).toEqual([3]);
+    expect(quickSteps(paged, 0)).toEqual([]);
+    expect(quickSteps({ ...paged, unit: 'chapters' as const }, 1189)).toEqual([
+      1, 3,
+    ]);
+    expect(quickSteps({ ...paged, format: 'audio' as const }, 600)).toEqual([
+      15, 30,
+    ]);
+  });
+  it('conta livros por ano somando importados e concluídos, sem pular anos', () => {
+    let records = apply(emptyRecords(), {
+      type: 'saveBook',
+      value: { id: 'b', title: 'Livro', totalPages: 100 },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r1', bookId: 'b', pages: 60, date: '2025-12-20' },
+    });
+    expect(bookFinishedOn(records.books[0]!, records.readings)).toBeNull();
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'r2', bookId: 'b', pages: 40, date: '2026-01-05' },
+    });
+    expect(bookFinishedOn(records.books[0]!, records.readings)).toBe(
+      '2026-01-05',
+    );
+    expect(
+      booksPerYear(records.books, records.readings, [
+        { year: 2023 },
+        { year: 2023 },
+        { year: 2026 },
+      ]),
+    ).toEqual([
+      { year: 2023, total: 2, imported: 2, library: 0 },
+      { year: 2024, total: 0, imported: 0, library: 0 },
+      { year: 2025, total: 0, imported: 0, library: 0 },
+      { year: 2026, total: 2, imported: 1, library: 1 },
+    ]);
+    expect(booksPerYear([], [], [])).toEqual([]);
   });
 });
 

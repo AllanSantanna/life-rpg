@@ -115,3 +115,89 @@ export function formatMinutes(total: number) {
   if (!hours) return `${minutes} min`;
   return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
 }
+
+/** Incrementos dos botões rápidos de “Lendo agora”, por unidade. */
+const QUICK_STEPS: Record<BookUnit, readonly number[]> = {
+  pages: [5, 10, 20],
+  chapters: [1, 3],
+  minutes: [15, 30],
+};
+/**
+ * Botões rápidos de um livro em andamento: os incrementos que cabem no que
+ * falta e, se o menor não couber, um botão com exatamente o restante.
+ */
+export function quickSteps(book: Book, remaining: number): number[] {
+  if (remaining <= 0) return [];
+  const steps = QUICK_STEPS[bookUnitKind(book)].filter(
+    (step) => step <= remaining,
+  );
+  return steps.length ? steps : [remaining];
+}
+/**
+ * Data em que o livro foi concluído: a da leitura que completou o total, em
+ * ordem cronológica. `null` se não estiver concluído.
+ */
+export function bookFinishedOn(
+  book: Book,
+  readings: readonly ReadingEntry[],
+): string | null {
+  const entries = readings
+    .filter((entry) => entry.bookId === book.id)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  let sum = 0;
+  for (const entry of entries) {
+    sum += entry.pages;
+    if (sum >= book.totalPages)
+      return sum === book.totalPages ? entry.date : null;
+  }
+  return null;
+}
+export interface BooksYear {
+  year: number;
+  total: number;
+  /** Livros de anos anteriores importados ao histórico. */
+  imported: number;
+  /** Livros da biblioteca concluídos no app nesse ano. */
+  library: number;
+}
+/**
+ * Livros lidos por ano: importados (pelo ano informado) somados aos da
+ * biblioteca concluídos (pelo ano da conclusão). Anos sem livros entre o
+ * primeiro e o último aparecem com zero, para o eixo não pular anos.
+ */
+export function booksPerYear(
+  books: readonly Book[],
+  readings: readonly ReadingEntry[],
+  pastReads: readonly { year: number }[],
+): BooksYear[] {
+  const years = new Map<number, BooksYear>();
+  const entry = (year: number) => {
+    const found = years.get(year) ?? {
+      year,
+      total: 0,
+      imported: 0,
+      library: 0,
+    };
+    years.set(year, found);
+    return found;
+  };
+  for (const item of pastReads) {
+    const row = entry(item.year);
+    row.imported += 1;
+    row.total += 1;
+  }
+  for (const book of books) {
+    const finished = bookFinishedOn(book, readings);
+    if (!finished) continue;
+    const row = entry(Number(finished.slice(0, 4)));
+    row.library += 1;
+    row.total += 1;
+  }
+  if (!years.size) return [];
+  const list = [...years.keys()];
+  const first = Math.min(...list);
+  const last = Math.max(...list);
+  return Array.from({ length: last - first + 1 }, (_, index) =>
+    entry(first + index),
+  );
+}

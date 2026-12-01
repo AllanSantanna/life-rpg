@@ -13,9 +13,12 @@ import {
   bookUnit,
   bookUnitKind,
   formatMinutes,
+  booksPerYear,
   PACE_WINDOW_DAYS,
+  quickSteps,
   readingStats,
 } from './calculations';
+import { BooksPerYearChart } from './BooksPerYearChart';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { plural } from '../../shared/lib/plural';
 import { BookCover } from './BookCover';
@@ -45,12 +48,23 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
   const [readingId, setReadingId] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  /** Último registro rápido, para “Desfazer”. */
+  const [last, setLast] = useState<{
+    bookId: string;
+    entryId: string;
+    text: string;
+  } | null>(null);
   const { run, message } = useCommand(onCommand);
   const sessions = records.studySessions ?? [];
   const book = records.books.find((item) => item.id === bookId);
   const reading = records.readings.find((item) => item.id === readingId);
   const session = sessions.find((item) => item.id === sessionId);
   const stats = readingStats(records.books, records.readings, today, sessions);
+  const booksYears = booksPerYear(
+    records.books,
+    records.readings,
+    records.pastReads ?? [],
+  );
   const unitOf = (id: string) => {
     const found = records.books.find((item) => item.id === id);
     return found ? bookUnit(found) : (['página', 'páginas'] as const);
@@ -69,6 +83,155 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
       ? `Ritmo: ${perDay} · previsão de término em ${displayDate(pace.finishOn)}`
       : `Ritmo: ${perDay}`;
   }
+  /** Lendo agora (em andamento, com botões rápidos) ou livros concluídos. */
+  function bookSection(completed: boolean) {
+    return (
+      <section
+        className="panel record-section"
+        aria-label={completed ? 'Livros concluídos' : 'Lendo agora'}
+      >
+        <h2>{completed ? 'Livros concluídos' : 'Lendo agora'}</h2>
+        <ul className="record-list">
+          {records.books
+            .filter(
+              (item) =>
+                bookProgress(item, records.readings).completed === completed,
+            )
+            .map((item) => {
+              const progress = bookProgress(item, records.readings);
+              const [one, many] = bookUnit(item);
+              const audio = bookUnitKind(item) === 'minutes';
+              return (
+                <li key={item.id} className="book-row">
+                  <BookCover url={item.coverUrl} />
+                  <div>
+                    <strong>{item.title}</strong>
+                    {identity(item) && <p>{identity(item)}</p>}
+                    <p>
+                      {audio
+                        ? `${formatMinutes(progress.pages)} / ${formatMinutes(item.totalPages)}`
+                        : plural(
+                            item.totalPages,
+                            one,
+                            many,
+                            `${progress.pages} / ${item.totalPages}`,
+                          )}{' '}
+                      ·{' '}
+                      {audio
+                        ? `${formatMinutes(progress.remaining)} restantes`
+                        : `${progress.remaining} restantes`}{' '}
+                      · {progress.percent}%
+                    </p>
+                    <ProgressBar
+                      label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
+                      value={progress.pages}
+                      max={item.totalPages}
+                    />
+                    {!completed && (
+                      <p className="book-row__pace">{paceText(item)}</p>
+                    )}
+                    {!completed && (
+                      <div
+                        className="book-row__quick"
+                        role="group"
+                        aria-label={`Registrar hoje em ${item.title}`}
+                      >
+                        {quickSteps(item, progress.remaining).map((step) => (
+                          <button
+                            key={step}
+                            type="button"
+                            className="filter-button"
+                            aria-label={`Registrar ${plural(step, one, many)} hoje em ${item.title}`}
+                            onClick={() => quickAdd(item, step)}
+                          >
+                            +{step} {step === 1 ? one : many}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {last?.bookId === item.id && (
+                      <p className="book-row__last" role="status">
+                        Registrado: {last.text}.{' '}
+                        <button
+                          type="button"
+                          className="text-action"
+                          onClick={() => {
+                            const error = run({
+                              type: 'deleteReading',
+                              id: last.entryId,
+                            });
+                            if (!error) setLast(null);
+                          }}
+                        >
+                          Desfazer
+                        </button>
+                      </p>
+                    )}
+                    {item.notes && (
+                      <details className="book-row__notes">
+                        <summary>Anotações e aprendizados</summary>
+                        <p>{item.notes}</p>
+                      </details>
+                    )}
+                  </div>
+                  <div className="record-actions">
+                    <button
+                      type="button"
+                      onClick={() => setBookId(item.id)}
+                      aria-label={`Editar livro ${item.title}`}
+                    >
+                      Editar livro
+                    </button>
+                    {!completed && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          run({
+                            type: 'finishBook',
+                            id: item.id,
+                            date: today,
+                            entryId: newId(),
+                          })
+                        }
+                        aria-label={`Concluir ${item.title}`}
+                      >
+                        Concluir
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+        </ul>
+        {!records.books.some(
+          (item) =>
+            bookProgress(item, records.readings).completed === completed,
+        ) && (
+          <Empty>
+            {completed
+              ? 'Os livros finalizados ficarão guardados aqui.'
+              : 'Cadastre um livro para começar.'}
+          </Empty>
+        )}
+      </section>
+    );
+  }
+  /** Registro de um toque: a quantidade com a data de hoje. */
+  function quickAdd(item: Book, amount: number) {
+    const entryId = newId();
+    const error = run({
+      type: 'saveReading',
+      value: { id: entryId, bookId: item.id, pages: amount, date: today },
+    });
+    if (!error) {
+      const [one, many] = bookUnit(item);
+      setLast({
+        bookId: item.id,
+        entryId,
+        text: `+${plural(amount, one, many)} hoje`,
+      });
+    }
+  }
   return (
     <div className="pillar-page" data-area="Conhecimento">
       <Summary
@@ -82,6 +245,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           { label: 'Livros concluídos', value: stats.completed },
         ]}
       />
+      {bookSection(false)}
       <div className="record-columns">
         <BookForm
           key={`book:${bookId}:${revision}`}
@@ -112,100 +276,16 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
         />
       </div>
       <RecordFeedback message={message} />
-      {([false, true] as const).map((completed) => (
+      {bookSection(true)}
+      {booksYears.length > 0 && (
         <section
           className="panel record-section"
-          key={String(completed)}
-          aria-label={completed ? 'Livros concluídos' : 'Livros em andamento'}
+          aria-label="Livros lidos por ano"
         >
-          <h2>{completed ? 'Livros concluídos' : 'Livros em andamento'}</h2>
-          <ul className="record-list">
-            {records.books
-              .filter(
-                (item) =>
-                  bookProgress(item, records.readings).completed === completed,
-              )
-              .map((item) => {
-                const progress = bookProgress(item, records.readings);
-                const [one, many] = bookUnit(item);
-                const audio = bookUnitKind(item) === 'minutes';
-                return (
-                  <li key={item.id} className="book-row">
-                    <BookCover url={item.coverUrl} />
-                    <div>
-                      <strong>{item.title}</strong>
-                      {identity(item) && <p>{identity(item)}</p>}
-                      <p>
-                        {audio
-                          ? `${formatMinutes(progress.pages)} / ${formatMinutes(item.totalPages)}`
-                          : plural(
-                              item.totalPages,
-                              one,
-                              many,
-                              `${progress.pages} / ${item.totalPages}`,
-                            )}{' '}
-                        ·{' '}
-                        {audio
-                          ? `${formatMinutes(progress.remaining)} restantes`
-                          : `${progress.remaining} restantes`}{' '}
-                        · {progress.percent}%
-                      </p>
-                      <ProgressBar
-                        label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
-                        value={progress.pages}
-                        max={item.totalPages}
-                      />
-                      {!completed && (
-                        <p className="book-row__pace">{paceText(item)}</p>
-                      )}
-                      {item.notes && (
-                        <details className="book-row__notes">
-                          <summary>Anotações e aprendizados</summary>
-                          <p>{item.notes}</p>
-                        </details>
-                      )}
-                    </div>
-                    <div className="record-actions">
-                      <button
-                        type="button"
-                        onClick={() => setBookId(item.id)}
-                        aria-label={`Editar livro ${item.title}`}
-                      >
-                        Editar livro
-                      </button>
-                      {!completed && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            run({
-                              type: 'finishBook',
-                              id: item.id,
-                              date: today,
-                              entryId: newId(),
-                            })
-                          }
-                          aria-label={`Concluir ${item.title}`}
-                        >
-                          Concluir
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-          </ul>
-          {!records.books.some(
-            (item) =>
-              bookProgress(item, records.readings).completed === completed,
-          ) && (
-            <Empty>
-              {completed
-                ? 'Os livros finalizados ficarão guardados aqui.'
-                : 'Cadastre um livro para começar.'}
-            </Empty>
-          )}
+          <h2>Livros lidos por ano</h2>
+          <BooksPerYearChart rows={booksYears} />
         </section>
-      ))}
+      )}
       <PastReads pastReads={records.pastReads ?? []} today={today} run={run} />
       {/* Históricos começam recolhidos; o formulário de correção fica no topo. */}
       <Disclosure title="Sessões de estudo" count={sessions.length}>

@@ -31,7 +31,11 @@ function input(form: HTMLElement, label: string, value: string) {
     selectDate(control, value);
     return;
   }
-  if (control.getAttribute('role') === 'combobox') {
+  // Campo de texto com sugestões (combobox editável) é digitado normalmente.
+  if (
+    control.getAttribute('role') === 'combobox' &&
+    !(control instanceof HTMLInputElement)
+  ) {
     selectOption(control, value);
     return;
   }

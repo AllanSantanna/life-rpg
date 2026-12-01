@@ -63,7 +63,8 @@ continua local.
 A busca de dados de livros em Conhecimento chama diretamente APIs públicas sem
 chave: Google Books e, como reserva, Open Library
 ([bookSearch.ts](../../apps/web/src/modules/knowledge/bookSearch.ts)). Só o texto
-digitado na busca é enviado, e apenas quando o jogador pede a busca. A
+digitado no título é enviado, depois de uma pausa na digitação (sugestões),
+e só quando o jogador digita. A
 importação de livros de anos anteriores usa a mesma busca para cada título da
 lista, com duas consultas simultâneas. A capa é
 guardada como URL HTTPS; sem conexão, uma capa fora do cache HTTP do navegador

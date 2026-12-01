@@ -50,6 +50,16 @@ pilares não dependem dessas integrações.
   unidades: páginas e capítulos dos últimos 7 dias aparecem separados, e
   “Estudo e áudio” soma os minutos de audiolivros e sessões. A Quest automática
   de páginas e o Comando por voz consideram apenas livros medidos em páginas.
+  **Lendo agora** fica no topo da página: cada livro em andamento mostra capa,
+  progresso, ritmo e botões rápidos que registram a leitura de hoje com um
+  toque (+5, +10 ou +20 páginas; +1 ou +3 capítulos; +15 ou +30 minutos, só os
+  que cabem no que falta). O último registro rápido pode ser desfeito no
+  próprio cartão. Ao digitar o título de um livro (3 caracteres ou mais), o app
+  sugere livros com capa após uma pausa curta na digitação; escolher uma
+  sugestão preenche autor, páginas e capa, sem salvar. O gráfico **Livros lidos
+  por ano** soma os livros importados (pelo ano informado) e os concluídos na
+  biblioteca (pelo ano da conclusão), sem pular anos vazios, com valores ao
+  focar cada barra e tabela em “Consultar valores”.
   **Livros lidos em anos anteriores** são um registro histórico à parte da
   biblioteca: o jogador escolhe um ano e cola um livro por linha (opcionalmente
   “Título - Autor”); uma linha só com um ano (ex.: 2023) inicia o grupo daquele

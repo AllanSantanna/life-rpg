@@ -5,7 +5,7 @@ import { formNumber, formText, newId } from '../records/form';
 import { Actions, DateField, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand } from '../records/types';
 import { BookCover } from './BookCover';
-import { BookSearch } from './BookSearch';
+import { BookTitleField } from './BookTitleField';
 import {
   bookProgress,
   bookUnit,
@@ -111,27 +111,20 @@ export function BookForm({
         return error;
       }}
     >
-      <BookSearch
-        initialQuery={book?.title ?? ''}
-        onPick={(result) => {
-          setTitle(result.title);
-          setAuthor(result.author ?? '');
-          if (result.pages && unit === 'pages') setTotal(String(result.pages));
-          setCoverUrl(result.coverUrl ?? '');
-        }}
-      />
       <div className="book-form__identity">
         <BookCover url={coverUrl || undefined} />
         <div>
-          <Field label="Título do livro">
-            <input
-              name="title"
-              required
-              maxLength={200}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </Field>
+          <BookTitleField
+            value={title}
+            onChange={setTitle}
+            onPick={(result) => {
+              setTitle(result.title);
+              setAuthor(result.author ?? '');
+              if (result.pages && unit === 'pages')
+                setTotal(String(result.pages));
+              setCoverUrl(result.coverUrl ?? '');
+            }}
+          />
           {coverUrl && (
             <button
               type="button"
