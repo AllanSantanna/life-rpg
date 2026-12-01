@@ -1357,6 +1357,12 @@
     min-width: 0;
     text-align: center;
   }
+  /* “Remover” (ou a confirmação) na base do livro, alinhado na fileira
+     mesmo com títulos e autores de tamanhos diferentes. */
+  .past-reads__shelf > li > :last-child {
+    margin-top: auto;
+    padding-top: var(--space-1);
+  }
   .past-reads__shelf strong {
     font-size: 13px;
     overflow-wrap: anywhere;
