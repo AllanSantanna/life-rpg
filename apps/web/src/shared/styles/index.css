@@ -5818,6 +5818,9 @@ input.custom-date-picker__validation {
   }
 }
 /* Editar livro: capa e progresso acima do formulário. */
+.book-edit-danger h2 {
+  margin-bottom: var(--space-2);
+}
 .book-edit-summary {
   display: flex;
   align-items: flex-start;

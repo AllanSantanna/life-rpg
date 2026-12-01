@@ -1,6 +1,7 @@
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
 import { Disclosure } from '../../shared/components/Disclosure';
 import { useKnowledgeCommands } from './useKnowledgeCommands';
+import { bookRemovalDetail } from './feedback';
 import { FeedbackToast } from '../../shared/components/FeedbackToast';
 import { newId } from '../records/form';
 import { useState } from 'react';
@@ -89,6 +90,12 @@ export function KnowledgePage({
     return pace.finishOn
       ? `Ritmo: ${perDay} · previsão de término em ${displayDate(pace.finishOn)}`
       : `Ritmo: ${perDay}`;
+  }
+  function removalDetail(item: Book) {
+    const count = records.readings.filter(
+      (entry) => entry.bookId === item.id,
+    ).length;
+    return bookRemovalDetail(item.title, count);
   }
   /** Lendo agora (em andamento, com botões rápidos) ou livros concluídos. */
   function bookSection(completed: boolean) {
@@ -191,6 +198,14 @@ export function KnowledgePage({
                         Concluir
                       </button>
                     )}
+                    <ConfirmAction
+                      label="Remover"
+                      ariaLabel={`Remover livro ${item.title}`}
+                      className=""
+                      confirmLabel="Confirmar remoção"
+                      detail={removalDetail(item)}
+                      onConfirm={() => run({ type: 'deleteBook', id: item.id })}
+                    />
                   </div>
                 </li>
               );

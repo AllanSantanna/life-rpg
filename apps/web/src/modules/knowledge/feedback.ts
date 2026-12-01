@@ -116,8 +116,10 @@ export function describeKnowledgeCommand(
       return {
         content: {
           tone: 'success',
-          title: 'Livro excluído',
-          detail: target ? quoted(target.title) : undefined,
+          title: 'Livro removido',
+          detail: target
+            ? `${quoted(target.title)} e suas leituras saíram da biblioteca.`
+            : undefined,
         },
       };
     }
@@ -183,6 +185,13 @@ export function describeKnowledgeCommand(
     default:
       return null;
   }
+}
+
+/** Consequência da remoção, exibida antes de confirmar. */
+export function bookRemovalDetail(title: string, readings: number) {
+  return readings
+    ? `${quoted(title)} será removido com ${plural(readings, 'leitura registrada', 'leituras registradas')}. O progresso, o XP e o Radar desses dias são recalculados. Esta ação não pode ser desfeita.`
+    : `${quoted(title)} será removido da biblioteca. Esta ação não pode ser desfeita.`;
 }
 
 /**

@@ -57,6 +57,10 @@ pilares não dependem dessas integrações.
   **Editar livro** abre uma tela própria (`/conhecimento/livro/<id>`) com capa,
   progresso e o formulário; o cadastro da página fica só para livros novos.
   Ao salvar, o app volta para Conhecimento com “Livro atualizado”.
+  **Remover livro** está em Lendo agora, em Livros concluídos e na tela de
+  edição: a confirmação informa quantas leituras saem junto e que progresso,
+  XP e Radar desses dias são recalculados; não há como desfazer. Livros de
+  anos anteriores são removidos um a um na própria estante.
   **Lendo agora** fica no topo da página: cada livro em andamento mostra capa,
   progresso, ritmo e botões rápidos que registram a leitura de hoje com um
   toque (+5, +10 ou +20 páginas; +1 ou +3 capítulos; +15 ou +30 minutos, só os

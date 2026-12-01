@@ -541,4 +541,65 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     );
     expect(window.location.pathname).toBe('/conhecimento');
   });
+  it('remove livros de Lendo agora, dos concluídos e pela tela de edição, com confirmação', async () => {
+    open();
+    for (const [title, total] of [
+      ['Em andamento', '100'],
+      ['Terminado', '10'],
+      ['Pela edição', '50'],
+    ]) {
+      const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+      type(form, 'Título do livro', title!);
+      type(form, 'Total de páginas', total!);
+      fireEvent.click(
+        within(form).getByRole('button', { name: 'Adicionar livro' }),
+      );
+    }
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Registrar 5 páginas hoje em Em andamento',
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir Terminado' }));
+    // Lendo agora: a confirmação explica o que sai e Cancelar não apaga.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover livro Em andamento' }),
+    );
+    expect(
+      screen.getByText(/“Em andamento” será removido com 1 leitura registrada/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(stored().records.books).toHaveLength(3);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover livro Em andamento' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
+    expect(await screen.findByText('Livro removido')).toBeInTheDocument();
+    expect(
+      stored().records.books.map((book: { title: string }) => book.title),
+    ).toEqual(['Terminado', 'Pela edição']);
+    expect(stored().records.readings).toHaveLength(1);
+    // Livros concluídos.
+    fireEvent.click(
+      within(
+        screen.getByRole('region', { name: 'Livros concluídos' }),
+      ).getByRole('button', { name: 'Remover livro Terminado' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
+    expect(stored().records.readings).toEqual([]);
+    // Tela de edição: remove e volta para Conhecimento com o aviso.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar livro Pela edição' }),
+    );
+    const danger = within(
+      screen.getByRole('region', { name: 'Remover livro' }),
+    );
+    fireEvent.click(
+      danger.getByRole('button', { name: 'Remover livro Pela edição' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
+    expect(await screen.findByText('Livro removido')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/conhecimento');
+    expect(stored().records.books).toEqual([]);
+  });
 });
