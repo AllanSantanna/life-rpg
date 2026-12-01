@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CustomSelect } from '../../shared/components/CustomSelect';
 import { CustomTimePicker } from '../../shared/components/CustomTimePicker';
+import { NumberStepper } from '../../shared/components/NumberStepper';
 import { durationMinutes, minutesToDuration } from '../../shared/dates/time';
 import { plural } from '../../shared/lib/plural';
 import { formNumber, formText, newId } from '../records/form';
@@ -215,17 +216,13 @@ export function BookForm({
             <input type="hidden" name="totalPages" value={total} />
           </>
         ) : (
-          <input
+          <NumberStepper
+            label={totalLabels[unit]}
             name="totalPages"
-            type="number"
-            inputMode="numeric"
-            min="1"
-            max="1000000"
-            step="1"
             required
             placeholder={unit === 'chapters' ? 'Ex.: 1189' : 'Ex.: 320'}
             value={total}
-            onChange={(event) => setTotal(event.target.value)}
+            onChange={setTotal}
           />
         )}
       </Field>
@@ -380,12 +377,9 @@ export function ReadingForm({
             />
           </>
         ) : (
-          <input
+          <NumberStepper
+            label={amountLabels[kind]}
             name="pages"
-            type="number"
-            inputMode="numeric"
-            min="1"
-            step="1"
             required
             placeholder={kind === 'chapters' ? 'Ex.: 3' : 'Ex.: 20'}
             defaultValue={reading?.pages ?? defaultPages}

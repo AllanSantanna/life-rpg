@@ -427,7 +427,7 @@ describe('ação rápida: Sono e Leitura', () => {
     expect(stored().records.readings).toEqual([]);
     expect(
       within(form).getByLabelText('Páginas lidas neste registro'),
-    ).toHaveValue(101);
+    ).toHaveValue('101');
     expect(feedback()).toBe('');
     fill(form, 'Páginas lidas neste registro', '100');
     fireEvent.click(

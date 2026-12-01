@@ -168,7 +168,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(within(form).getByLabelText('Autor (opcional)')).toHaveValue(
       'Machado de Assis',
     );
-    expect(within(form).getByLabelText('Total de páginas')).toHaveValue(256);
+    expect(within(form).getByLabelText('Total de páginas')).toHaveValue('256');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar livro' }),
     );
