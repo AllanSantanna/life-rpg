@@ -205,7 +205,25 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     let form = screen.getByRole('form', { name: 'Cadastrar livro' });
     type(form, 'Título do livro', 'Sapiens');
     selectOption(within(form).getByLabelText('Formato'), 'Audiolivro');
-    type(form, 'Duração total (minutos)', '600');
+    // Sem duração: o formulário pede o tempo em vez de um número genérico.
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(within(form).getByRole('alert')).toHaveTextContent(
+      'Escolha a duração total do audiolivro.',
+    );
+    // Seletor oficial de duração, aceitando mais de 24 horas.
+    selectTime(
+      within(form).getByLabelText('Duração total do audiolivro'),
+      '30:15',
+    );
+    expect(
+      within(form).getByLabelText('Duração total do audiolivro'),
+    ).toHaveTextContent('30 h 15 min');
+    selectTime(
+      within(form).getByLabelText('Duração total do audiolivro'),
+      '10:00',
+    );
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar livro' }),
     );
@@ -214,7 +232,11 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       totalPages: 600,
     });
     form = screen.getByRole('form', { name: 'Registrar leitura' });
-    type(form, 'Minutos ouvidos neste registro', '140');
+    expect(form).toHaveTextContent('Restam 10 h.');
+    selectTime(
+      within(form).getByLabelText('Tempo ouvido neste registro'),
+      '02:20',
+    );
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar leitura' }),
     );

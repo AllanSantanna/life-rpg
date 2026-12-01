@@ -19,7 +19,7 @@ export type BookUnit = 'pages' | 'chapters' | 'minutes';
 export const bookUnitLabels: Record<BookUnit, string> = {
   pages: 'Páginas',
   chapters: 'Capítulos',
-  minutes: 'Minutos',
+  minutes: 'Tempo',
 };
 export interface Book {
   id: string;

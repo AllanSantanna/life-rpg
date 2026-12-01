@@ -14,6 +14,7 @@ import {
   bookUnitKind,
   bookUnitsFor,
   defaultBookUnit,
+  formatMinutes,
 } from './calculations';
 import {
   bookFormatLabels,
@@ -39,19 +40,21 @@ function optional(data: FormData, name: string) {
 const totalLabels: Record<BookUnit, string> = {
   pages: 'Total de páginas',
   chapters: 'Total de capítulos',
-  minutes: 'Duração total (minutos)',
+  minutes: 'Duração total do audiolivro',
 };
+/** Audiolivros longos passam de 24 h: duração total até 99 h 59 min. */
+const AUDIO_MAX_HOURS = 99;
 const amountLabels: Record<BookUnit, string> = {
   pages: 'Páginas lidas neste registro',
   chapters: 'Capítulos lidos neste registro',
-  minutes: 'Minutos ouvidos neste registro',
+  minutes: 'Tempo ouvido neste registro',
 };
 const amountHints: Record<BookUnit, string> = {
   pages: 'Informe as páginas lidas nesta sessão, não a página atual do livro.',
   chapters:
     'Informe os capítulos lidos nesta sessão, não o capítulo atual do livro.',
   minutes:
-    'Informe os minutos ouvidos nesta sessão, não a posição atual do audiolivro.',
+    'Informe o tempo ouvido nesta sessão, não a posição atual do audiolivro.',
 };
 
 /**
@@ -91,6 +94,8 @@ export function BookForm({
     <RecordForm
       title={book ? 'Editar livro' : 'Cadastrar livro'}
       onSubmit={(data) => {
+        if (unit === 'minutes' && !(Number(total) > 0))
+          return 'Escolha a duração total do audiolivro.';
         const id = book?.id ?? newId();
         const value: Book = {
           id,
@@ -177,22 +182,38 @@ export function BookForm({
         />
       </Field>
       <Field label={totalLabels[unit]}>
-        <input
-          name="totalPages"
-          type="number"
-          min="1"
-          max="1000000"
-          step="1"
-          required
-          value={total}
-          onChange={(event) => setTotal(event.target.value)}
-        />
+        {unit === 'minutes' ? (
+          <>
+            {/* Seletor oficial de duração; o total é gravado em minutos. */}
+            <CustomTimePicker
+              label={totalLabels.minutes}
+              mode="duration"
+              maxHours={AUDIO_MAX_HOURS}
+              required
+              value={
+                Number(total) > 0
+                  ? minutesToDuration(Number(total), AUDIO_MAX_HOURS)
+                  : ''
+              }
+              onChange={(value) =>
+                setTotal(String(durationMinutes(value) ?? ''))
+              }
+            />
+            <input type="hidden" name="totalPages" value={total} />
+          </>
+        ) : (
+          <input
+            name="totalPages"
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            required
+            value={total}
+            onChange={(event) => setTotal(event.target.value)}
+          />
+        )}
       </Field>
-      {unit === 'minutes' && (
-        <p className="record-hint">
-          Converta a duração em minutos: 10 h 30 min = 630 minutos.
-        </p>
-      )}
       {unit === 'chapters' && (
         <p className="record-hint">
           Informe o total de capítulos do que você vai ler. Ex.: a Bíblia de 66
@@ -254,6 +275,11 @@ export function ReadingForm({
     books.find((item) => item.id === chosenId) ??
     (books[0] as Book | undefined);
   const kind = selected ? bookUnitKind(selected) : 'pages';
+  // Tempo ouvido (audiolivro) no seletor oficial de duração.
+  const initialMinutes = reading?.pages ?? defaultPages;
+  const [listened, setListened] = useState(
+    initialMinutes ? minutesToDuration(initialMinutes) : '',
+  );
   const unit = selected ? bookUnit(selected) : (['página', 'páginas'] as const);
   const remaining =
     selected && !reading ? bookProgress(selected, readings).remaining : null;
@@ -261,6 +287,8 @@ export function ReadingForm({
     <RecordForm
       title={reading ? 'Corrigir leitura' : 'Registrar leitura'}
       onSubmit={(data) => {
+        if (kind === 'minutes' && !durationMinutes(listened))
+          return 'Escolha o tempo ouvido.';
         const error = run({
           type: 'saveReading',
           value: {
@@ -297,20 +325,41 @@ export function ReadingForm({
         </Field>
       )}
       <Field label={amountLabels[kind]}>
-        <input
-          name="pages"
-          type="number"
-          min="1"
-          step="1"
-          required
-          defaultValue={reading?.pages ?? defaultPages}
-        />
+        {kind === 'minutes' ? (
+          <>
+            <CustomTimePicker
+              label={amountLabels.minutes}
+              mode="duration"
+              required
+              value={listened}
+              onChange={setListened}
+            />
+            <input
+              type="hidden"
+              name="pages"
+              value={durationMinutes(listened) ?? ''}
+            />
+          </>
+        ) : (
+          <input
+            name="pages"
+            type="number"
+            min="1"
+            step="1"
+            required
+            defaultValue={reading?.pages ?? defaultPages}
+          />
+        )}
       </Field>
       <DateField today={today} value={reading?.date ?? defaultDate} />
       <p className="record-hint">
         {amountHints[kind]}
         {remaining !== null &&
-          ` Restam ${plural(remaining, unit[0], unit[1])}.`}
+          ` Restam ${
+            kind === 'minutes'
+              ? formatMinutes(remaining)
+              : plural(remaining, unit[0], unit[1])
+          }.`}
       </p>
       <Actions
         submit={reading ? 'Salvar leitura' : 'Adicionar leitura'}

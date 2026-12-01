@@ -269,9 +269,43 @@ describe('CustomTimePicker', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
     expect(trigger).toHaveTextContent('1 h 45 min');
   });
+  it('modo duração aceita mais horas quando maxHours permite', () => {
+    function Long() {
+      const [value, setValue] = useState('');
+      return (
+        <CustomTimePicker
+          label="Duração"
+          mode="duration"
+          maxHours={99}
+          value={value}
+          onChange={setValue}
+        />
+      );
+    }
+    render(<Long />);
+    fireEvent.click(screen.getByRole('combobox', { name: 'Duração' }));
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('option', { name: '99 horas' }),
+    ).toBeInTheDocument();
+    const typed = within(dialog).getByRole('textbox', {
+      name: 'Digitar duração',
+    });
+    fireEvent.change(typed, { target: { value: '4530' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(screen.getByRole('combobox', { name: 'Duração' })).toHaveTextContent(
+      '45 h 30 min',
+    );
+  });
   it('converte durações entre minutos e HH:mm', () => {
+    expect(minutesToDuration(6000, 99)).toBe('99:59');
+    expect(minutesToDuration(1815, 99)).toBe('30:15');
+    expect(durationMinutes('30:15')).toBe(1815);
     expect(durationMinutes('01:30')).toBe(90);
-    expect(durationMinutes('25:00')).toBeNull();
+    // Durações podem passar de 24 h (audiolivros); minutos e formato não.
+    expect(durationMinutes('25:00')).toBe(1500);
+    expect(durationMinutes('25:60')).toBeNull();
+    expect(durationMinutes('1:30')).toBeNull();
     expect(minutesToDuration(45)).toBe('00:45');
     expect(minutesToDuration(1440)).toBe('23:59');
     expect(formatDuration('00:45')).toBe('45 min');

@@ -11,9 +11,13 @@ import { Icon } from './Icon';
 import { useAnchoredPopover } from './useAnchoredPopover';
 import {
   currentTime,
+  DURATION_MAX_HOURS,
+  durationHours,
   formatDuration,
   hours,
+  isDurationValue,
   isTimeValue,
+  parseDurationText,
   maskTimeText,
   minutes,
   parseTimeText,
@@ -32,6 +36,8 @@ interface Props {
    * sem o atalho “Agora” e sem aceitar 00:00. O valor continua "HH:mm".
    */
   mode?: 'time' | 'duration';
+  /** Só no modo `duration`: maior número de horas (padrão 23, até 99). */
+  maxHours?: number;
 }
 type Column = 'hour' | 'minute';
 const pageStep = 5;
@@ -53,8 +59,7 @@ const modeText = {
     dialog: 'Selecionar duração',
     close: 'Fechar seletor de duração',
     typed: 'Digitar duração',
-    invalid:
-      'Informe uma duração válida no formato HH:mm (00:01 a 23:59), como 01:30.',
+    invalid: 'Informe uma duração válida no formato HH:mm, como 01:30.',
     required: 'Escolha uma duração maior que zero.',
   },
 } as const;
@@ -71,9 +76,14 @@ export function CustomTimePicker({
   disabled = false,
   describedBy,
   mode = 'time',
+  maxHours = DURATION_MAX_HOURS,
 }: Props) {
   const texts = modeText[mode];
   const duration = mode === 'duration';
+  // Duração aceita horas acima de 23 (ex.: audiolivros); horário, não.
+  const valid = (candidate: string) =>
+    duration ? isDurationValue(candidate, maxHours) : isTimeValue(candidate);
+  const hourList = duration ? durationHours(maxHours) : hours;
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const hideDialog = useCallback(() => {
@@ -90,7 +100,7 @@ export function CustomTimePicker({
     beforeClose: hideDialog,
   });
   const initial = () =>
-    isTimeValue(value) ? value : duration ? '00:30' : currentTime();
+    valid(value) ? value : duration ? '00:30' : currentTime();
   const [draft, setDraft] = useState(initial);
   const [focusColumn, setFocusColumn] = useState<Column>('hour');
   const [text, setText] = useState(value);
@@ -121,7 +131,7 @@ export function CustomTimePicker({
     popover.show();
   }
   function commit(next: string) {
-    if (next && !isTimeValue(next)) {
+    if (next && !valid(next)) {
       setError(texts.invalid);
       return;
     }
@@ -134,7 +144,9 @@ export function CustomTimePicker({
     close();
   }
   function applyText() {
-    const parsed = parseTimeText(text);
+    const parsed = duration
+      ? parseDurationText(text, maxHours)
+      : parseTimeText(text);
     if (!text.trim()) commit('');
     else if (parsed === null) setError(texts.invalid);
     else commit(parsed);
@@ -144,7 +156,7 @@ export function CustomTimePicker({
     setError('');
   }
   function columnKey(column: Column, event: KeyboardEvent<HTMLDivElement>) {
-    const list = column === 'hour' ? hours : minutes;
+    const list = column === 'hour' ? hourList : minutes;
     const index = list.indexOf(column === 'hour' ? hour : minute);
     const last = list.length - 1;
     const target: Record<string, number> = {
@@ -249,9 +261,9 @@ export function CustomTimePicker({
       ?.focus({ preventScroll: true });
     focusOnOpen.current = false;
   }, [popover.open, focusColumn, draft]);
-  const shown = isTimeValue(value) ? value : '';
+  const shown = valid(value) ? value : '';
   const columns: { key: Column; title: string; list: string[] }[] = [
-    { key: 'hour', title: 'Hora', list: hours },
+    { key: 'hour', title: 'Hora', list: hourList },
     { key: 'minute', title: 'Min', list: minutes },
   ];
   return (
