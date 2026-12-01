@@ -1,8 +1,8 @@
 /**
  * Formato do livro. Ausente equivale a `print` (registros anteriores à v10).
- * Em `audio`, `totalPages` e `ReadingEntry.pages` guardam **minutos** (duração
- * total e minutos ouvidos); nos demais formatos, páginas. Os nomes dos campos
- * foram mantidos para preservar os registros existentes.
+ * `totalPages` e `ReadingEntry.pages` guardam a quantidade na unidade de
+ * progresso do livro (`BookUnit`): páginas, capítulos ou minutos. Os nomes
+ * dos campos foram mantidos para preservar os registros existentes.
  */
 export type BookFormat = 'print' | 'ebook' | 'audio';
 export const bookFormats: readonly BookFormat[] = ['print', 'ebook', 'audio'];
@@ -11,13 +11,27 @@ export const bookFormatLabels: Record<BookFormat, string> = {
   ebook: 'E-book',
   audio: 'Audiolivro',
 };
+/**
+ * Unidade de progresso escolhida pelo leitor. Ausente: minutos no audiolivro,
+ * páginas nos demais formatos. Capítulos valem para qualquer formato.
+ */
+export type BookUnit = 'pages' | 'chapters' | 'minutes';
+export const bookUnitLabels: Record<BookUnit, string> = {
+  pages: 'Páginas',
+  chapters: 'Capítulos',
+  minutes: 'Minutos',
+};
 export interface Book {
   id: string;
   title: string;
-  /** Páginas ou, em audiolivros, minutos de duração. */
+  /** Total na unidade de progresso (páginas, capítulos ou minutos). */
   totalPages: number;
   author?: string;
   format?: BookFormat;
+  /** Gravada só quando difere do padrão do formato. */
+  unit?: BookUnit;
+  /** Versão, tradução ou edição (ex.: NTLH). */
+  edition?: string;
   /** Capa obtida pela busca de metadados (HTTPS). */
   coverUrl?: string;
   /** Anotações e aprendizados do leitor. */
@@ -27,7 +41,7 @@ export interface ReadingEntry {
   id: string;
   bookId: string;
   date: string;
-  /** Páginas lidas ou, em audiolivros, minutos ouvidos. */
+  /** Quantidade na unidade do livro: páginas, capítulos ou minutos. */
   pages: number;
 }
 

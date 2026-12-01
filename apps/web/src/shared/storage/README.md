@@ -195,12 +195,15 @@ apaga registros: XP, Radar e classe são projeções filtradas pelos pilares ati
 
 A v10 acrescenta somente campos opcionais ao pilar Conhecimento:
 `records.studySessions` (sessões de estudo: `id`, `date`, `kind`, `subject`,
-`minutes` de 1 a 1.440 e `notes` opcional) e, em cada livro, `author`, `format`
-(`print`, `ebook` ou `audio`; ausente = físico), `coverUrl` (HTTPS) e `notes`
-(até 2.000 caracteres, sem texto vazio). Em audiolivros, `totalPages` e
-`readings[].pages` guardam **minutos**; os nomes dos campos foram mantidos para
-preservar os registros existentes. Um livro com leituras não troca entre
-audiolivro e páginas. A v9 é válida sem alteração: a migração apenas valida os
+`minutes` de 1 a 1.440 e `notes` opcional) e, em cada livro, `author`, `edition`
+(versão ou edição, até 100 caracteres), `format` (`print`, `ebook` ou `audio`;
+ausente = físico), `unit` (`pages`, `chapters` ou `minutes`), `coverUrl` (HTTPS)
+e `notes` (até 2.000 caracteres, sem texto vazio). `unit` ausente significa
+minutos no audiolivro e páginas nos demais; `pages` exige formato não áudio e
+`minutes` exige audiolivro, enquanto `chapters` vale para qualquer formato.
+`totalPages` e `readings[].pages` guardam a quantidade nessa unidade; os nomes
+dos campos foram mantidos para preservar os registros existentes. Um livro com
+leituras não troca de unidade. A v9 é válida sem alteração: a migração apenas valida os
 dados e troca o envelope; a abertura não regrava e a primeira ação grava a v10.
 Uma versão anterior do app vê a v10 como desconhecida e não grava por cima das
 sessões, capas e anotações.

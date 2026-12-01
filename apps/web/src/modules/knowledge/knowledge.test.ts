@@ -5,6 +5,7 @@ import type { RecordCommand } from '../records/types';
 import { projectEffortActivities, recordReward } from '../records/progression';
 import { assertPillarCommand } from '../records/pillarModules';
 import { indexActivities } from '../statistics/aggregation';
+import { voiceContext } from '../voice-commands/commands';
 import { bookPace, formatMinutes, readingStats } from './calculations';
 import {
   BOOK_SEARCH_UNAVAILABLE,
@@ -184,7 +185,7 @@ describe('Livros: formato, metadados e anotações', () => {
         type: 'saveBook',
         value: { id: 'a', title: 'Sapiens', totalPages: 600 },
       }),
-    ).toThrow('não pode trocar entre audiolivro e páginas');
+    ).toThrow('não pode trocar a unidade de progresso');
     // Físico ↔ e-book mantém a unidade (páginas): permitido.
     records = apply(records, {
       type: 'saveBook',
@@ -215,6 +216,100 @@ describe('Livros: formato, metadados e anotações', () => {
       weeklyMinutes: 105,
       monthlyMinutes: 105,
     });
+  });
+  it('registra por capítulos em qualquer formato, com versão, sem misturar com páginas', () => {
+    let records = apply(emptyRecords(), {
+      type: 'saveBook',
+      value: {
+        id: 'biblia',
+        title: 'Bíblia Sagrada',
+        totalPages: 1189,
+        unit: 'chapters',
+        edition: 'NTLH',
+        format: 'ebook',
+      },
+    });
+    records = apply(records, {
+      type: 'saveReading',
+      value: { id: 'c1', bookId: 'biblia', pages: 3, date: today },
+    });
+    expect(() =>
+      apply(records, {
+        type: 'saveReading',
+        value: { id: 'c2', bookId: 'biblia', pages: 1187, date: today },
+      }),
+    ).toThrow('A leitura ultrapassa o total de capítulos do livro.');
+    expect(() =>
+      apply(records, {
+        type: 'saveBook',
+        value: { id: 'biblia', title: 'Bíblia Sagrada', totalPages: 2 },
+      }),
+    ).toThrow('não pode trocar a unidade de progresso');
+    expect(() =>
+      apply(records, {
+        type: 'saveBook',
+        value: {
+          id: 'biblia',
+          title: 'Bíblia Sagrada',
+          totalPages: 2,
+          unit: 'chapters',
+        },
+      }),
+    ).toThrow('O total do livro não pode ser menor que os capítulos já lidos.');
+    // Audiolivro também pode usar capítulos.
+    records = apply(records, {
+      type: 'saveBook',
+      value: {
+        id: 'a',
+        title: 'Áudio',
+        totalPages: 20,
+        format: 'audio',
+        unit: 'chapters',
+      },
+    });
+    // Unidade incompatível com o formato é recusada.
+    for (const value of [
+      { id: 'x', title: 'X', totalPages: 10, unit: 'minutes' as const },
+      {
+        id: 'y',
+        title: 'Y',
+        totalPages: 10,
+        format: 'audio' as const,
+        unit: 'pages' as const,
+      },
+    ])
+      expect(() => apply(records, { type: 'saveBook', value })).toThrow(
+        'Escolha uma unidade de progresso válida',
+      );
+    expect(
+      isLifeRecords({
+        ...records,
+        books: [{ ...records.books[0]!, edition: ' ' }],
+        readings: [],
+      }),
+    ).toBe(false);
+    expect(readingStats(records.books, records.readings, today)).toMatchObject({
+      weekly: 0,
+      weeklyChapters: 3,
+      monthlyChapters: 3,
+      weeklyMinutes: 0,
+    });
+    expect(bookPace(records.books[0]!, records.readings, today).perDay).toBe(
+      3 / 14,
+    );
+    const day = indexActivities(records).get(today)!;
+    expect(day.pillars.Conhecimento.details).toEqual([
+      'Leitura: Bíblia Sagrada · 3 capítulos',
+    ]);
+    expect(day.pillars.Conhecimento.intensity).toBe(3);
+    // Comando por voz registra páginas: só oferece livros em páginas.
+    records = apply(records, {
+      type: 'saveBook',
+      value: { id: 'p', title: 'Papel', totalPages: 100 },
+    });
+    expect(voiceContext(records, today).books.map((book) => book.id)).toEqual([
+      'p',
+    ]);
   });
   it('calcula ritmo de 14 dias e previsão de término', () => {
     let records = apply(emptyRecords(), {

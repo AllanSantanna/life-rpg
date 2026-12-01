@@ -6,16 +6,24 @@ import { Actions, DateField, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand } from '../records/types';
 import { BookCover } from './BookCover';
 import { BookSearch } from './BookSearch';
-import { bookProgress, bookUnit, bookUnitKind } from './calculations';
+import {
+  bookProgress,
+  bookUnit,
+  bookUnitKind,
+  bookUnitsFor,
+  defaultBookUnit,
+} from './calculations';
 import {
   bookFormatLabels,
   bookFormats,
+  bookUnitLabels,
   KNOWLEDGE_NOTES_MAX,
   STUDY_MINUTES_MAX,
   studyKindLabels,
   studyKinds,
   type Book,
   type BookFormat,
+  type BookUnit,
   type ReadingEntry,
   type StudyKind,
   type StudySession,
@@ -26,6 +34,24 @@ function optional(data: FormData, name: string) {
   const value = formText(data, name);
   return value ? value : undefined;
 }
+
+const totalLabels: Record<BookUnit, string> = {
+  pages: 'Total de páginas',
+  chapters: 'Total de capítulos',
+  minutes: 'Duração total (minutos)',
+};
+const amountLabels: Record<BookUnit, string> = {
+  pages: 'Páginas lidas neste registro',
+  chapters: 'Capítulos lidos neste registro',
+  minutes: 'Minutos ouvidos neste registro',
+};
+const amountHints: Record<BookUnit, string> = {
+  pages: 'Informe as páginas lidas nesta sessão, não a página atual do livro.',
+  chapters:
+    'Informe os capítulos lidos nesta sessão, não o capítulo atual do livro.',
+  minutes:
+    'Informe os minutos ouvidos nesta sessão, não a posição atual do audiolivro.',
+};
 
 /**
  * Formulários de livro e leitura compartilhados pela página Conhecimento e
@@ -52,7 +78,14 @@ export function BookForm({
   const [format, setFormat] = useState<BookFormat>(book?.format ?? 'print');
   const [total, setTotal] = useState(book ? String(book.totalPages) : '');
   const [coverUrl, setCoverUrl] = useState(book?.coverUrl ?? '');
-  const audio = format === 'audio';
+  const [unit, setUnit] = useState<BookUnit>(
+    book ? bookUnitKind(book) : 'pages',
+  );
+  function chooseFormat(next: BookFormat) {
+    setFormat(next);
+    // Mantém capítulos; troca páginas ↔ minutos junto com o formato.
+    if (!bookUnitsFor(next).includes(unit)) setUnit(defaultBookUnit(next));
+  }
   return (
     <RecordForm
       title={book ? 'Editar livro' : 'Cadastrar livro'}
@@ -64,10 +97,13 @@ export function BookForm({
           totalPages: formNumber(data, 'totalPages'),
         };
         const chosenAuthor = optional(data, 'author');
+        const edition = optional(data, 'edition');
         const chosenCover = optional(data, 'coverUrl');
         const notes = optional(data, 'notes');
         if (chosenAuthor) value.author = chosenAuthor;
         if (format !== 'print') value.format = format;
+        if (unit !== defaultBookUnit(format)) value.unit = unit;
+        if (edition) value.edition = edition;
         if (chosenCover) value.coverUrl = chosenCover;
         if (notes) value.notes = notes;
         const error = run({ type: 'saveBook', value });
@@ -80,7 +116,7 @@ export function BookForm({
         onPick={(result) => {
           setTitle(result.title);
           setAuthor(result.author ?? '');
-          if (result.pages && !audio) setTotal(String(result.pages));
+          if (result.pages && unit === 'pages') setTotal(String(result.pages));
           setCoverUrl(result.coverUrl ?? '');
         }}
       />
@@ -116,18 +152,37 @@ export function BookForm({
           onChange={(event) => setAuthor(event.target.value)}
         />
       </Field>
+      <Field label="Versão ou edição (opcional)">
+        <input
+          name="edition"
+          maxLength={100}
+          placeholder="Ex.: NTLH, 2ª edição"
+          defaultValue={book?.edition}
+        />
+      </Field>
       <Field label="Formato">
         <CustomSelect
           label="Formato"
           value={format}
-          onChange={setFormat}
+          onChange={chooseFormat}
           options={bookFormats.map((item) => ({
             value: item,
             label: bookFormatLabels[item],
           }))}
         />
       </Field>
-      <Field label={audio ? 'Duração total (minutos)' : 'Total de páginas'}>
+      <Field label="Registrar progresso por">
+        <CustomSelect
+          label="Registrar progresso por"
+          value={unit}
+          onChange={setUnit}
+          options={bookUnitsFor(format).map((item) => ({
+            value: item,
+            label: bookUnitLabels[item],
+          }))}
+        />
+      </Field>
+      <Field label={totalLabels[unit]}>
         <input
           name="totalPages"
           type="number"
@@ -139,9 +194,15 @@ export function BookForm({
           onChange={(event) => setTotal(event.target.value)}
         />
       </Field>
-      {audio && (
+      {unit === 'minutes' && (
         <p className="record-hint">
           Converta a duração em minutos: 10 h 30 min = 630 minutos.
+        </p>
+      )}
+      {unit === 'chapters' && (
+        <p className="record-hint">
+          Informe o total de capítulos do que você vai ler. Ex.: a Bíblia de 66
+          livros tem 1.189 capítulos.
         </p>
       )}
       <Field label="Anotações e aprendizados (opcional)">
@@ -198,7 +259,7 @@ export function ReadingForm({
     single ??
     books.find((item) => item.id === chosenId) ??
     (books[0] as Book | undefined);
-  const minutes = selected ? bookUnitKind(selected) === 'minutes' : false;
+  const kind = selected ? bookUnitKind(selected) : 'pages';
   const unit = selected ? bookUnit(selected) : (['página', 'páginas'] as const);
   const remaining =
     selected && !reading ? bookProgress(selected, readings).remaining : null;
@@ -241,13 +302,7 @@ export function ReadingForm({
           />
         </Field>
       )}
-      <Field
-        label={
-          minutes
-            ? 'Minutos ouvidos neste registro'
-            : 'Páginas lidas neste registro'
-        }
-      >
+      <Field label={amountLabels[kind]}>
         <input
           name="pages"
           type="number"
@@ -259,9 +314,7 @@ export function ReadingForm({
       </Field>
       <DateField today={today} value={reading?.date ?? defaultDate} />
       <p className="record-hint">
-        {minutes
-          ? 'Informe os minutos ouvidos nesta sessão, não a posição atual do audiolivro.'
-          : 'Informe as páginas lidas nesta sessão, não a página atual do livro.'}
+        {amountHints[kind]}
         {remaining !== null &&
           ` Restam ${plural(remaining, unit[0], unit[1])}.`}
       </p>

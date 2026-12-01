@@ -41,7 +41,7 @@ futura continua recusado:
 | Perfil e preferências    | `profile` (inclui gênero), `character` (avatar e classe), `preferences` do Radar e de missões        |
 | Finanças e investimentos | Movimentações, investimentos, operações, contas, transferências, avaliações, cotações observadas     |
 | Treinos                  | Registros diários, `advancedWorkouts` (exercícios, fichas, sessões, rotação, apelidos de importação) |
-| Descanso e Conhecimento  | Sono e meta; livros (autor, formato, capa, anotações), leituras e sessões de estudo                  |
+| Descanso e Conhecimento  | Sono e meta; livros (autor, versão, formato, unidade, capa, anotações), leituras e sessões de estudo |
 | Quests e histórico       | `goals` (itens e atualizações), `missionEvents` e campos legados normalizados                        |
 | Modulação                | `modules` (pilares desativados nas Configurações)                                                    |
 

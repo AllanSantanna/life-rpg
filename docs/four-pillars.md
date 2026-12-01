@@ -32,22 +32,24 @@ pilares não dependem dessas integrações.
   pessoal entre 1–24 horas. Alterá-la recalcula consistência e XP das noites salvas,
   sem acumular recompensas. A data fica fixa na edição; para trocar de data,
   remova o registro incorreto e cadastre o dia correto.
-- **Conhecimento:** o livro tem título e total obrigatórios; autor, formato
-  (físico, e-book ou audiolivro), capa e anotações são opcionais. A busca de
-  dados (Google Books, com Open Library como reserva) só preenche o formulário;
-  nada é salvo sem confirmação. Em audiolivros o total e as leituras são
-  **minutos**; um livro com leituras não troca entre audiolivro e páginas.
-  Leituras somam páginas (ou minutos) de sessões; edição substitui uma sessão e
-  exclusão remove sua contribuição. Progresso nunca excede o total. Diminuir o
-  total abaixo do já lido é bloqueado. Concluir um livro registra o restante
-  hoje, mantendo a entrada no histórico; editar/excluir essa leitura
-  corrige/desfaz a conclusão. Livros finalizados ficam na biblioteca. Livros em
-  andamento mostram o ritmo médio dos últimos 14 dias e a previsão de término
-  nesse ritmo. **Sessões de estudo** registram tipo (idioma, curso, estudo,
-  podcast, artigo, vídeo-aula, outro), assunto, minutos (1 a 1.440), data e
-  anotações. Páginas dos últimos 7 dias e do mês excluem audiolivros; “Estudo e
-  áudio” soma os minutos de audiolivros e sessões. A Quest automática de páginas
-  também ignora audiolivros.
+- **Conhecimento:** o livro tem título e total obrigatórios; autor, versão ou
+  edição (ex.: NTLH), formato (físico, e-book ou audiolivro), capa e anotações
+  são opcionais. A busca de dados (Google Books, com Open Library como reserva)
+  só preenche o formulário; nada é salvo sem confirmação. O leitor escolhe a
+  **unidade de progresso**: páginas ou capítulos no físico e no e-book; minutos
+  ou capítulos no audiolivro. O total e as leituras ficam nessa unidade, e um
+  livro com leituras não troca de unidade. Leituras somam a quantidade de cada
+  sessão; edição substitui uma sessão e exclusão remove sua contribuição.
+  Progresso nunca excede o total. Diminuir o total abaixo do já lido é
+  bloqueado. Concluir um livro registra o restante hoje, mantendo a entrada no
+  histórico; editar/excluir essa leitura corrige/desfaz a conclusão. Livros
+  finalizados ficam na biblioteca. Livros em andamento mostram o ritmo médio dos
+  últimos 14 dias e a previsão de término nesse ritmo. **Sessões de estudo**
+  registram tipo (idioma, curso, estudo, podcast, artigo, vídeo-aula, outro),
+  assunto, minutos (1 a 1.440), data e anotações. Os indicadores não misturam
+  unidades: páginas e capítulos dos últimos 7 dias aparecem separados, e
+  “Estudo e áudio” soma os minutos de audiolivros e sessões. A Quest automática
+  de páginas e o Comando por voz consideram apenas livros medidos em páginas.
 
 Datas são civis no fuso local do navegador; os cálculos de intervalos usam dias
 inteiros para não depender de horário de verão. Formulários bloqueiam datas futuras.

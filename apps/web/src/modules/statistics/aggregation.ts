@@ -5,6 +5,8 @@ import { isInitialPosition } from '../finances/initialPosition';
 import { isDate, inLastDays, shiftDate } from '../records/dates';
 import type { LifeRecords } from '../records/types';
 import { studyKindLabels } from '../knowledge/types';
+import { bookUnitKind } from '../knowledge/calculations';
+import { plural } from '../../shared/lib/plural';
 import type {
   ActivityDay,
   ActivityIndex,
@@ -164,20 +166,20 @@ export function indexActivities(records: LifeRecords): ActivityIndex {
     );
   }
   const pages = new Map<string, number>();
+  const chapters = new Map<string, number>();
   const minutes = new Map<string, number>();
   for (const entry of records.readings) {
     const book = records.books.find((item) => item.id === entry.bookId);
     const title = book?.title ?? 'Livro indisponível';
-    const audio = book?.format === 'audio';
-    add(
-      entry.date,
-      'Conhecimento',
-      audio
-        ? `Audiolivro: ${title} · ${entry.pages} min`
-        : `Leitura: ${title} · ${entry.pages} páginas`,
-      0,
-    );
-    const totals = audio ? minutes : pages;
+    const unit = book ? bookUnitKind(book) : 'pages';
+    const prefix = book?.format === 'audio' ? 'Audiolivro' : 'Leitura';
+    const amount = {
+      pages: `${entry.pages} páginas`,
+      chapters: plural(entry.pages, 'capítulo', 'capítulos'),
+      minutes: `${entry.pages} min`,
+    }[unit];
+    add(entry.date, 'Conhecimento', `${prefix}: ${title} · ${amount}`, 0);
+    const totals = { pages, chapters, minutes }[unit];
     totals.set(entry.date, (totals.get(entry.date) ?? 0) + entry.pages);
   }
   for (const session of records.studySessions ?? []) {
@@ -196,11 +198,18 @@ export function indexActivities(records: LifeRecords): ActivityIndex {
     total <= 0 ? 0 : total < 10 ? 1 : total < 20 ? 2 : total < 40 ? 3 : 4;
   const minuteLevel = (total: number): Intensity =>
     total <= 0 ? 0 : total < 15 ? 1 : total < 30 ? 2 : total < 60 ? 3 : 4;
-  for (const date of new Set([...pages.keys(), ...minutes.keys()])) {
+  const chapterLevel = (total: number): Intensity =>
+    total <= 0 ? 0 : total < 2 ? 1 : total < 3 ? 2 : total < 5 ? 3 : 4;
+  for (const date of new Set([
+    ...pages.keys(),
+    ...chapters.keys(),
+    ...minutes.keys(),
+  ])) {
     const day = days.get(date);
     if (day)
       day.pillars.Conhecimento.intensity = Math.max(
         pageLevel(pages.get(date) ?? 0),
+        chapterLevel(chapters.get(date) ?? 0),
         minuteLevel(minutes.get(date) ?? 0),
       ) as Intensity;
   }

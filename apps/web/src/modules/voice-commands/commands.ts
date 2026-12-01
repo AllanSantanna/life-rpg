@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORY } from '../finances/categories';
-import { bookProgress } from '../knowledge/calculations';
+import { bookProgress, bookUnitKind } from '../knowledge/calculations';
 import type { LifeRecords, RecordCommand } from '../records/types';
 import { displayDate } from '../../shared/dates/calendar';
 import type {
@@ -24,15 +24,19 @@ export function voiceContext(
   ];
   return {
     today,
-    books: records.books.map((book) => {
-      const progress = bookProgress(book, records.readings);
-      return {
-        id: book.id,
-        title: book.title,
-        remaining: progress.remaining,
-        completed: progress.completed,
-      };
-    }),
+    // O comando por voz registra páginas: livros em capítulos ou minutos
+    // ficam de fora para não gravar a quantidade na unidade errada.
+    books: records.books
+      .filter((book) => bookUnitKind(book) === 'pages')
+      .map((book) => {
+        const progress = bookProgress(book, records.readings);
+        return {
+          id: book.id,
+          title: book.title,
+          remaining: progress.remaining,
+          completed: progress.completed,
+        };
+      }),
     categories: { income: byKind('income'), expense: byKind('expense') },
     sleep: records.sleep,
     workouts: records.workouts,

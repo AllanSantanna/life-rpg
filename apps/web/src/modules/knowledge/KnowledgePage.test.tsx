@@ -193,4 +193,52 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       screen.getByText('Estudo e áudio · 7 dias').nextSibling,
     ).toHaveTextContent('2 h 20 min');
   });
+  it('cadastra a Bíblia NTLH por capítulos e registra a leitura em capítulos', () => {
+    open();
+    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    type(form, 'Título do livro', 'Bíblia Sagrada');
+    type(form, 'Versão ou edição (opcional)', 'NTLH');
+    selectOption(within(form).getByLabelText('Formato'), 'E-book');
+    selectOption(
+      within(form).getByLabelText('Registrar progresso por'),
+      'Capítulos',
+    );
+    type(form, 'Total de capítulos', '1189');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(stored().records.books[0]).toEqual(
+      expect.objectContaining({
+        title: 'Bíblia Sagrada',
+        edition: 'NTLH',
+        format: 'ebook',
+        unit: 'chapters',
+        totalPages: 1189,
+      }),
+    );
+    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    expect(form).toHaveTextContent('Restam 1189 capítulos.');
+    type(form, 'Capítulos lidos neste registro', '3');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    const row = within(
+      screen.getByRole('region', { name: 'Livros em andamento' }),
+    );
+    expect(row.getByText('NTLH · E-book')).toBeInTheDocument();
+    expect(
+      row.getByText(/3 \/ 1189 capítulos · 1186 restantes/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Capítulos · últimos 7 dias').nextSibling,
+    ).toHaveTextContent('3');
+    expect(
+      screen.getByText('Páginas · últimos 7 dias').nextSibling,
+    ).toHaveTextContent('0');
+    expect(
+      within(
+        screen.getByRole('region', { name: 'Histórico de leitura' }),
+      ).getByText(/3 capítulos/),
+    ).toBeInTheDocument();
+  });
 });

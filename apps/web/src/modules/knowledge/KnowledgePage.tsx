@@ -27,9 +27,13 @@ function rate(value: number) {
   });
 }
 
-/** Autor e formato, quando informados. */
+/** Autor, versão e formato, quando informados. */
 function identity(book: Book) {
-  return [book.author, book.format ? bookFormatLabels[book.format] : null]
+  return [
+    book.author,
+    book.edition,
+    book.format ? bookFormatLabels[book.format] : null,
+  ]
     .filter(Boolean)
     .join(' · ');
 }
@@ -68,7 +72,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
       <Summary
         values={[
           { label: 'Páginas · últimos 7 dias', value: stats.weekly },
-          { label: 'Páginas · mês atual', value: stats.monthly },
+          { label: 'Capítulos · últimos 7 dias', value: stats.weeklyChapters },
           {
             label: 'Estudo e áudio · 7 dias',
             value: formatMinutes(stats.weeklyMinutes),
@@ -257,8 +261,9 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
       >
         <h2>Histórico de leitura</h2>
         <p className="record-hint">
-          Concluir um livro registra as páginas restantes na data de hoje.
-          Corrija essa entrada para ajustar ou desfazer a conclusão.
+          Concluir um livro registra o que falta (páginas, capítulos ou minutos)
+          na data de hoje. Corrija essa entrada para ajustar ou desfazer a
+          conclusão.
         </p>
         <ul className="record-list">
           {[...records.readings]

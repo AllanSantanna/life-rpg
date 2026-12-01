@@ -21,10 +21,15 @@ import { resolveWithdrawalCost } from '../finances/withdrawalCost';
 import { isMonth, removeBudget, setBudget } from '../finances/budget';
 import { isScheduled, occurrenceMovementId } from '../finances/recurrence';
 import { shiftDate } from './dates';
-import { bookProgress, bookUnitKind } from '../knowledge/calculations';
+import {
+  bookProgress,
+  bookUnitKind,
+  bookUnitsFor,
+} from '../knowledge/calculations';
 import { isCoverUrl } from '../knowledge/bookSearch';
 import {
   bookFormats,
+  type BookFormat,
   KNOWLEDGE_NOTES_MAX,
   STUDY_MINUTES_MAX,
   studyKinds,
@@ -544,6 +549,12 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
         (item.author === undefined || text(item.author)) &&
         (item.format === undefined ||
           bookFormats.some((format) => format === item.format)) &&
+        (item.unit === undefined ||
+          bookUnitsFor(item.format as BookFormat | undefined).some(
+            (unit) => unit === item.unit,
+          )) &&
+        (item.edition === undefined ||
+          (text(item.edition) && item.edition.length <= 100)) &&
         (item.coverUrl === undefined || isCoverUrl(item.coverUrl)) &&
         optionalNotes(item.notes),
     )
@@ -1175,13 +1186,22 @@ export function applyRecordCommand(
         !previous ||
           pages === 0 ||
           bookUnitKind(previous) === bookUnitKind(command.value),
-        'Um livro com leituras registradas não pode trocar entre audiolivro e páginas. Cadastre o outro formato como um novo livro.',
+        'Um livro com leituras registradas não pode trocar a unidade de progresso (páginas, capítulos ou minutos). Cadastre-o novamente na outra unidade.',
+      );
+      assert(
+        command.value.unit === undefined ||
+          bookUnitsFor(command.value.format).includes(command.value.unit),
+        'Escolha uma unidade de progresso válida para o formato do livro.',
       );
       assert(
         command.value.totalPages >= pages,
-        bookUnitKind(command.value) === 'minutes'
-          ? 'A duração do audiolivro não pode ser menor que os minutos já ouvidos.'
-          : 'O total do livro não pode ser menor que as páginas já lidas.',
+        {
+          pages: 'O total do livro não pode ser menor que as páginas já lidas.',
+          chapters:
+            'O total do livro não pode ser menor que os capítulos já lidos.',
+          minutes:
+            'A duração do audiolivro não pode ser menor que os minutos já ouvidos.',
+        }[bookUnitKind(command.value)],
       );
       next = { ...records, books: upsert(records.books, command.value, 'id') };
       break;
@@ -1207,9 +1227,11 @@ export function applyRecordCommand(
         .reduce((sum, item) => sum + item.pages, 0);
       assert(
         otherPages + command.value.pages <= book.totalPages,
-        bookUnitKind(book) === 'minutes'
-          ? 'O registro ultrapassa a duração do audiolivro.'
-          : 'A leitura ultrapassa o total de páginas do livro.',
+        {
+          pages: 'A leitura ultrapassa o total de páginas do livro.',
+          chapters: 'A leitura ultrapassa o total de capítulos do livro.',
+          minutes: 'O registro ultrapassa a duração do audiolivro.',
+        }[bookUnitKind(book)],
       );
       next = {
         ...records,

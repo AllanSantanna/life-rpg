@@ -1,15 +1,34 @@
-import type { Book, ReadingEntry, StudySession } from './types';
+import type {
+  Book,
+  BookFormat,
+  BookUnit,
+  ReadingEntry,
+  StudySession,
+} from './types';
 import { daysBetween, inLastDays, shiftDate } from '../records/dates';
 
-/** Audiolivros medem progresso em minutos; os demais formatos, em páginas. */
-export function bookUnitKind(book: Pick<Book, 'format'>): 'pages' | 'minutes' {
-  return book.format === 'audio' ? 'minutes' : 'pages';
+/** Unidade padrão do formato: minutos no audiolivro, páginas nos demais. */
+export function defaultBookUnit(format: BookFormat | undefined): BookUnit {
+  return format === 'audio' ? 'minutes' : 'pages';
 }
+/** Unidades que o leitor pode escolher em cada formato. */
+export function bookUnitsFor(format: BookFormat | undefined): BookUnit[] {
+  return format === 'audio' ? ['minutes', 'chapters'] : ['pages', 'chapters'];
+}
+/** Unidade de progresso efetiva do livro. */
+export function bookUnitKind(book: Pick<Book, 'format' | 'unit'>): BookUnit {
+  return book.unit ?? defaultBookUnit(book.format);
+}
+const unitNames: Record<BookUnit, [string, string]> = {
+  pages: ['página', 'páginas'],
+  chapters: ['capítulo', 'capítulos'],
+  minutes: ['minuto', 'minutos'],
+};
 /** Rótulos da unidade do livro: singular e plural. */
-export function bookUnit(book: Pick<Book, 'format'>): [string, string] {
-  return bookUnitKind(book) === 'minutes'
-    ? ['minuto', 'minutos']
-    : ['página', 'páginas'];
+export function bookUnit(
+  book: Pick<Book, 'format' | 'unit'>,
+): [string, string] {
+  return unitNames[bookUnitKind(book)];
 }
 export function bookProgress(book: Book, readings: readonly ReadingEntry[]) {
   const pages = readings
@@ -54,9 +73,9 @@ function sumWhere(
   return readings.filter(include).reduce((sum, entry) => sum + entry.pages, 0);
 }
 /**
- * Indicadores do pilar. Páginas excluem audiolivros (medidos em minutos);
- * `weeklyMinutes`/`monthlyMinutes` somam minutos ouvidos de audiolivros e
- * sessões de estudo.
+ * Indicadores do pilar, separados pela unidade de cada livro: páginas e
+ * capítulos não se misturam; `weeklyMinutes`/`monthlyMinutes` somam minutos
+ * ouvidos de audiolivros e sessões de estudo.
  */
 export function readingStats(
   books: readonly Book[],
@@ -64,26 +83,27 @@ export function readingStats(
   today: string,
   sessions: readonly StudySession[] = [],
 ) {
-  const audio = new Set(
-    books
-      .filter((book) => bookUnitKind(book) === 'minutes')
-      .map((book) => book.id),
-  );
-  const paged = (entry: ReadingEntry) => !audio.has(entry.bookId);
+  const units = new Map(books.map((book) => [book.id, bookUnitKind(book)]));
+  // Leituras de livro ausente contam como páginas (padrão anterior).
+  const unitOf = (entry: ReadingEntry) => units.get(entry.bookId) ?? 'pages';
   const weekly = (date: string) => inLastDays(date, today, 7);
   const monthly = (date: string) =>
     date.startsWith(today.slice(0, 7)) && date <= today;
+  const sum = (unit: BookUnit, window: (date: string) => boolean) =>
+    sumWhere(readings, (e) => unitOf(e) === unit && window(e.date));
   const minutes = (window: (date: string) => boolean) =>
-    sumWhere(readings, (e) => audio.has(e.bookId) && window(e.date)) +
+    sum('minutes', window) +
     sessions
       .filter((session) => window(session.date))
-      .reduce((sum, session) => sum + session.minutes, 0);
+      .reduce((total, session) => total + session.minutes, 0);
   return {
-    total: sumWhere(readings, paged),
-    weekly: sumWhere(readings, (e) => paged(e) && weekly(e.date)),
-    monthly: sumWhere(readings, (e) => paged(e) && monthly(e.date)),
+    total: sum('pages', () => true),
+    weekly: sum('pages', weekly),
+    monthly: sum('pages', monthly),
     completed: books.filter((book) => bookProgress(book, readings).completed)
       .length,
+    weeklyChapters: sum('chapters', weekly),
+    monthlyChapters: sum('chapters', monthly),
     weeklyMinutes: minutes(weekly),
     monthlyMinutes: minutes(monthly),
   };
