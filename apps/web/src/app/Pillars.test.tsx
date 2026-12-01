@@ -1,4 +1,4 @@
-import { historyAction } from '../test/knowledge';
+import { knowledgeForm, historyAction } from '../test/knowledge';
 import { selectDate, selectOption } from '../test/selectOption';
 import { expandSection } from '../test/disclosure';
 import {
@@ -238,21 +238,21 @@ describe('Fluxos reais dos quatro pilares', () => {
   });
   it('cadastra vários livros, impede excesso de leitura e preserva livros finalizados após recarga', () => {
     const app = open('/conhecimento');
-    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    let form = knowledgeForm('Cadastrar livro');
     input(form, 'Título do livro', 'Minha jornada');
     input(form, 'Total de páginas', '100');
     click(form, 'Adicionar livro');
-    form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    form = knowledgeForm('Cadastrar livro');
     input(form, 'Título do livro', 'Próximo livro');
     input(form, 'Total de páginas', '50');
     click(form, 'Adicionar livro');
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     input(form, 'Páginas lidas neste registro', '30');
     click(form, 'Adicionar leitura');
     expect(
       screen.getByRole('progressbar', { name: 'Leitura de Minha jornada' }),
     ).toHaveAttribute('aria-valuenow', '30');
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     input(form, 'Páginas lidas neste registro', '71');
     click(form, 'Adicionar leitura');
     expect(within(form).getByRole('alert')).toHaveTextContent('ultrapassa');

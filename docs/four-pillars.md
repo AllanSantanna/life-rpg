@@ -62,6 +62,10 @@ pilares não dependem dessas integrações.
   unidades: páginas e capítulos dos últimos 7 dias aparecem separados, e
   “Estudo e áudio” soma os minutos de audiolivros e sessões. A Quest automática
   de páginas e o Comando por voz consideram apenas livros medidos em páginas.
+  Nenhum formulário fica aberto na página: no topo, **Registrar leitura**
+  (livros e audiolivros; sem livros, **Adicionar livro**), **Sessão de
+  estudo** e **Novo livro** abrem o formulário numa janela (`FormDialog`), e
+  “Editar” no histórico abre a mesma janela já na correção.
   Cada registro do pilar (livro adicionado, leitura, conclusão, sessão,
   importação, exclusão) mostra uma **confirmação visual** depois da gravação
   confirmada, com o dado real (título, quantidade, progresso) e destaque no

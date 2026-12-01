@@ -29,3 +29,19 @@ export function historyAction(
     screen.getByRole('menuitem', { name: new RegExp(`^${action} ${escaped}`) }),
   );
 }
+
+const openers = {
+  'Cadastrar livro': /^(Novo livro|Adicionar livro)$/,
+  'Registrar leitura': /^Registrar leitura$/,
+  'Registrar sessão de estudo': /^Sessão de estudo$/,
+} as const;
+/**
+ * Formulário de Conhecimento: os formulários abrem em janela pelos botões do
+ * topo da página. Devolve o formulário já aberto ou o abre pelo botão.
+ */
+export function knowledgeForm(name: keyof typeof openers) {
+  const open = screen.queryByRole('form', { name });
+  if (open) return open;
+  fireEvent.click(screen.getByRole('button', { name: openers[name] }));
+  return screen.getByRole('form', { name });
+}

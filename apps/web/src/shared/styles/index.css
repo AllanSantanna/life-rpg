@@ -5970,3 +5970,17 @@ input.custom-date-picker__validation {
 .knowledge-timeline__more {
   margin-top: var(--space-4);
 }
+
+/* Conhecimento: ações de registro no topo; os formulários abrem em janela. */
+.knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.knowledge-actions .filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-foreground);
+}

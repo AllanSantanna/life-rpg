@@ -15,7 +15,11 @@ import {
 import { emptyRecords } from '../records/types';
 import { selectOption, selectTime } from '../../test/selectOption';
 import { expandSection } from '../../test/disclosure';
-import { historyAction, knowledgeHistory } from '../../test/knowledge';
+import {
+  knowledgeForm,
+  historyAction,
+  knowledgeHistory,
+} from '../../test/knowledge';
 
 afterEach(() => {
   cleanup();
@@ -35,7 +39,7 @@ function type(form: HTMLElement, label: string, value: string) {
 describe('Conhecimento: sessões, metadados e audiolivros', () => {
   it('registra, corrige e exclui uma sessão de estudo', () => {
     open();
-    let form = screen.getByRole('form', { name: 'Registrar sessão de estudo' });
+    let form = knowledgeForm('Registrar sessão de estudo');
     selectOption(within(form).getByLabelText('Tipo de estudo'), 'Curso');
     type(form, 'Assunto', 'Python');
     // Sem duração: o formulário recusa e explica.
@@ -88,9 +92,11 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     );
     // Duração zero é recusada no próprio seletor.
     selectTime(within(form).getByLabelText('Duração da sessão'), '00:00');
-    expect(screen.getByRole('dialog')).toHaveTextContent(
-      'Escolha uma duração maior que zero.',
-    );
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Selecionar duração: Duração da sessão',
+      }),
+    ).toHaveTextContent('Escolha uma duração maior que zero.');
     fireEvent.click(
       screen.getByRole('button', { name: 'Fechar seletor de duração' }),
     );
@@ -139,7 +145,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     );
     vi.stubGlobal('fetch', fetcher);
     open();
-    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    const form = knowledgeForm('Cadastrar livro');
     const title = within(form).getByRole('combobox', {
       name: 'Título do livro',
     });
@@ -187,7 +193,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       vi.fn(() => Promise.reject(new TypeError('offline'))),
     );
     open();
-    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    const form = knowledgeForm('Cadastrar livro');
     fireEvent.change(
       within(form).getByRole('combobox', { name: 'Título do livro' }),
       { target: { value: 'qualquer' } },
@@ -208,7 +214,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
 
   it('audiolivro registra minutos e mostra ritmo e previsão', () => {
     open();
-    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    let form = knowledgeForm('Cadastrar livro');
     type(form, 'Título do livro', 'Sapiens');
     selectOption(within(form).getByLabelText('Formato'), 'Audiolivro');
     // Sem duração: o formulário pede o tempo em vez de um número genérico.
@@ -237,7 +243,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       format: 'audio',
       totalPages: 600,
     });
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     // A pessoa informa onde parou; o app calcula quanto ouviu.
     expect(form).toHaveTextContent('Você estava em 0 min de 10 h.');
     selectTime(within(form).getByLabelText('Parei em'), '02:20');
@@ -266,7 +272,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       screen.getByText('Estudo e áudio · 7 dias').nextSibling,
     ).toHaveTextContent('2 h 20 min');
     // Segunda sessão: posição antes da atual e além do fim são recusadas.
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     expect(form).toHaveTextContent('Você estava em 2 h 20 min de 10 h.');
     selectTime(within(form).getByLabelText('Parei em'), '01:00');
     fireEvent.click(
@@ -314,9 +320,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(within(form).getByLabelText('Parei em')).toHaveTextContent(
       '3 h 5 min',
     );
-    fireEvent.click(
-      within(form).getByRole('button', { name: 'Cancelar edição' }),
-    );
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }));
     // Sessão anterior: começa em 0 e termina em 2 h 20 min, como no histórico.
     historyAction('Sapiens, 2 h 20 min ouvidos', 'Editar');
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
@@ -336,7 +340,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
   });
   it('cadastra a Bíblia NTLH por capítulos e registra a leitura em capítulos', () => {
     open();
-    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    let form = knowledgeForm('Cadastrar livro');
     type(form, 'Título do livro', 'Bíblia Sagrada');
     type(form, 'Versão ou edição (opcional)', 'NTLH');
     selectOption(within(form).getByLabelText('Formato'), 'E-book');
@@ -357,7 +361,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
         totalPages: 1189,
       }),
     );
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     expect(form).toHaveTextContent('Restam 1189 capítulos.');
     type(form, 'Capítulos lidos neste registro', '3');
     fireEvent.click(
@@ -491,7 +495,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
   });
   it('registra a leitura de hoje com um toque em Lendo agora e permite desfazer', async () => {
     open();
-    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    const form = knowledgeForm('Cadastrar livro');
     type(form, 'Título do livro', 'Bíblia Sagrada');
     selectOption(
       within(form).getByLabelText('Registrar progresso por'),
@@ -574,7 +578,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
   });
   it('confirma visualmente cadastro, leitura, conclusão, sessão e importação', async () => {
     open();
-    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    let form = knowledgeForm('Cadastrar livro');
     type(form, 'Título do livro', 'Curto');
     type(form, 'Total de páginas', '20');
     fireEvent.click(
@@ -584,7 +588,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(
       screen.getByText('“Curto” está em Lendo agora.'),
     ).toBeInTheDocument();
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     type(form, 'Páginas lidas neste registro', '5');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar leitura' }),
@@ -597,7 +601,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(
       screen.getByText('Parabéns, você terminou “Curto”.'),
     ).toBeInTheDocument();
-    form = screen.getByRole('form', { name: 'Registrar sessão de estudo' });
+    form = knowledgeForm('Registrar sessão de estudo');
     type(form, 'Assunto', 'Inglês');
     selectTime(within(form).getByLabelText('Duração da sessão'), '00:30');
     fireEvent.click(
@@ -630,7 +634,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
 
   it('edita o livro numa tela própria e volta com a confirmação', async () => {
     open();
-    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    const form = knowledgeForm('Cadastrar livro');
     type(form, 'Título do livro', 'Rascunho');
     type(form, 'Total de páginas', '100');
     fireEvent.click(
@@ -681,7 +685,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       ['Terminado', '10'],
       ['Pela edição', '50'],
     ]) {
-      const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+      const form = knowledgeForm('Cadastrar livro');
       type(form, 'Título do livro', title!);
       type(form, 'Total de páginas', total!);
       fireEvent.click(
@@ -734,5 +738,60 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(await screen.findByText('Livro removido')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/conhecimento');
     expect(stored().records.books).toEqual([]);
+  });
+  it('abre os formulários em janela pelos botões do topo, inclusive para audiolivro', () => {
+    open();
+    // Nada aberto sem motivo: sem livros, o botão principal é cadastrar.
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Registrar leitura' }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar livro' }));
+    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    expect(form.closest('dialog')).toHaveAttribute(
+      'aria-label',
+      'Cadastrar livro',
+    );
+    type(form, 'Título do livro', 'Papel');
+    type(form, 'Total de páginas', '100');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(screen.queryByRole('form')).toBeNull();
+    form = knowledgeForm('Cadastrar livro');
+    type(form, 'Título do livro', 'Sapiens');
+    selectOption(within(form).getByLabelText('Formato'), 'Audiolivro');
+    selectTime(
+      within(form).getByLabelText('Duração total do audiolivro'),
+      '10:00',
+    );
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    // “Registrar leitura” serve para livros e audiolivros.
+    form = knowledgeForm('Registrar leitura');
+    expect(
+      within(form).getByLabelText('Páginas lidas neste registro'),
+    ).toBeInTheDocument();
+    selectOption(within(form).getByLabelText('Livro da leitura'), 'Sapiens');
+    selectTime(within(form).getByLabelText('Parei em'), '01:00');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    expect(stored().records.readings).toEqual([
+      expect.objectContaining({ pages: 60 }),
+    ]);
+    // Corrigir pelo histórico abre a janela já no livro da leitura.
+    form = knowledgeForm('Registrar leitura');
+    expect(within(form).getByLabelText('Livro da leitura')).toHaveTextContent(
+      'Papel',
+    );
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }));
+    historyAction('Sapiens, 1 h ouvidos', 'Editar');
+    form = screen.getByRole('form', { name: 'Corrigir leitura' });
+    expect(within(form).getByLabelText('Livro da leitura')).toHaveTextContent(
+      'Sapiens',
+    );
+    expect(within(form).getByLabelText('Parei em')).toHaveTextContent('1 h');
   });
 });

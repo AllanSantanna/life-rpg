@@ -4,6 +4,9 @@ import { bookRemovalDetail } from './feedback';
 import { FeedbackToast } from '../../shared/components/FeedbackToast';
 import { newId } from '../records/form';
 import { useState } from 'react';
+import { ActionButton } from '../../shared/components/ActionButton';
+import { FormDialog } from '../../shared/components/FormDialog';
+import { Icon } from '../../shared/components/Icon';
 import type { RecordPageProps } from '../records/types';
 import { Empty, Summary } from '../records/RecordUI';
 import { BookForm, ReadingForm, StudySessionForm } from './KnowledgeForms';
@@ -46,6 +49,18 @@ function identity(book: Book) {
     .join(' · ');
 }
 
+/** Formulário aberto na janela: novo registro ou correção (`id`). */
+type KnowledgeFormState =
+  | { type: 'reading'; id?: string; bookId?: string }
+  | { type: 'session'; id?: string }
+  | { type: 'book' };
+function formTitle(form: KnowledgeFormState) {
+  if (form.type === 'book') return 'Cadastrar livro';
+  if (form.type === 'reading')
+    return form.id ? 'Corrigir leitura' : 'Registrar leitura';
+  return form.id ? 'Corrigir sessão de estudo' : 'Registrar sessão de estudo';
+}
+
 export function KnowledgePage({
   records,
   today,
@@ -56,9 +71,9 @@ export function KnowledgePage({
   /** Abre a tela de edição do livro (`/conhecimento/livro/<id>`). */
   onEditBook?: (id: string) => void;
 }) {
-  const [readingId, setReadingId] = useState<string | null>(null);
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [revision, setRevision] = useState(0);
+  // Formulários abrem numa janela, sob demanda (nada fica aberto na página).
+  const [form, setForm] = useState<KnowledgeFormState | null>(null);
+  const close = () => setForm(null);
   // Confirmação visual de cada registro, depois da gravação confirmada.
   const { run, toast, dismiss, highlight } = useKnowledgeCommands({
     records,
@@ -66,31 +81,23 @@ export function KnowledgePage({
     ...(whenSaved ? { whenSaved } : {}),
   });
   const sessions = records.studySessions ?? [];
-  const reading = records.readings.find((item) => item.id === readingId);
-  const session = sessions.find((item) => item.id === sessionId);
+  const reading =
+    form?.type === 'reading' && form.id
+      ? records.readings.find((item) => item.id === form.id)
+      : undefined;
+  const session =
+    form?.type === 'session' && form.id
+      ? sessions.find((item) => item.id === form.id)
+      : undefined;
+  const inProgress = records.books.filter(
+    (item) => !bookProgress(item, records.readings).completed,
+  );
   const stats = readingStats(records.books, records.readings, today, sessions);
   const booksYears = booksPerYear(
     records.books,
     records.readings,
     records.pastReads ?? [],
   );
-  /** Abre a correção no formulário do topo e leva a pessoa até ele. */
-  function editIn(select: (id: string) => void, id: string, formName: string) {
-    select(id);
-    requestAnimationFrame(() => {
-      const form = document.querySelector<HTMLFormElement>(
-        `form[aria-label="${formName}"]`,
-      );
-      form?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      form
-        ?.querySelector<HTMLElement>('input:not([type="hidden"]), button')
-        ?.focus({ preventScroll: true });
-    });
-  }
-  const saved = (clear: () => void) => () => {
-    clear();
-    setRevision((value) => value + 1);
-  };
   function paceText(item: Book) {
     const pace = bookPace(item, records.readings, today);
     const [one, many] = bookUnit(item);
@@ -242,35 +249,83 @@ export function KnowledgePage({
           { label: 'Livros concluídos', value: stats.completed },
         ]}
       />
-      {bookSection(false)}
-      <div className="record-columns">
-        {/* Só cadastro: a edição abre a tela própria do livro. */}
-        <BookForm
-          key={`book:${revision}`}
-          run={run}
-          onSaved={saved(() => undefined)}
-        />
-        {records.books.length > 0 && (
-          <ReadingForm
-            key={`reading:${readingId}:${revision}`}
-            books={records.books}
-            readings={records.readings}
-            reading={reading}
-            today={today}
-            run={run}
-            onSaved={saved(() => setReadingId(null))}
-            onCancel={reading ? () => setReadingId(null) : undefined}
-          />
+      <div
+        className="knowledge-actions"
+        role="group"
+        aria-label="Registrar em Conhecimento"
+      >
+        {records.books.length > 0 ? (
+          <ActionButton
+            icon="book"
+            onClick={() => setForm({ type: 'reading' })}
+          >
+            Registrar leitura
+          </ActionButton>
+        ) : (
+          <ActionButton icon="plus" onClick={() => setForm({ type: 'book' })}>
+            Adicionar livro
+          </ActionButton>
         )}
-        <StudySessionForm
-          key={`session:${sessionId}:${revision}`}
-          session={session}
-          today={today}
-          run={run}
-          onSaved={saved(() => setSessionId(null))}
-          onCancel={session ? () => setSessionId(null) : undefined}
-        />
+        <button
+          type="button"
+          className="filter-button"
+          onClick={() => setForm({ type: 'session' })}
+        >
+          <Icon name="clock" size={16} />
+          Sessão de estudo
+        </button>
+        {records.books.length > 0 && (
+          <button
+            type="button"
+            className="filter-button"
+            onClick={() => setForm({ type: 'book' })}
+          >
+            <Icon name="plus" size={16} />
+            Novo livro
+          </button>
+        )}
       </div>
+      {bookSection(false)}
+      {form && (
+        // Chave por formulário: trocar de “novo” para “corrigir” recomeça o
+        // estado (livro escolhido, posição, duração) em vez de reaproveitá-lo.
+        <FormDialog
+          key={`${form.type}:${'id' in form ? (form.id ?? 'novo') : 'novo'}`}
+          title={formTitle(form)}
+          onClose={close}
+        >
+          {form.type === 'book' && (
+            <BookForm
+              run={run}
+              onSaved={close}
+              onCancel={close}
+              cancelLabel="Cancelar"
+            />
+          )}
+          {form.type === 'reading' && (
+            <ReadingForm
+              books={records.books}
+              readings={records.readings}
+              reading={reading}
+              defaultBookId={form.bookId ?? inProgress[0]?.id}
+              today={today}
+              run={run}
+              onSaved={close}
+              onCancel={close}
+              cancelLabel="Cancelar"
+            />
+          )}
+          {form.type === 'session' && (
+            <StudySessionForm
+              session={session}
+              today={today}
+              run={run}
+              onSaved={close}
+              onCancel={close}
+            />
+          )}
+        </FormDialog>
+      )}
       <FeedbackToast toast={toast} onDismiss={dismiss} />
       {bookSection(true)}
       {booksYears.length > 0 && (
@@ -288,7 +343,7 @@ export function KnowledgePage({
         run={run}
         highlight={highlight}
       />
-      {/* Histórico único, recolhido; editar rola até o formulário no topo. */}
+      {/* Histórico único, recolhido; editar abre a janela de correção. */}
       <KnowledgeTimeline
         books={records.books}
         readings={records.readings}
@@ -296,10 +351,8 @@ export function KnowledgePage({
         today={today}
         highlight={highlight}
         run={run}
-        onEditReading={(id) => editIn(setReadingId, id, 'Corrigir leitura')}
-        onEditSession={(id) =>
-          editIn(setSessionId, id, 'Corrigir sessão de estudo')
-        }
+        onEditReading={(id) => setForm({ type: 'reading', id })}
+        onEditSession={(id) => setForm({ type: 'session', id })}
       />
     </div>
   );

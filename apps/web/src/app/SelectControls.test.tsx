@@ -1,4 +1,4 @@
-import { historyAction } from '../test/knowledge';
+import { knowledgeForm, historyAction } from '../test/knowledge';
 import {
   cardAction,
   financeTab,
@@ -175,7 +175,7 @@ describe('Seletores customizados nos módulos do aplicativo', () => {
     window.history.replaceState(null, '', '/conhecimento');
     const app = render(<App />);
     expect(document.querySelector('select')).toBeNull();
-    let form = screen.getByRole('form', { name: 'Registrar leitura' });
+    let form = knowledgeForm('Registrar leitura');
     expect(
       within(form).getByRole('combobox', { name: 'Livro da leitura' }),
     ).toHaveTextContent('O começo');
@@ -186,7 +186,7 @@ describe('Seletores customizados nos módulos do aplicativo', () => {
       bookId: 'b',
       pages: 5,
     });
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     expect(
       within(form).getByRole('combobox', { name: 'Livro da leitura' }),
     ).toHaveTextContent('O começo');
