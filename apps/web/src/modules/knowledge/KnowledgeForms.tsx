@@ -207,10 +207,12 @@ export function BookForm({
           <input
             name="totalPages"
             type="number"
+            inputMode="numeric"
             min="1"
             max="1000000"
             step="1"
             required
+            placeholder={unit === 'chapters' ? 'Ex.: 1189' : 'Ex.: 320'}
             value={total}
             onChange={(event) => setTotal(event.target.value)}
           />
@@ -370,9 +372,11 @@ export function ReadingForm({
           <input
             name="pages"
             type="number"
+            inputMode="numeric"
             min="1"
             step="1"
             required
+            placeholder={kind === 'chapters' ? 'Ex.: 3' : 'Ex.: 20'}
             defaultValue={reading?.pages ?? defaultPages}
           />
         )}
