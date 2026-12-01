@@ -21,7 +21,8 @@ import {
   readingStats,
 } from './calculations';
 import { BooksPerYearChart } from './BooksPerYearChart';
-import { ProgressBar } from '../../shared/components/ProgressBar';
+import { BookProgress } from './BookProgress';
+import { QuickAddButtons } from './QuickAddButtons';
 import { plural } from '../../shared/lib/plural';
 import { BookCover } from './BookCover';
 import { PastReads } from './PastReads';
@@ -125,7 +126,11 @@ export function KnowledgePage({
                   <div>
                     <strong>{item.title}</strong>
                     {identity(item) && <p>{identity(item)}</p>}
-                    <p>
+                    <BookProgress
+                      label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
+                      value={progress.pages}
+                      max={item.totalPages}
+                    >
                       {audio
                         ? `${formatMinutes(progress.pages)} / ${formatMinutes(item.totalPages)}`
                         : plural(
@@ -139,33 +144,17 @@ export function KnowledgePage({
                         ? `${formatMinutes(progress.remaining)} restantes`
                         : `${progress.remaining} restantes`}{' '}
                       · {progress.percent}%
-                    </p>
-                    <ProgressBar
-                      label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
-                      value={progress.pages}
-                      max={item.totalPages}
-                    />
+                    </BookProgress>
                     {!completed && (
                       <p className="book-row__pace">{paceText(item)}</p>
                     )}
                     {!completed && (
-                      <div
-                        className="book-row__quick"
-                        role="group"
-                        aria-label={`Registrar hoje em ${item.title}`}
-                      >
-                        {quickSteps(item, progress.remaining).map((step) => (
-                          <button
-                            key={step}
-                            type="button"
-                            className="filter-button"
-                            aria-label={`Registrar ${plural(step, one, many)} hoje em ${item.title}`}
-                            onClick={() => quickAdd(item, step)}
-                          >
-                            +{step} {step === 1 ? one : many}
-                          </button>
-                        ))}
-                      </div>
+                      <QuickAddButtons
+                        title={item.title}
+                        steps={quickSteps(item, progress.remaining)}
+                        unit={[one, many]}
+                        onAdd={(step) => quickAdd(item, step)}
+                      />
                     )}
                     {item.notes && (
                       <details className="book-row__notes">
@@ -226,7 +215,7 @@ export function KnowledgePage({
   }
   /** Registro de um toque: a quantidade com a data de hoje. */
   function quickAdd(item: Book, amount: number) {
-    run({
+    return !run({
       type: 'saveReading',
       value: { id: newId(), bookId: item.id, pages: amount, date: today },
     });

@@ -80,7 +80,7 @@ export function describeKnowledgeCommand(
               title: `+${plural(command.value.pages, one, many)} em ${quoted(target.title)}`,
               detail: `${after}/${target.totalPages} ${many} · ${percent}%`,
             },
-            highlight: target.id,
+            // Sem realce da linha: a barra do livro anima o avanço.
             undo: { type: 'deleteReading', id: command.value.id },
           };
     }

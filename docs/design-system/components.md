@@ -160,8 +160,12 @@ de Treinos e na personalização de Estatísticas. Não crie outro estilo de swi
   com mouse ou foco e tem “Fechar aviso”. Um aviso por vez. Anuncie sucesso só
   depois de `whenSaved()`. Erros de campo continuam no `RecordForm`; revisões e
   operações maiores continuam no `StatusDialog`. Usado em Conhecimento, com o
-  destaque `data-highlighted` (fundo e barra na cor do pilar por 2,4 s) no item
-  criado ou alterado. As Ações rápidas mantêm o aviso próprio junto ao botão.
+  destaque `data-highlighted` (contorno neutro que se apaga em 1,6 s, sem pintar
+  a linha) no item criado ou alterado. Avanços de leitura não usam esse
+  destaque: a resposta aparece onde a ação aconteceu (`QuickAddButtons`: a
+  quantidade sobe a partir do botão; `BookProgress`: a barra cresce na cor do
+  pilar com um brilho e o texto pulsa). Com movimento reduzido, só opacidade e
+  largura mudam. As Ações rápidas mantêm o aviso próprio junto ao botão.
 - [StatusDialog](../../apps/web/src/shared/components/StatusDialog.tsx): diálogo
   modal compartilhado para **revisar** uma operação antes de executá-la
   (`tone="review"`, ícone `clipboard`) e **confirmar** que ela foi concluída
