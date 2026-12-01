@@ -13,6 +13,7 @@ Use a [arquitetura atual](../architecture/README.md), o
 - [ ] Tokens novos têm origem/finalidade documentada; não existem cores ou medidas isoladas desnecessárias.
 - [ ] Ações equivalentes têm dimensões, ícones, alinhamento e estados consistentes.
 - [ ] Campos, cartões, navegação e gráficos preservam os padrões do seu contexto.
+- [ ] Nenhum campo de data, mês, ano, horário ou duração usa campo numérico; todos seguem [Qual controle usar](../design-system/components.md#qual-controle-usar).
 - [ ] O layout foi inspecionado em celular/desktop ou a limitação visual está explícita.
 - [ ] Rótulos, teclado, foco, erros, vazio e carregamento estão corretos.
 - [ ] Comandos/projeções continuam nos módulos certos; compartilhados não gravam estado de domínio.

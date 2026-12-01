@@ -13,6 +13,7 @@ e [catálogo visual](../design-system/components.md).
 - [ ] Os espaçamentos usam tokens/escala existentes, sem ajustes arbitrários.
 - [ ] As cores usam tokens ou as classes contextuais já existentes.
 - [ ] Campos, rótulos, seletores e calendários seguem os controles compartilhados.
+- [ ] Cada campo novo segue a tabela [Qual controle usar](../design-system/components.md#qual-controle-usar): datas, anos, horários e durações usam os seletores oficiais; quantidades usam `inputMode`.
 - [ ] Os cartões têm proporções e hierarquia coerentes com a tela correspondente.
 - [ ] O layout funciona no celular e desktop, inclusive com texto longo e zoom.
 - [ ] Teclado, foco, rótulos e movimento reduzido foram preservados.
