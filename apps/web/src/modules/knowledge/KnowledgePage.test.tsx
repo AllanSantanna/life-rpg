@@ -283,11 +283,21 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(
       stored().records.readings.map((entry: { pages: number }) => entry.pages),
     ).toEqual([140, 45]);
+    // No histórico de leitura, o audiolivro aparece em tempo e onde parou.
+    const history = within(expandSection('Histórico de leitura'));
+    expect(
+      history.getByText(
+        /Audiolivro · 2 h 20 min ouvidos · parou em 2 h 20 min/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      history.getByText(/Audiolivro · 45 min ouvidos · parou em 3 h 5 min/),
+    ).toBeInTheDocument();
     // Correção: a posição mostrada é onde a leitura terminou.
     fireEvent.click(
-      within(expandSection('Histórico de leitura')).getAllByRole('button', {
-        name: /Editar leitura de Sapiens/,
-      })[0]!,
+      history.getByRole('button', {
+        name: /Editar leitura de Sapiens, .*45 min ouvidos/,
+      }),
     );
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
     expect(within(form).getByLabelText('Parei em')).toHaveTextContent(

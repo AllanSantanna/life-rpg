@@ -219,3 +219,29 @@ export function listenedFromPosition(
   ).pages;
   return { before, listened: position - before };
 }
+
+/**
+ * Posição acumulada ao fim de cada leitura (por livro, em ordem de data e
+ * ID): no audiolivro, é o ponto em que o ouvinte parou naquela sessão.
+ */
+export function readingEndPositions(readings: readonly ReadingEntry[]) {
+  const ends = new Map<string, number>();
+  const totals = new Map<string, number>();
+  for (const entry of [...readings].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
+  )) {
+    const total = (totals.get(entry.bookId) ?? 0) + entry.pages;
+    totals.set(entry.bookId, total);
+    ends.set(entry.id, total);
+  }
+  return ends;
+}
+/** Quantidade de uma leitura no texto da unidade: “2 h 20 min”, “3 capítulos”. */
+export function readingAmount(
+  book: Pick<Book, 'format' | 'unit'> | undefined,
+  amount: number,
+) {
+  if (book && bookUnitKind(book) === 'minutes') return formatMinutes(amount);
+  const [one, many] = book ? bookUnit(book) : ['página', 'páginas'];
+  return `${amount} ${amount === 1 ? one : many}`;
+}

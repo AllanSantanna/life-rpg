@@ -13,6 +13,8 @@ import {
   formatMinutes,
   listenedFromPosition,
   quickSteps,
+  readingAmount,
+  readingEndPositions,
   readingStats,
 } from './calculations';
 import {
@@ -341,6 +343,16 @@ describe('Livros: formato, metadados e anotações', () => {
       listened: 100,
     });
     expect(listenedFromPosition(book, readings, 120).listened).toBe(-30);
+    // Posição ao fim de cada sessão, por livro e em ordem de data.
+    const ends = readingEndPositions([
+      { id: 'b', bookId: 'a', pages: 45, date: '2026-11-12' },
+      { id: 'a', bookId: 'a', pages: 140, date: '2026-11-10' },
+      { id: 'c', bookId: 'z', pages: 7, date: '2026-11-11' },
+    ]);
+    expect(Object.fromEntries(ends)).toEqual({ a: 140, b: 185, c: 7 });
+    expect(readingAmount(book, 140)).toBe('2 h 20 min');
+    expect(readingAmount({ unit: 'chapters' }, 1)).toBe('1 capítulo');
+    expect(readingAmount(undefined, 12)).toBe('12 páginas');
   });
   it('calcula ritmo de 14 dias e previsão de término', () => {
     let records = apply(emptyRecords(), {

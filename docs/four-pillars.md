@@ -42,7 +42,10 @@ pilares não dependem dessas integrações.
   (“Parei em”): o app calcula o tempo ouvido como a posição menos o que já
   estava registrado, mostra o resultado antes de salvar e recusa posição
   anterior à atual ou além do fim. Na correção, a posição exibida é onde
-  aquela leitura terminou; a quantidade gravada continua em minutos. O total e as leituras ficam nessa unidade, e um
+  aquela leitura terminou; a quantidade gravada continua em minutos.
+  No Histórico de leitura, as sessões de audiolivro aparecem junto das demais
+  leituras, com o tempo ouvido e a posição em que pararam (“Audiolivro · 45 min
+  ouvidos · parou em 3 h 5 min”); os avisos de confirmação também usam tempo. O total e as leituras ficam nessa unidade, e um
   livro com leituras não troca de unidade. Leituras somam a quantidade de cada
   sessão; edição substitui uma sessão e exclusão remove sua contribuição.
   Progresso nunca excede o total. Diminuir o total abaixo do já lido é

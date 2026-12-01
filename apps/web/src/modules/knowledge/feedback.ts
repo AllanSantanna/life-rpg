@@ -1,7 +1,12 @@
 import type { ToastContent } from '../../shared/hooks/useToast';
 import { plural } from '../../shared/lib/plural';
 import type { LifeRecords, RecordCommand } from '../records/types';
-import { bookProgress, bookUnit, formatMinutes } from './calculations';
+import {
+  bookProgress,
+  bookUnitKind,
+  formatMinutes,
+  readingAmount,
+} from './calculations';
 import { studyKindLabels } from './types';
 
 /** Confirmação de um comando do pilar, calculada antes de aplicá-lo. */
@@ -51,8 +56,13 @@ export function describeKnowledgeCommand(
       );
       const before = bookProgress(target, records.readings).pages;
       const after = before - (previous?.pages ?? 0) + command.value.pages;
-      const [one, many] = bookUnit(target);
       const percent = Math.round((after / target.totalPages) * 100);
+      const amount = (value: number) => readingAmount(target, value);
+      // “10/300 páginas” ou, no audiolivro, “2 h 20 min de 10 h”.
+      const progress =
+        bookUnitKind(target) === 'minutes'
+          ? `${formatMinutes(after)} de ${formatMinutes(target.totalPages)}`
+          : `${after}/${amount(target.totalPages)}`;
       if (after === target.totalPages && before !== target.totalPages)
         return {
           content: {
@@ -70,15 +80,15 @@ export function describeKnowledgeCommand(
             content: {
               tone: 'success',
               title: 'Leitura corrigida',
-              detail: `${quoted(target.title)} · ${after}/${target.totalPages} ${many} (${percent}%)`,
+              detail: `${quoted(target.title)} · ${progress} (${percent}%)`,
             },
             highlight: target.id,
           }
         : {
             content: {
               tone: 'success',
-              title: `+${plural(command.value.pages, one, many)} em ${quoted(target.title)}`,
-              detail: `${after}/${target.totalPages} ${many} · ${percent}%`,
+              title: `+${amount(command.value.pages)} em ${quoted(target.title)}`,
+              detail: `${progress} · ${percent}%`,
             },
             // Sem realce da linha: a barra do livro anima o avanço.
             undo: { type: 'deleteReading', id: command.value.id },

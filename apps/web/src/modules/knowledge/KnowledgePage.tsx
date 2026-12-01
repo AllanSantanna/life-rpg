@@ -18,6 +18,8 @@ import {
   booksPerYear,
   PACE_WINDOW_DAYS,
   quickSteps,
+  readingAmount,
+  readingEndPositions,
   readingStats,
 } from './calculations';
 import { BooksPerYearChart } from './BooksPerYearChart';
@@ -74,10 +76,7 @@ export function KnowledgePage({
     records.readings,
     records.pastReads ?? [],
   );
-  const unitOf = (id: string) => {
-    const found = records.books.find((item) => item.id === id);
-    return found ? bookUnit(found) : (['página', 'páginas'] as const);
-  };
+  const endPositions = readingEndPositions(records.readings);
   const saved = (clear: () => void) => () => {
     clear();
     setRevision((value) => value + 1);
@@ -343,17 +342,25 @@ export function KnowledgePage({
           {[...records.readings]
             .sort((a, b) => b.date.localeCompare(a.date))
             .map((item) => {
-              const title = records.books.find(
+              const target = records.books.find(
                 (book) => book.id === item.bookId,
-              )?.title;
-              const [one, many] = unitOf(item.bookId);
-              const amount = plural(item.pages, one, many);
+              );
+              const title = target?.title;
+              const audio = !!target && bookUnitKind(target) === 'minutes';
+              // Audiolivro: tempo ouvido e onde parou, como no registro.
+              const amount = audio
+                ? `${readingAmount(target, item.pages)} ouvidos`
+                : readingAmount(target, item.pages);
+              const stoppedAt = audio ? endPositions.get(item.id) : undefined;
               return (
                 <li key={item.id}>
                   <div>
                     <strong>{title}</strong>
                     <p>
-                      {displayDate(item.date)} · {amount}
+                      {displayDate(item.date)}
+                      {audio && ' · Audiolivro'} · {amount}
+                      {stoppedAt !== undefined &&
+                        ` · parou em ${formatMinutes(stoppedAt)}`}
                     </p>
                   </div>
                   <div className="record-actions">
