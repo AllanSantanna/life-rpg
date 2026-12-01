@@ -11,6 +11,7 @@ import { Icon } from './Icon';
 import { useAnchoredPopover } from './useAnchoredPopover';
 import {
   currentTime,
+  formatDuration,
   hours,
   isTimeValue,
   maskTimeText,
@@ -26,13 +27,42 @@ interface Props {
   required?: boolean;
   disabled?: boolean;
   describedBy?: string;
+  /**
+   * `duration`: quanto tempo (até 23 h 59 min), exibido como “1 h 30 min”,
+   * sem o atalho “Agora” e sem aceitar 00:00. O valor continua "HH:mm".
+   */
+  mode?: 'time' | 'duration';
 }
 type Column = 'hour' | 'minute';
 const pageStep = 5;
 /** Altura aproximada do painel completo; abaixo disso, o campo sobe antes de abrir. */
 const panelHeight = 440;
 
-/** Seletor de horário de 24 horas no padrão visual do CustomDatePicker. */
+/** Textos de cada modo do seletor. */
+const modeText = {
+  time: {
+    empty: 'Não informado',
+    dialog: 'Selecionar horário',
+    close: 'Fechar seletor de horário',
+    typed: 'Digitar horário',
+    invalid: 'Informe um horário válido no formato HH:mm (00:00 a 23:59).',
+    required: 'Escolha um horário.',
+  },
+  duration: {
+    empty: 'Selecionar duração',
+    dialog: 'Selecionar duração',
+    close: 'Fechar seletor de duração',
+    typed: 'Digitar duração',
+    invalid:
+      'Informe uma duração válida no formato HH:mm (00:01 a 23:59), como 01:30.',
+    required: 'Escolha uma duração maior que zero.',
+  },
+} as const;
+
+/**
+ * Seletor de horário de 24 horas no padrão visual do CustomDatePicker. No
+ * modo `duration`, o mesmo controle escolhe quanto tempo algo durou.
+ */
 export function CustomTimePicker({
   label,
   value,
@@ -40,7 +70,10 @@ export function CustomTimePicker({
   required = false,
   disabled = false,
   describedBy,
+  mode = 'time',
 }: Props) {
+  const texts = modeText[mode];
+  const duration = mode === 'duration';
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const hideDialog = useCallback(() => {
@@ -56,7 +89,8 @@ export function CustomTimePicker({
     maximumHeight: 480,
     beforeClose: hideDialog,
   });
-  const initial = () => (isTimeValue(value) ? value : currentTime());
+  const initial = () =>
+    isTimeValue(value) ? value : duration ? '00:30' : currentTime();
   const [draft, setDraft] = useState(initial);
   const [focusColumn, setFocusColumn] = useState<Column>('hour');
   const [text, setText] = useState(value);
@@ -88,11 +122,11 @@ export function CustomTimePicker({
   }
   function commit(next: string) {
     if (next && !isTimeValue(next)) {
-      setError('Informe um horário válido no formato HH:mm (00:00 a 23:59).');
+      setError(texts.invalid);
       return;
     }
-    if (!next && required) {
-      setError('Escolha um horário.');
+    if ((!next && required) || (duration && next === '00:00')) {
+      setError(texts.required);
       return;
     }
     setError('');
@@ -102,8 +136,7 @@ export function CustomTimePicker({
   function applyText() {
     const parsed = parseTimeText(text);
     if (!text.trim()) commit('');
-    else if (parsed === null)
-      setError('Informe um horário válido no formato HH:mm (00:00 a 23:59).');
+    else if (parsed === null) setError(texts.invalid);
     else commit(parsed);
   }
   function pick(column: Column, unit: string) {
@@ -254,7 +287,7 @@ export function CustomTimePicker({
               : 'custom-date-picker__placeholder'
           }
         >
-          {shown || 'Não informado'}
+          {(duration ? formatDuration(shown) : shown) || texts.empty}
         </span>
         <Icon name="chevron" size={14} className="custom-select__chevron" />
       </button>
@@ -264,7 +297,7 @@ export function CustomTimePicker({
             ref={dialog}
             id={`${id}-time`}
             aria-modal="true"
-            aria-label={`Selecionar horário: ${label}`}
+            aria-label={`${texts.dialog}: ${label}`}
             aria-hidden={!popover.open || undefined}
             inert={!popover.open}
             className="custom-calendar custom-time-picker__panel"
@@ -285,16 +318,22 @@ export function CustomTimePicker({
               </span>
               <button
                 type="button"
-                aria-label="Fechar seletor de horário"
+                aria-label={texts.close}
                 onClick={() => close()}
               >
                 <Icon name="close" size={17} />
               </button>
             </div>
             <p className="custom-time-picker__preview" aria-live="polite">
-              {hour}
-              <span aria-hidden="true">:</span>
-              {minute}
+              {duration ? (
+                formatDuration(draft)
+              ) : (
+                <>
+                  {hour}
+                  <span aria-hidden="true">:</span>
+                  {minute}
+                </>
+              )}
             </p>
             <div className="custom-time-picker__columns">
               {columns.map(({ key, title, list }) => {
@@ -334,7 +373,7 @@ export function CustomTimePicker({
               })}
             </div>
             <div className="custom-calendar__manual">
-              <label htmlFor={`${id}-typed`}>Digitar horário</label>
+              <label htmlFor={`${id}-typed`}>{texts.typed}</label>
               <div>
                 <input
                   id={`${id}-typed`}
@@ -367,9 +406,11 @@ export function CustomTimePicker({
               )}
             </div>
             <div className="custom-calendar__footer">
-              <button type="button" onClick={() => commit(currentTime())}>
-                Agora
-              </button>
+              {!duration && (
+                <button type="button" onClick={() => commit(currentTime())}>
+                  Agora
+                </button>
+              )}
               {!required && (
                 <button type="button" onClick={() => commit('')}>
                   Limpar

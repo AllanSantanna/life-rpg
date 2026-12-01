@@ -50,6 +50,11 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
 - [CustomTimePicker](../../apps/web/src/shared/components/CustomTimePicker.tsx):
   horário de 24 horas (`HH:mm`), controlado por `value/onChange`, com `required`,
   `disabled` e `describedBy`. Reutilize no lugar de `input type="time"`.
+  `mode="duration"` escolhe quanto tempo algo durou (00:01 a 23:59, valor
+  `HH:mm`): exibe “1 h 30 min”, abre em 30 min, não tem “Agora” e recusa 00:00.
+  Usado na duração das sessões de estudo; converta com `durationMinutes` e
+  `minutesToDuration` ([time.ts](../../apps/web/src/shared/dates/time.ts)).
+  Reutilize no lugar de campos numéricos de minutos.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
   **oficial** de seção recolhível, usado em Finanças e no Mapa muscular. Botão com
   `aria-expanded`/`aria-controls` no título e seta (`chevron`) que gira; conteúdo

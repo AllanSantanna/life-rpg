@@ -26,7 +26,9 @@ export function selectTime(control: HTMLElement, value: string) {
     return;
   }
   fireEvent.change(
-    within(panel).getByRole('textbox', { name: 'Digitar horário' }),
+    within(panel).getByRole('textbox', {
+      name: /^Digitar (horário|duração)$/,
+    }),
     { target: { value } },
   );
   fireEvent.click(within(panel).getByRole('button', { name: 'Aplicar' }));

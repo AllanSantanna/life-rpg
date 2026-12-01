@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { CustomSelect } from '../../shared/components/CustomSelect';
+import { CustomTimePicker } from '../../shared/components/CustomTimePicker';
+import { durationMinutes, minutesToDuration } from '../../shared/dates/time';
 import { plural } from '../../shared/lib/plural';
 import { formNumber, formText, newId } from '../records/form';
 import { Actions, DateField, Field, RecordForm } from '../records/RecordUI';
@@ -18,7 +20,6 @@ import {
   bookFormats,
   bookUnitLabels,
   KNOWLEDGE_NOTES_MAX,
-  STUDY_MINUTES_MAX,
   studyKindLabels,
   studyKinds,
   type Book,
@@ -334,13 +335,18 @@ export function StudySessionForm({
   onSaved?: () => void;
   onCancel?: (() => void) | undefined;
 }) {
+  // Duração no seletor oficial (modo duração), guardada em minutos.
+  const [duration, setDuration] = useState(
+    session ? minutesToDuration(session.minutes) : '',
+  );
   return (
     <RecordForm
       title={
         session ? 'Corrigir sessão de estudo' : 'Registrar sessão de estudo'
       }
       onSubmit={(data) => {
-        const minutes = formNumber(data, 'minutes');
+        const minutes = durationMinutes(duration);
+        if (!minutes) return 'Escolha a duração da sessão.';
         const value: StudySession = {
           id: session?.id ?? newId(),
           date: formText(data, 'date'),
@@ -375,15 +381,13 @@ export function StudySessionForm({
           defaultValue={session?.subject}
         />
       </Field>
-      <Field label="Duração (minutos)">
-        <input
-          name="minutes"
-          type="number"
-          min="1"
-          max={STUDY_MINUTES_MAX}
-          step="1"
+      <Field label="Duração da sessão">
+        <CustomTimePicker
+          label="Duração da sessão"
+          mode="duration"
           required
-          defaultValue={session?.minutes}
+          value={duration}
+          onChange={setDuration}
         />
       </Field>
       <DateField today={today} value={session?.date} />

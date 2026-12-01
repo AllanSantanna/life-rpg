@@ -46,7 +46,8 @@ pilares não dependem dessas integrações.
   finalizados ficam na biblioteca. Livros em andamento mostram o ritmo médio dos
   últimos 14 dias e a previsão de término nesse ritmo. **Sessões de estudo**
   registram tipo (idioma, curso, estudo, podcast, artigo, vídeo-aula, outro),
-  assunto, minutos (1 a 1.440), data e anotações. Os indicadores não misturam
+  assunto, duração (seletor oficial de duração, até 23 h 59 min; gravada em
+  minutos), data e anotações. Os indicadores não misturam
   unidades: páginas e capítulos dos últimos 7 dias aparecem separados, e
   “Estudo e áudio” soma os minutos de audiolivros e sessões. A Quest automática
   de páginas e o Comando por voz consideram apenas livros medidos em páginas.

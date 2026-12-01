@@ -13,7 +13,7 @@ import {
   PLAYER_STORAGE_KEY,
 } from '../../app/playerState';
 import { emptyRecords } from '../records/types';
-import { selectOption } from '../../test/selectOption';
+import { selectOption, selectTime } from '../../test/selectOption';
 import { expandSection } from '../../test/disclosure';
 
 afterEach(() => {
@@ -37,7 +37,24 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     let form = screen.getByRole('form', { name: 'Registrar sessão de estudo' });
     selectOption(within(form).getByLabelText('Tipo de estudo'), 'Curso');
     type(form, 'Assunto', 'Python');
-    type(form, 'Duração (minutos)', '50');
+    // Sem duração: o formulário recusa e explica.
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar sessão' }),
+    );
+    expect(within(form).getByRole('alert')).toHaveTextContent(
+      'Escolha a duração da sessão.',
+    );
+    // Seletor oficial no modo duração: colunas de horas e minutos.
+    fireEvent.click(within(form).getByLabelText('Duração da sessão'));
+    const panel = screen.getByRole('dialog', {
+      name: 'Selecionar duração: Duração da sessão',
+    });
+    expect(within(panel).queryByRole('button', { name: 'Agora' })).toBeNull();
+    fireEvent.click(within(panel).getByRole('option', { name: '00 horas' }));
+    fireEvent.click(within(panel).getByRole('option', { name: '50 minutos' }));
+    expect(within(form).getByLabelText('Duração da sessão')).toHaveTextContent(
+      '50 min',
+    );
     type(form, 'Anotações e aprendizados (opcional)', 'Funções.');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar sessão' }),
@@ -62,13 +79,19 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       list.getByRole('button', { name: /Editar sessão Curso: Python/ }),
     );
     form = screen.getByRole('form', { name: 'Corrigir sessão de estudo' });
-    type(form, 'Duração (minutos)', '1441');
-    fireEvent.click(
-      within(form).getByRole('button', { name: 'Salvar sessão' }),
+    expect(within(form).getByLabelText('Duração da sessão')).toHaveTextContent(
+      '50 min',
     );
-    // Acima de 24 h: o campo recusa o envio e nada é gravado.
+    // Duração zero é recusada no próprio seletor.
+    selectTime(within(form).getByLabelText('Duração da sessão'), '00:00');
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Escolha uma duração maior que zero.',
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Fechar seletor de duração' }),
+    );
     expect(stored().records.studySessions[0].minutes).toBe(50);
-    type(form, 'Duração (minutos)', '90');
+    selectTime(within(form).getByLabelText('Duração da sessão'), '01:30');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Salvar sessão' }),
     );
@@ -471,7 +494,7 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     ).toBeInTheDocument();
     form = screen.getByRole('form', { name: 'Registrar sessão de estudo' });
     type(form, 'Assunto', 'Inglês');
-    type(form, 'Duração (minutos)', '30');
+    selectTime(within(form).getByLabelText('Duração da sessão'), '00:30');
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar sessão' }),
     );
