@@ -1307,12 +1307,123 @@
     margin: 6px 0;
     overflow-wrap: anywhere;
   }
-  .book-row > div:first-child {
+  .book-row > div:first-of-type {
     flex: 1;
     min-width: 160px;
   }
   .book-row [role='progressbar'] > div {
     background: var(--color-knowledge);
+  }
+  /* Capa do livro (decorativa): tamanho fixo, ícone quando não há imagem. */
+  .book-cover {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--color-knowledge);
+    background: var(--color-background);
+    border: 1px solid #ffffff1a;
+    border-radius: var(--control-radius);
+  }
+  .book-cover--list {
+    width: 56px;
+    height: 84px;
+  }
+  .book-cover--result {
+    width: 40px;
+    height: 60px;
+  }
+  .book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .book-row {
+    align-items: flex-start;
+  }
+  .book-row__pace {
+    color: var(--color-knowledge);
+  }
+  .book-row__notes summary,
+  .book-search__label {
+    color: #cbbebe;
+    font-size: 12px;
+  }
+  .book-row__notes p {
+    white-space: pre-line;
+  }
+  .book-search {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-field);
+  }
+  .book-search__bar {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .book-search__bar input,
+  .knowledge-notes {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control-height);
+    padding: var(--control-padding-y) var(--control-padding-x);
+    color: var(--color-foreground);
+    background: var(--color-background);
+    border: 1px solid #ffffff26;
+    border-radius: var(--control-radius);
+    font-size: 14px;
+  }
+  .book-search__bar input:focus,
+  .knowledge-notes:focus {
+    border-color: var(--area-color, var(--color-primary));
+  }
+  .knowledge-notes {
+    min-height: 88px;
+    resize: vertical;
+  }
+  .book-search .record-hint,
+  .book-search .record-error {
+    margin: 0;
+  }
+  .book-search .record-hint:empty {
+    display: none;
+  }
+  .book-search__results {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .book-search__results > li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border: 1px solid #ffffff10;
+    border-radius: var(--control-radius);
+  }
+  .book-search__results > li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .book-search__results strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .book-search__results p {
+    margin-top: var(--space-1);
+    color: #b7a5a5;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .book-form__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-field);
+  }
+  .book-form__identity > div {
+    flex: 1;
+    min-width: 0;
   }
   .investment-totals {
     display: flex;

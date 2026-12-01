@@ -4,26 +4,75 @@ import { newId } from '../records/form';
 import { useState } from 'react';
 import type { RecordPageProps } from '../records/types';
 import { Empty, Summary, RecordFeedback } from '../records/RecordUI';
-import { BookForm, ReadingForm } from './KnowledgeForms';
+import { BookForm, ReadingForm, StudySessionForm } from './KnowledgeForms';
 import { displayDate } from '../records/dates';
-import { bookProgress, readingStats } from './calculations';
+import {
+  bookPace,
+  bookProgress,
+  bookUnit,
+  bookUnitKind,
+  formatMinutes,
+  PACE_WINDOW_DAYS,
+  readingStats,
+} from './calculations';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { plural } from '../../shared/lib/plural';
+import { BookCover } from './BookCover';
+import { bookFormatLabels, studyKindLabels, type Book } from './types';
+
+/** Ritmo médio formatado (uma casa decimal abaixo de 10). */
+function rate(value: number) {
+  return value.toLocaleString('pt-BR', {
+    maximumFractionDigits: value < 10 ? 1 : 0,
+  });
+}
+
+/** Autor e formato, quando informados. */
+function identity(book: Book) {
+  return [book.author, book.format ? bookFormatLabels[book.format] : null]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
   const [bookId, setBookId] = useState<string | null>(null);
   const [readingId, setReadingId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const { run, message } = useCommand(onCommand);
+  const sessions = records.studySessions ?? [];
   const book = records.books.find((item) => item.id === bookId);
   const reading = records.readings.find((item) => item.id === readingId);
-  const stats = readingStats(records.books, records.readings, today);
+  const session = sessions.find((item) => item.id === sessionId);
+  const stats = readingStats(records.books, records.readings, today, sessions);
+  const unitOf = (id: string) => {
+    const found = records.books.find((item) => item.id === id);
+    return found ? bookUnit(found) : (['página', 'páginas'] as const);
+  };
+  const saved = (clear: () => void) => () => {
+    clear();
+    setRevision((value) => value + 1);
+  };
+  function paceText(item: Book) {
+    const pace = bookPace(item, records.readings, today);
+    const [one, many] = bookUnit(item);
+    if (pace.perDay <= 0)
+      return `Sem registros nos últimos ${PACE_WINDOW_DAYS} dias.`;
+    const perDay = `${rate(pace.perDay)} ${pace.perDay === 1 ? one : many}/dia`;
+    return pace.finishOn
+      ? `Ritmo: ${perDay} · previsão de término em ${displayDate(pace.finishOn)}`
+      : `Ritmo: ${perDay}`;
+  }
   return (
     <div className="pillar-page" data-area="Conhecimento">
       <Summary
         values={[
-          { label: 'Páginas lidas · total', value: stats.total },
-          { label: 'Últimos 7 dias', value: stats.weekly },
-          { label: 'Mês atual', value: stats.monthly },
+          { label: 'Páginas · últimos 7 dias', value: stats.weekly },
+          { label: 'Páginas · mês atual', value: stats.monthly },
+          {
+            label: 'Estudo e áudio · 7 dias',
+            value: formatMinutes(stats.weeklyMinutes),
+          },
           { label: 'Livros concluídos', value: stats.completed },
         ]}
       />
@@ -32,10 +81,7 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           key={`book:${bookId}:${revision}`}
           book={book}
           run={run}
-          onSaved={() => {
-            setBookId(null);
-            setRevision((value) => value + 1);
-          }}
+          onSaved={saved(() => setBookId(null))}
           onCancel={book ? () => setBookId(null) : undefined}
         />
         {records.books.length > 0 && (
@@ -46,13 +92,18 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
             reading={reading}
             today={today}
             run={run}
-            onSaved={() => {
-              setReadingId(null);
-              setRevision((value) => value + 1);
-            }}
+            onSaved={saved(() => setReadingId(null))}
             onCancel={reading ? () => setReadingId(null) : undefined}
           />
         )}
+        <StudySessionForm
+          key={`session:${sessionId}:${revision}`}
+          session={session}
+          today={today}
+          run={run}
+          onSaved={saved(() => setSessionId(null))}
+          onCancel={session ? () => setSessionId(null) : undefined}
+        />
       </div>
       <RecordFeedback message={message} />
       {([false, true] as const).map((completed) => (
@@ -70,24 +121,43 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
               )
               .map((item) => {
                 const progress = bookProgress(item, records.readings);
+                const [one, many] = bookUnit(item);
+                const audio = bookUnitKind(item) === 'minutes';
                 return (
                   <li key={item.id} className="book-row">
+                    <BookCover url={item.coverUrl} />
                     <div>
                       <strong>{item.title}</strong>
+                      {identity(item) && <p>{identity(item)}</p>}
                       <p>
-                        {plural(
-                          item.totalPages,
-                          'página',
-                          'páginas',
-                          `${progress.pages} / ${item.totalPages}`,
-                        )}{' '}
-                        · {progress.remaining} restantes · {progress.percent}%
+                        {audio
+                          ? `${formatMinutes(progress.pages)} / ${formatMinutes(item.totalPages)}`
+                          : plural(
+                              item.totalPages,
+                              one,
+                              many,
+                              `${progress.pages} / ${item.totalPages}`,
+                            )}{' '}
+                        ·{' '}
+                        {audio
+                          ? `${formatMinutes(progress.remaining)} restantes`
+                          : `${progress.remaining} restantes`}{' '}
+                        · {progress.percent}%
                       </p>
                       <ProgressBar
-                        label={`Leitura de ${item.title}`}
+                        label={`${audio ? 'Audição' : 'Leitura'} de ${item.title}`}
                         value={progress.pages}
                         max={item.totalPages}
                       />
+                      {!completed && (
+                        <p className="book-row__pace">{paceText(item)}</p>
+                      )}
+                      {item.notes && (
+                        <details className="book-row__notes">
+                          <summary>Anotações e aprendizados</summary>
+                          <p>{item.notes}</p>
+                        </details>
+                      )}
                     </div>
                     <div className="record-actions">
                       <button
@@ -130,6 +200,57 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
           )}
         </section>
       ))}
+      <section className="panel record-section" aria-label="Sessões de estudo">
+        <h2>Sessões de estudo</h2>
+        <ul className="record-list">
+          {[...sessions]
+            .sort((a, b) => b.date.localeCompare(a.date))
+            .map((item) => {
+              const kind = studyKindLabels[item.kind];
+              const summary = `${kind}: ${item.subject}, ${displayDate(item.date)}, ${formatMinutes(item.minutes)}`;
+              return (
+                <li key={item.id}>
+                  <div>
+                    <strong>{item.subject}</strong>
+                    <p>
+                      {kind} · {displayDate(item.date)} ·{' '}
+                      {formatMinutes(item.minutes)}
+                    </p>
+                    {item.notes && (
+                      <details className="book-row__notes">
+                        <summary>Anotações e aprendizados</summary>
+                        <p>{item.notes}</p>
+                      </details>
+                    )}
+                  </div>
+                  <div className="record-actions">
+                    <button
+                      type="button"
+                      onClick={() => setSessionId(item.id)}
+                      aria-label={`Editar sessão ${summary}`}
+                    >
+                      Editar sessão
+                    </button>
+                    <ConfirmAction
+                      label="Excluir sessão"
+                      ariaLabel={`Excluir sessão ${summary}`}
+                      className=""
+                      detail={`A sessão de ${formatMinutes(item.minutes)} em ${displayDate(item.date)} será excluída; o XP e o Radar são recalculados.`}
+                      onConfirm={() =>
+                        run({ type: 'deleteStudySession', id: item.id })
+                      }
+                    />
+                  </div>
+                </li>
+              );
+            })}
+        </ul>
+        {!sessions.length && (
+          <Empty>
+            Registre aulas de idioma, cursos, podcasts e outros estudos.
+          </Empty>
+        )}
+      </section>
       <section
         className="panel record-section"
         aria-label="Histórico de leitura"
@@ -146,28 +267,29 @@ export function KnowledgePage({ records, today, onCommand }: RecordPageProps) {
               const title = records.books.find(
                 (book) => book.id === item.bookId,
               )?.title;
+              const [one, many] = unitOf(item.bookId);
+              const amount = plural(item.pages, one, many);
               return (
                 <li key={item.id}>
                   <div>
                     <strong>{title}</strong>
                     <p>
-                      {displayDate(item.date)} ·{' '}
-                      {plural(item.pages, 'página', 'páginas')}
+                      {displayDate(item.date)} · {amount}
                     </p>
                   </div>
                   <div className="record-actions">
                     <button
                       type="button"
                       onClick={() => setReadingId(item.id)}
-                      aria-label={`Editar leitura de ${title}, ${displayDate(item.date)}, ${item.pages} páginas`}
+                      aria-label={`Editar leitura de ${title}, ${displayDate(item.date)}, ${amount}`}
                     >
                       Editar leitura
                     </button>
                     <ConfirmAction
                       label="Excluir leitura"
-                      ariaLabel={`Excluir leitura de ${title}, ${displayDate(item.date)}, ${item.pages} páginas`}
+                      ariaLabel={`Excluir leitura de ${title}, ${displayDate(item.date)}, ${amount}`}
                       className=""
-                      detail={`A leitura de ${item.pages} páginas em ${displayDate(item.date)} será excluída; o progresso do livro e o XP são recalculados.`}
+                      detail={`A leitura de ${amount} em ${displayDate(item.date)} será excluída; o progresso do livro e o XP são recalculados.`}
                       onConfirm={() =>
                         run({ type: 'deleteReading', id: item.id })
                       }

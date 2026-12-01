@@ -1,10 +1,31 @@
+import { useState } from 'react';
 import { CustomSelect } from '../../shared/components/CustomSelect';
 import { plural } from '../../shared/lib/plural';
 import { formNumber, formText, newId } from '../records/form';
 import { Actions, DateField, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand } from '../records/types';
-import { bookProgress } from './calculations';
-import type { Book, ReadingEntry } from './types';
+import { BookCover } from './BookCover';
+import { BookSearch } from './BookSearch';
+import { bookProgress, bookUnit, bookUnitKind } from './calculations';
+import {
+  bookFormatLabels,
+  bookFormats,
+  KNOWLEDGE_NOTES_MAX,
+  STUDY_MINUTES_MAX,
+  studyKindLabels,
+  studyKinds,
+  type Book,
+  type BookFormat,
+  type ReadingEntry,
+  type StudyKind,
+  type StudySession,
+} from './types';
+
+/** Texto opcional do formulário: ausente quando vazio. */
+function optional(data: FormData, name: string) {
+  const value = formText(data, name);
+  return value ? value : undefined;
+}
 
 /**
  * Formulários de livro e leitura compartilhados pela página Conhecimento e
@@ -25,32 +46,88 @@ export function BookForm({
   onCancel?: (() => void) | undefined;
   cancelLabel?: string;
 }) {
+  // Controlados para que a busca de metadados possa preencher os campos.
+  const [title, setTitle] = useState(book?.title ?? '');
+  const [author, setAuthor] = useState(book?.author ?? '');
+  const [format, setFormat] = useState<BookFormat>(book?.format ?? 'print');
+  const [total, setTotal] = useState(book ? String(book.totalPages) : '');
+  const [coverUrl, setCoverUrl] = useState(book?.coverUrl ?? '');
+  const audio = format === 'audio';
   return (
     <RecordForm
       title={book ? 'Editar livro' : 'Cadastrar livro'}
       onSubmit={(data) => {
         const id = book?.id ?? newId();
-        const error = run({
-          type: 'saveBook',
-          value: {
-            id,
-            title: formText(data, 'title'),
-            totalPages: formNumber(data, 'totalPages'),
-          },
-        });
+        const value: Book = {
+          id,
+          title: formText(data, 'title'),
+          totalPages: formNumber(data, 'totalPages'),
+        };
+        const chosenAuthor = optional(data, 'author');
+        const chosenCover = optional(data, 'coverUrl');
+        const notes = optional(data, 'notes');
+        if (chosenAuthor) value.author = chosenAuthor;
+        if (format !== 'print') value.format = format;
+        if (chosenCover) value.coverUrl = chosenCover;
+        if (notes) value.notes = notes;
+        const error = run({ type: 'saveBook', value });
         if (!error) onSaved?.(id);
         return error;
       }}
     >
-      <Field label="Título do livro">
+      <BookSearch
+        initialQuery={book?.title ?? ''}
+        onPick={(result) => {
+          setTitle(result.title);
+          setAuthor(result.author ?? '');
+          if (result.pages && !audio) setTotal(String(result.pages));
+          setCoverUrl(result.coverUrl ?? '');
+        }}
+      />
+      <div className="book-form__identity">
+        <BookCover url={coverUrl || undefined} />
+        <div>
+          <Field label="Título do livro">
+            <input
+              name="title"
+              required
+              maxLength={200}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </Field>
+          {coverUrl && (
+            <button
+              type="button"
+              className="text-action"
+              onClick={() => setCoverUrl('')}
+            >
+              Remover capa
+            </button>
+          )}
+        </div>
+      </div>
+      <input type="hidden" name="coverUrl" value={coverUrl} />
+      <Field label="Autor (opcional)">
         <input
-          name="title"
-          required
+          name="author"
           maxLength={200}
-          defaultValue={book?.title}
+          value={author}
+          onChange={(event) => setAuthor(event.target.value)}
         />
       </Field>
-      <Field label="Total de páginas">
+      <Field label="Formato">
+        <CustomSelect
+          label="Formato"
+          value={format}
+          onChange={setFormat}
+          options={bookFormats.map((item) => ({
+            value: item,
+            label: bookFormatLabels[item],
+          }))}
+        />
+      </Field>
+      <Field label={audio ? 'Duração total (minutos)' : 'Total de páginas'}>
         <input
           name="totalPages"
           type="number"
@@ -58,7 +135,21 @@ export function BookForm({
           max="1000000"
           step="1"
           required
-          defaultValue={book?.totalPages}
+          value={total}
+          onChange={(event) => setTotal(event.target.value)}
+        />
+      </Field>
+      {audio && (
+        <p className="record-hint">
+          Converta a duração em minutos: 10 h 30 min = 630 minutos.
+        </p>
+      )}
+      <Field label="Anotações e aprendizados (opcional)">
+        <textarea
+          className="knowledge-notes"
+          name="notes"
+          maxLength={KNOWLEDGE_NOTES_MAX}
+          defaultValue={book?.notes}
         />
       </Field>
       <Actions
@@ -100,9 +191,17 @@ export function ReadingForm({
   singleAsText?: boolean;
 }) {
   const single = singleAsText && books.length === 1 ? books[0] : undefined;
-  const remaining = single
-    ? bookProgress(single, [...readings]).remaining
-    : undefined;
+  const [chosenId, setChosenId] = useState(
+    reading?.bookId ?? defaultBookId ?? books[0]?.id ?? '',
+  );
+  const selected =
+    single ??
+    books.find((item) => item.id === chosenId) ??
+    (books[0] as Book | undefined);
+  const minutes = selected ? bookUnitKind(selected) === 'minutes' : false;
+  const unit = selected ? bookUnit(selected) : (['página', 'páginas'] as const);
+  const remaining =
+    selected && !reading ? bookProgress(selected, readings).remaining : null;
   return (
     <RecordForm
       title={reading ? 'Corrigir leitura' : 'Registrar leitura'}
@@ -131,7 +230,8 @@ export function ReadingForm({
           <CustomSelect
             label="Livro da leitura"
             name="bookId"
-            defaultValue={reading?.bookId ?? defaultBookId}
+            value={selected?.id}
+            onChange={setChosenId}
             options={books.map((item) => ({
               value: item.id,
               label: item.title,
@@ -141,7 +241,13 @@ export function ReadingForm({
           />
         </Field>
       )}
-      <Field label="Páginas lidas neste registro">
+      <Field
+        label={
+          minutes
+            ? 'Minutos ouvidos neste registro'
+            : 'Páginas lidas neste registro'
+        }
+      >
         <input
           name="pages"
           type="number"
@@ -153,14 +259,102 @@ export function ReadingForm({
       </Field>
       <DateField today={today} value={reading?.date ?? defaultDate} />
       <p className="record-hint">
-        Informe as páginas lidas nesta sessão, não a página atual do livro.
-        {remaining !== undefined &&
-          ` Restam ${plural(remaining, 'página', 'páginas')}.`}
+        {minutes
+          ? 'Informe os minutos ouvidos nesta sessão, não a posição atual do audiolivro.'
+          : 'Informe as páginas lidas nesta sessão, não a página atual do livro.'}
+        {remaining !== null &&
+          ` Restam ${plural(remaining, unit[0], unit[1])}.`}
       </p>
       <Actions
         submit={reading ? 'Salvar leitura' : 'Adicionar leitura'}
         onCancel={onCancel}
         {...(cancelLabel ? { cancel: cancelLabel } : {})}
+      />
+    </RecordForm>
+  );
+}
+
+/** Sessão de estudo fora da biblioteca: idioma, curso, podcast, artigo etc. */
+export function StudySessionForm({
+  session,
+  today,
+  run,
+  onSaved,
+  onCancel,
+}: {
+  session?: StudySession | undefined;
+  today: string;
+  run: (command: RecordCommand) => string | null;
+  onSaved?: () => void;
+  onCancel?: (() => void) | undefined;
+}) {
+  return (
+    <RecordForm
+      title={
+        session ? 'Corrigir sessão de estudo' : 'Registrar sessão de estudo'
+      }
+      onSubmit={(data) => {
+        const minutes = formNumber(data, 'minutes');
+        const value: StudySession = {
+          id: session?.id ?? newId(),
+          date: formText(data, 'date'),
+          kind: formText(data, 'kind') as StudyKind,
+          subject: formText(data, 'subject'),
+          minutes,
+        };
+        const notes = optional(data, 'notes');
+        if (notes) value.notes = notes;
+        const error = run({ type: 'saveStudySession', value });
+        if (!error) onSaved?.();
+        return error;
+      }}
+    >
+      <Field label="Tipo de estudo">
+        <CustomSelect
+          label="Tipo de estudo"
+          name="kind"
+          defaultValue={session?.kind ?? 'language'}
+          options={studyKinds.map((kind) => ({
+            value: kind,
+            label: studyKindLabels[kind],
+          }))}
+        />
+      </Field>
+      <Field label="Assunto">
+        <input
+          name="subject"
+          required
+          maxLength={200}
+          placeholder="Ex.: Inglês, curso de Python"
+          defaultValue={session?.subject}
+        />
+      </Field>
+      <Field label="Duração (minutos)">
+        <input
+          name="minutes"
+          type="number"
+          min="1"
+          max={STUDY_MINUTES_MAX}
+          step="1"
+          required
+          defaultValue={session?.minutes}
+        />
+      </Field>
+      <DateField today={today} value={session?.date} />
+      <Field label="Anotações e aprendizados (opcional)">
+        <textarea
+          className="knowledge-notes"
+          name="notes"
+          maxLength={KNOWLEDGE_NOTES_MAX}
+          defaultValue={session?.notes}
+        />
+      </Field>
+      <p className="record-hint">
+        Uma sessão conta como um dia de Conhecimento, assim como uma leitura.
+      </p>
+      <Actions
+        submit={session ? 'Salvar sessão' : 'Adicionar sessão'}
+        onCancel={onCancel}
       />
     </RecordForm>
   );

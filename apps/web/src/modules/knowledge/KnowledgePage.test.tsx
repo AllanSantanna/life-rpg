@@ -1,0 +1,196 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../../app/App';
+import { PLAYER_STORAGE_KEY } from '../../app/playerState';
+import { selectOption } from '../../test/selectOption';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+function open() {
+  window.history.replaceState(null, '', '/conhecimento');
+  return render(<App />);
+}
+function stored() {
+  return JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY)!).data;
+}
+function type(form: HTMLElement, label: string, value: string) {
+  fireEvent.change(within(form).getByLabelText(label), { target: { value } });
+}
+
+describe('Conhecimento: sessões, metadados e audiolivros', () => {
+  it('registra, corrige e exclui uma sessão de estudo', () => {
+    open();
+    let form = screen.getByRole('form', { name: 'Registrar sessão de estudo' });
+    selectOption(within(form).getByLabelText('Tipo de estudo'), 'Curso');
+    type(form, 'Assunto', 'Python');
+    type(form, 'Duração (minutos)', '50');
+    type(form, 'Anotações e aprendizados (opcional)', 'Funções.');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar sessão' }),
+    );
+    expect(stored().records.studySessions).toEqual([
+      expect.objectContaining({
+        kind: 'course',
+        subject: 'Python',
+        minutes: 50,
+        notes: 'Funções.',
+      }),
+    ]);
+    const list = within(
+      screen.getByRole('region', { name: 'Sessões de estudo' }),
+    );
+    expect(list.getByText('Python')).toBeInTheDocument();
+    fireEvent.click(
+      list.getByRole('button', { name: /Editar sessão Curso: Python/ }),
+    );
+    form = screen.getByRole('form', { name: 'Corrigir sessão de estudo' });
+    type(form, 'Duração (minutos)', '1441');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Salvar sessão' }),
+    );
+    // Acima de 24 h: o campo recusa o envio e nada é gravado.
+    expect(stored().records.studySessions[0].minutes).toBe(50);
+    type(form, 'Duração (minutos)', '90');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Salvar sessão' }),
+    );
+    expect(stored().records.studySessions[0].minutes).toBe(90);
+    expect(list.getByText(/1 h 30 min/)).toBeInTheDocument();
+    fireEvent.click(
+      list.getByRole('button', { name: /Excluir sessão Curso: Python/ }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar exclusão' }));
+    expect(stored().records.studySessions).toEqual([]);
+  });
+
+  it('preenche título, autor, páginas e capa pela busca, sem salvar antes de confirmar', async () => {
+    const fetcher = vi.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve(
+            url.includes('googleapis')
+              ? {
+                  items: [
+                    {
+                      id: 'g1',
+                      volumeInfo: {
+                        title: 'Dom Casmurro',
+                        authors: ['Machado de Assis'],
+                        pageCount: 256,
+                        imageLinks: {
+                          thumbnail: 'http://books.google.com/capa?id=g1',
+                        },
+                      },
+                    },
+                  ],
+                }
+              : {},
+          ),
+      } as Response),
+    );
+    vi.stubGlobal('fetch', fetcher);
+    open();
+    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    const search = within(form).getByRole('searchbox');
+    fireEvent.change(search, { target: { value: 'dom casmurro' } });
+    // Enter busca, não envia o formulário do livro.
+    fireEvent.keyDown(search, { key: 'Enter' });
+    fireEvent.click(
+      await within(form).findByRole('button', {
+        name: 'Usar dados de Dom Casmurro',
+      }),
+    );
+    expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBeNull();
+    expect(within(form).getByLabelText('Título do livro')).toHaveValue(
+      'Dom Casmurro',
+    );
+    expect(within(form).getByLabelText('Autor (opcional)')).toHaveValue(
+      'Machado de Assis',
+    );
+    expect(within(form).getByLabelText('Total de páginas')).toHaveValue(256);
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(stored().records.books).toEqual([
+      expect.objectContaining({
+        title: 'Dom Casmurro',
+        author: 'Machado de Assis',
+        totalPages: 256,
+        coverUrl: 'https://books.google.com/capa?id=g1',
+      }),
+    ]);
+    const row = within(
+      screen.getByRole('region', { name: 'Livros em andamento' }),
+    );
+    expect(row.getByText('Machado de Assis')).toBeInTheDocument();
+    expect(
+      row.getByText('Sem registros nos últimos 14 dias.'),
+    ).toBeInTheDocument();
+  });
+
+  it('informa quando a busca falha nas duas fontes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('offline'))),
+    );
+    open();
+    const form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    fireEvent.change(within(form).getByRole('searchbox'), {
+      target: { value: 'qualquer' },
+    });
+    fireEvent.click(within(form).getByRole('button', { name: 'Buscar' }));
+    await waitFor(() =>
+      expect(form).toHaveTextContent(
+        'Não foi possível buscar os dados do livro',
+      ),
+    );
+  });
+
+  it('audiolivro registra minutos e mostra ritmo e previsão', () => {
+    open();
+    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    type(form, 'Título do livro', 'Sapiens');
+    selectOption(within(form).getByLabelText('Formato'), 'Audiolivro');
+    type(form, 'Duração total (minutos)', '600');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(stored().records.books[0]).toMatchObject({
+      format: 'audio',
+      totalPages: 600,
+    });
+    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    type(form, 'Minutos ouvidos neste registro', '140');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar leitura' }),
+    );
+    const row = within(
+      screen.getByRole('region', { name: 'Livros em andamento' }),
+    );
+    expect(row.getByText(/2 h 20 min \/ 10 h/)).toBeInTheDocument();
+    expect(
+      row.getByText(/Ritmo: 10 minutos\/dia · previsão de término/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('progressbar', { name: 'Audição de Sapiens' }),
+    ).toHaveAttribute('aria-valuenow', '140');
+    // Minutos não aparecem como páginas no resumo do pilar.
+    expect(
+      screen.getByText('Páginas · últimos 7 dias').nextSibling,
+    ).toHaveTextContent('0');
+    expect(
+      screen.getByText('Estudo e áudio · 7 dias').nextSibling,
+    ).toHaveTextContent('2 h 20 min');
+  });
+});

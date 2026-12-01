@@ -31,8 +31,11 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
 - `Field`: label envolvendo rótulo e campo. `RecordForm`: título, `FormData` e
   captura de erro com `role="alert"`. `DateField`, `Summary`, `Empty` e
   `RecordFeedback` também estão em `RecordUI`.
-- Inputs usam `.record-field input`; textarea tem regras de Quests ou de
-  `.strength-workspace`. Não há componente genérico de input.
+- Inputs usam `.record-field input`; textarea tem regras de Quests, de
+  `.strength-workspace` ou `.knowledge-notes` (anotações de Conhecimento).
+  Não há componente genérico de input. Capas de livros usam `BookCover`
+  ([BookCover](../../apps/web/src/modules/knowledge/BookCover.tsx)), com ícone
+  quando não há imagem.
 - [MoneyInput](../../apps/web/src/modules/finances/MoneyInput.tsx): máscara monetária
   e input oculto para o valor decimal. Reutilize no domínio financeiro.
 - [CustomSelect](../../apps/web/src/shared/components/CustomSelect.tsx): `label`,
