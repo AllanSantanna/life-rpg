@@ -127,6 +127,7 @@ export function BookEditPage({
         onSaved={() => void finish()}
         onCancel={onBack}
         cancelLabel="Cancelar"
+        coverSearch
       />
       <section
         className="panel record-section book-edit-danger"

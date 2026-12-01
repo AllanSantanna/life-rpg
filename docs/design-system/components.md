@@ -86,6 +86,11 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   dia, filtros `.filter-button` com `aria-pressed` (Tudo, Livros, Audiolivros,
   Sessões), capa em miniatura, marco “Concluiu o livro”, `ActionMenu` “Ações”
   (Editar, Excluir) em cada item e “Mostrar mais dias” (14 por vez).
+  Na edição do livro, [CoverSearch](../../apps/web/src/modules/knowledge/CoverSearch.tsx)
+  (“Procurar capa”, `.filter-button`) abre uma busca com campo e botão
+  “Buscar”; as capas aparecem numa grade de botões com `aria-pressed` e nome
+  “Usar capa de {título}, {autor/ano}”. Enter no campo busca, sem enviar o
+  formulário do livro.
 - [ContextHelp](../../apps/web/src/shared/components/ContextHelp.tsx): ajuda
   contextual. Botão circular “?” (24 px, área de toque de 44 px) com nome
   acessível “Ajuda sobre {título}”, que abre uma janela não modal

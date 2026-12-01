@@ -180,3 +180,42 @@ export async function searchBooks(
     throw new Error(BOOK_SEARCH_UNAVAILABLE);
   }
 }
+
+/** Máximo de capas oferecidas na busca de capa. */
+export const COVER_SEARCH_LIMIT = 16;
+
+/**
+ * Busca de capa (tela de edição do livro): consulta Google Books e Open
+ * Library ao mesmo tempo para oferecer mais opções que o cadastro, mantém só
+ * resultados com capa e descarta capas repetidas. Rejeita com
+ * `BOOK_SEARCH_UNAVAILABLE` apenas quando as duas fontes falham.
+ */
+export async function searchCovers(
+  query: string,
+  { fetcher = fetch }: { fetcher?: Fetcher } = {},
+): Promise<BookSearchResult[]> {
+  const text = query.trim().slice(0, 200);
+  if (text.length < 2) return [];
+  const q = encodeURIComponent(text);
+  const [google, openLibrary] = await Promise.allSettled([
+    request(
+      fetcher,
+      `https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=${BOOK_SEARCH_LIMIT}&printType=books`,
+    ).then(parseGoogleBooks),
+    request(
+      fetcher,
+      `https://openlibrary.org/search.json?q=${q}&limit=${BOOK_SEARCH_LIMIT}&fields=key,title,author_name,number_of_pages_median,cover_i,first_publish_year`,
+    ).then(parseOpenLibrary),
+  ]);
+  if (google.status === 'rejected' && openLibrary.status === 'rejected')
+    throw new Error(BOOK_SEARCH_UNAVAILABLE);
+  const seen = new Set<string>();
+  return [google, openLibrary]
+    .flatMap((outcome) => (outcome.status === 'fulfilled' ? outcome.value : []))
+    .filter((item) => {
+      if (!item.coverUrl || seen.has(item.coverUrl)) return false;
+      seen.add(item.coverUrl);
+      return true;
+    })
+    .slice(0, COVER_SEARCH_LIMIT);
+}

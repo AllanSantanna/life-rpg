@@ -669,6 +669,108 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
     expect(window.location.pathname).toBe('/conhecimento');
   });
 
+  it('procura e troca a capa na edição do livro, gravando só ao salvar', async () => {
+    open();
+    const form = knowledgeForm('Cadastrar livro');
+    type(form, 'Título do livro', 'Dom Casmurro');
+    type(form, 'Autor (opcional)', 'Machado de Assis');
+    type(form, 'Total de páginas', '256');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    expect(stored().records.books[0].coverUrl).toBeUndefined();
+    // O cadastro não achou capa: a edição oferece procurar.
+    const fetcher = vi.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve(
+            url.includes('googleapis')
+              ? {
+                  items: [
+                    {
+                      id: 'g1',
+                      volumeInfo: {
+                        title: 'Dom Casmurro',
+                        publishedDate: '2016',
+                        imageLinks: {
+                          thumbnail: 'https://books.google.com/capa?id=g1',
+                        },
+                      },
+                    },
+                  ],
+                }
+              : {
+                  docs: [
+                    {
+                      key: '/works/OL1W',
+                      title: 'Dom Casmurro',
+                      cover_i: 42,
+                      first_publish_year: 1899,
+                    },
+                  ],
+                },
+          ),
+      } as Response),
+    );
+    vi.stubGlobal('fetch', fetcher);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar livro Dom Casmurro' }),
+    );
+    const edit = screen.getByRole('form', { name: 'Editar livro' });
+    fireEvent.click(
+      within(edit).getByRole('button', { name: 'Procurar capa' }),
+    );
+    const panel = within(
+      within(edit).getByRole('region', { name: 'Procurar capa' }),
+    );
+    const query = panel.getByLabelText('Buscar capa por título, autor ou ISBN');
+    expect(query).toHaveValue('Dom Casmurro Machado de Assis');
+    expect(query).toHaveFocus();
+    const choice = await panel.findByRole('button', {
+      name: 'Usar capa de Dom Casmurro, 1899',
+    });
+    expect(
+      panel.getByText('2 capas encontradas. Escolha uma e salve o livro.'),
+    ).toBeInTheDocument();
+    expect(String(fetcher.mock.calls[0]![0])).toContain(
+      'q=Dom%20Casmurro%20Machado%20de%20Assis',
+    );
+    // Enter no campo busca de novo em vez de salvar o livro.
+    fireEvent.keyDown(query, { key: 'Enter' });
+    expect(stored().records.books[0].coverUrl).toBeUndefined();
+    fireEvent.click(choice);
+    expect(choice).toHaveAttribute('aria-pressed', 'true');
+    expect(stored().records.books[0].coverUrl).toBeUndefined();
+    fireEvent.click(within(edit).getByRole('button', { name: 'Salvar livro' }));
+    expect(await screen.findByText('Livro atualizado')).toBeInTheDocument();
+    expect(stored().records.books[0].coverUrl).toBe(
+      'https://covers.openlibrary.org/b/id/42-M.jpg',
+    );
+  });
+
+  it('avisa quando a busca de capa falha', async () => {
+    open();
+    const form = knowledgeForm('Cadastrar livro');
+    type(form, 'Título do livro', 'Sem rede');
+    type(form, 'Total de páginas', '10');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar livro' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar livro Sem rede' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Procurar capa' }));
+    expect(
+      await screen.findByText(/Não foi possível buscar capas agora/),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Fechar busca de capa' }),
+    );
+    expect(screen.queryByRole('region', { name: 'Procurar capa' })).toBeNull();
+  });
+
   it('mostra aviso quando o livro da tela de edição não existe', () => {
     window.history.replaceState(null, '', '/conhecimento/livro/inexistente');
     render(<App />);

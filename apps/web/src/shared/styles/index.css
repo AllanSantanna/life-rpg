@@ -1567,6 +1567,67 @@
     flex: 1;
     min-width: 0;
   }
+  /* Procurar capa (edição do livro): busca e grade de capas para escolher. */
+  .cover-search__open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-field);
+  }
+  .cover-search {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-field);
+    padding: var(--space-3);
+    border: 1px solid #ffffff1a;
+    border-radius: var(--control-radius);
+  }
+  .cover-search__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+  .cover-search__bar .record-field {
+    flex: 1 1 220px;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+  .cover-search .record-hint {
+    margin: 0;
+  }
+  .cover-search__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: var(--space-2);
+  }
+  .cover-search__grid button {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    width: 100%;
+    padding: var(--space-2);
+    color: var(--color-foreground);
+    background: var(--color-background);
+    border: 1px solid #ffffff1a;
+    border-radius: var(--control-radius);
+    cursor: pointer;
+  }
+  .cover-search__grid button:hover {
+    border-color: color-mix(in srgb, var(--color-knowledge) 50%, transparent);
+  }
+  .cover-search__grid button[aria-pressed='true'] {
+    border-color: var(--color-knowledge);
+    background: color-mix(in srgb, var(--color-knowledge) 14%, transparent);
+  }
+  .cover-search__grid small {
+    max-width: 100%;
+    overflow: hidden;
+    color: #b7a5a5;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .investment-totals {
     display: flex;
     flex-wrap: wrap;

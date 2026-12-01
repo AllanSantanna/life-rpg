@@ -72,7 +72,10 @@ pilares não dependem dessas integrações.
   item alterado; leituras e sessões novas podem ser desfeitas no próprio aviso.
   **Editar livro** abre uma tela própria (`/conhecimento/livro/<id>`) com capa,
   progresso e o formulário; o cadastro da página fica só para livros novos.
-  Ao salvar, o app volta para Conhecimento com “Livro atualizado”.
+  Ao salvar, o app volta para Conhecimento com “Livro atualizado”. Nessa tela,
+  **Procurar capa** busca capas no Google Books e no Open Library ao mesmo
+  tempo (com título e autor já preenchidos) e mostra só os resultados com
+  capa; escolher uma capa a coloca no formulário, e ela é gravada ao salvar.
   **Remover livro** está em Lendo agora, em Livros concluídos e na tela de
   edição: a confirmação informa quantas leituras saem junto e que progresso,
   XP e Radar desses dias são recalculados; não há como desfazer. Livros de

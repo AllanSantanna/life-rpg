@@ -8,6 +8,7 @@ import { Actions, DateField, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand } from '../records/types';
 import { BookCover } from './BookCover';
 import { BookTitleField } from './BookTitleField';
+import { CoverSearch } from './CoverSearch';
 import {
   bookProgress,
   bookUnit,
@@ -70,6 +71,7 @@ export function BookForm({
   onSaved,
   onCancel,
   cancelLabel,
+  coverSearch = false,
 }: {
   book?: Book | undefined;
   run: (command: RecordCommand) => string | null;
@@ -77,6 +79,8 @@ export function BookForm({
   onSaved?: (id: string) => void;
   onCancel?: (() => void) | undefined;
   cancelLabel?: string;
+  /** Oferece “Procurar capa” (tela de edição do livro). */
+  coverSearch?: boolean;
 }) {
   // Controlados para que a busca de metadados possa preencher os campos.
   const [title, setTitle] = useState(book?.title ?? '');
@@ -144,6 +148,13 @@ export function BookForm({
           )}
         </div>
       </div>
+      {coverSearch && (
+        <CoverSearch
+          defaultQuery={[title, author].filter((text) => text.trim()).join(' ')}
+          current={coverUrl}
+          onChoose={setCoverUrl}
+        />
+      )}
       <input type="hidden" name="coverUrl" value={coverUrl} />
       <Field label="Autor (opcional)">
         <input

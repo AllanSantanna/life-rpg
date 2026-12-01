@@ -23,6 +23,7 @@ import {
   parseGoogleBooks,
   parseOpenLibrary,
   searchBooks,
+  searchCovers,
 } from './bookSearch';
 import {
   createInitialPlayerState,
@@ -556,6 +557,47 @@ describe('Busca de metadados', () => {
     ).rejects.toThrow(BOOK_SEARCH_UNAVAILABLE);
     expect(await searchBooks(' a ', { fetcher: offline as never })).toEqual([]);
     expect(offline).toHaveBeenCalledTimes(2);
+  });
+  it('busca capas nas duas fontes, só com capa e sem repetir', async () => {
+    const both = vi.fn((url: string) =>
+      url.includes('googleapis')
+        ? reply({
+            items: [
+              ...google.items,
+              // Mesma capa em outro volume: aparece uma vez só.
+              {
+                id: 'g2',
+                volumeInfo: {
+                  title: 'Dom Casmurro (outra edição)',
+                  imageLinks: google.items[0]!.volumeInfo.imageLinks,
+                },
+              },
+              { id: 'g3', volumeInfo: { title: 'Sem capa' } },
+            ],
+          })
+        : reply(openLibrary),
+    );
+    const covers = await searchCovers('dom casmurro', {
+      fetcher: both as never,
+    });
+    expect(both).toHaveBeenCalledTimes(2);
+    expect(covers.map((item) => item.key)).toEqual([
+      'google:g1',
+      'openlibrary:/works/OL1W',
+    ]);
+    // Uma fonte fora do ar não impede as capas da outra.
+    const half = vi.fn((url: string) =>
+      url.includes('googleapis')
+        ? Promise.reject(new TypeError('offline'))
+        : reply(openLibrary),
+    );
+    expect(
+      await searchCovers('dom casmurro', { fetcher: half as never }),
+    ).toHaveLength(1);
+    const offline = vi.fn(() => Promise.reject(new TypeError('offline')));
+    await expect(
+      searchCovers('dom casmurro', { fetcher: offline as never }),
+    ).rejects.toThrow(BOOK_SEARCH_UNAVAILABLE);
   });
 });
 
