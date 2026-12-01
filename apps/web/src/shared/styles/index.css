@@ -5850,15 +5850,9 @@ input.custom-date-picker__validation {
     box-shadow: 0 0 0 1px
       color-mix(in srgb, var(--color-foreground) 30%, transparent);
   }
-  /* Só um contorno verde breve, sem expansão. */
+  /* Só um contorno verde estático; o componente o remove após 450 ms. */
   .book-row__glow {
-    animation: quick-glow-fade 300ms ease-out forwards;
     box-shadow: 0 0 0 1px var(--color-finances);
-  }
-}
-@keyframes quick-glow-fade {
-  to {
-    opacity: 0;
   }
 }
 /* Editar livro: capa e progresso acima do formulário. */

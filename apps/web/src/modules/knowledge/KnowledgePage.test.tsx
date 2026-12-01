@@ -392,8 +392,10 @@ describe('Conhecimento: sessões, metadados e audiolivros', () => {
       name: 'Registrar 3 capítulos hoje em Bíblia Sagrada',
     });
     expect(button.querySelector('.book-row__glow')).toBeInTheDocument();
-    fireEvent.animationEnd(button.querySelector('.book-row__glow')!);
-    expect(button.querySelector('.book-row__glow')).toBeNull();
+    // Some por temporizador, mesmo sem animação (movimento reduzido).
+    await waitFor(() =>
+      expect(button.querySelector('.book-row__glow')).toBeNull(),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(stored().records.readings).toEqual([]);
     expect(await screen.findByText('Registro desfeito')).toBeInTheDocument();
