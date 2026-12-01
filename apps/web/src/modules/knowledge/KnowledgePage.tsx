@@ -6,7 +6,6 @@ import { newId } from '../records/form';
 import { useState } from 'react';
 import { ActionButton } from '../../shared/components/ActionButton';
 import { FormDialog } from '../../shared/components/FormDialog';
-import { Icon } from '../../shared/components/Icon';
 import type { RecordPageProps } from '../records/types';
 import { Empty, Summary } from '../records/RecordUI';
 import { BookForm, ReadingForm, StudySessionForm } from './KnowledgeForms';
@@ -266,23 +265,13 @@ export function KnowledgePage({
             Adicionar livro
           </ActionButton>
         )}
-        <button
-          type="button"
-          className="filter-button"
-          onClick={() => setForm({ type: 'session' })}
-        >
-          <Icon name="clock" size={16} />
+        <ActionButton icon="clock" onClick={() => setForm({ type: 'session' })}>
           Sessão de estudo
-        </button>
+        </ActionButton>
         {records.books.length > 0 && (
-          <button
-            type="button"
-            className="filter-button"
-            onClick={() => setForm({ type: 'book' })}
-          >
-            <Icon name="plus" size={16} />
+          <ActionButton icon="plus" onClick={() => setForm({ type: 'book' })}>
             Novo livro
-          </button>
+          </ActionButton>
         )}
       </div>
       {bookSection(false)}

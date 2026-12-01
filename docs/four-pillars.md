@@ -64,7 +64,7 @@ pilares não dependem dessas integrações.
   de páginas e o Comando por voz consideram apenas livros medidos em páginas.
   Nenhum formulário fica aberto na página: no topo, **Registrar leitura**
   (livros e audiolivros; sem livros, **Adicionar livro**), **Sessão de
-  estudo** e **Novo livro** abrem o formulário numa janela (`FormDialog`), e
+  estudo** e **Novo livro** abrem o formulário numa janela (`FormDialog`); os três usam `ActionButton`, e
   “Editar” no histórico abre a mesma janela já na correção.
   Cada registro do pilar (livro adicionado, leitura, conclusão, sessão,
   importação, exclusão) mostra uma **confirmação visual** depois da gravação
