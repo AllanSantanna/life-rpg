@@ -2,7 +2,7 @@ import { FinanceHelp } from './FinanceHelp';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { LifeRecords } from '../records/types';
 import { daysBetween, displayDate } from '../records/dates';
-import { money } from './calculations';
+import { HIDDEN_AMOUNT, useFinancePrivacy, useMoney } from './privacy';
 import {
   chartPeriods,
   smoothWealthPath,
@@ -32,6 +32,8 @@ export function FinancialChart({
   /** Visão inicial: saldo na aba Carteira, patrimônio na aba Investimentos. */
   defaultView?: ChartView;
 }) {
+  const money = useMoney();
+  const hidden = useFinancePrivacy();
   const [view, setView] = useState<ChartView>(defaultView);
   const label = view === 'cash' ? 'Saldo disponível' : 'Patrimônio total';
   const pointLabel = view === 'cash' ? 'saldo disponível' : 'patrimônio';
@@ -198,14 +200,16 @@ export function FinancialChart({
             </span>{' '}
             {change === null
               ? 'Sem comparação no período'
-              : `${change > 0 ? '+' : ''}${money(change)}`}
+              : `${change > 0 && !hidden ? '+' : ''}${money(change)}`}
           </strong>
           <span>
             {change === null
               ? 'O histórico cresce com seus registros'
-              : percent === null
-                ? 'Percentual indisponível: base zero ou negativa'
-                : `${percent > 0 ? '+' : ''}${percent.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}% no histórico do período`}
+              : hidden
+                ? `${HIDDEN_AMOUNT}% no histórico do período`
+                : percent === null
+                  ? 'Percentual indisponível: base zero ou negativa'
+                  : `${percent > 0 ? '+' : ''}${percent.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}% no histórico do período`}
           </span>
         </div>
       </div>
@@ -279,7 +283,7 @@ export function FinancialChart({
                     textAnchor="end"
                     className="wealth-chart__axis"
                   >
-                    {compactMoney(value)}
+                    {hidden ? HIDDEN_AMOUNT : compactMoney(value)}
                   </text>
                 </g>
               ))}

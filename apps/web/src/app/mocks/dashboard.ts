@@ -1,5 +1,5 @@
 import type { MetricSnapshot } from '../../shared/components/MetricCard';
-import type { PlayerProfile } from '../../modules/profile/types';
+import type { LegacyPlayerProfile } from '../../modules/profile/types';
 import type {
   PlayerProgress,
   Attribute,
@@ -8,7 +8,7 @@ import type {
 import type { Mission } from '../../modules/missions/types';
 
 // Única fonte dos dados ilustrativos. Sem chamadas de API ou persistência.
-export const player: PlayerProfile = {
+export const player: LegacyPlayerProfile = {
   name: 'Allan',
   initials: 'AL',
   title: 'Explorador',

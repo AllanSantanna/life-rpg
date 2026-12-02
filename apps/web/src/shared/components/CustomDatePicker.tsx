@@ -39,6 +39,39 @@ interface Props {
   disabled?: boolean;
 }
 type View = 'days' | 'months' | 'years';
+/** Primeira grade aberta e textos de cada modo. */
+const modeText = {
+  date: {
+    view: 'days',
+    empty: 'Selecionar data',
+    dialog: 'Calendário',
+    typed: 'Digitar data',
+    placeholder: 'DD/MM/AAAA',
+    length: 10,
+    format: 'Informe uma data válida no formato DD/MM/AAAA.',
+    current: 'Hoje',
+  },
+  month: {
+    view: 'months',
+    empty: 'Selecionar mês',
+    dialog: 'Selecionar mês',
+    typed: 'Digitar mês',
+    placeholder: 'MM/AAAA',
+    length: 7,
+    format: 'Informe um mês válido no formato MM/AAAA.',
+    current: 'Mês atual',
+  },
+  year: {
+    view: 'years',
+    empty: 'Selecionar ano',
+    dialog: 'Selecionar ano',
+    typed: 'Digitar ano',
+    placeholder: 'AAAA',
+    length: 4,
+    format: 'Informe um ano válido com quatro dígitos (AAAA).',
+    current: 'Ano atual',
+  },
+} as const satisfies Record<DateMode, { view: View } & Record<string, unknown>>;
 
 export function CustomDatePicker({
   label,
@@ -73,7 +106,7 @@ export function CustomDatePicker({
     beforeClose: hideDialog,
   });
   const [cursor, setCursor] = useState(() => pickerCursor(value, mode, bounds));
-  const [view, setView] = useState<View>(mode === 'date' ? 'days' : 'months');
+  const [view, setView] = useState<View>(modeText[mode].view);
   const [text, setText] = useState(pickerDisplay(value, mode));
   const [error, setError] = useState('');
   const today = localDate();
@@ -91,7 +124,7 @@ export function CustomDatePicker({
   function begin(invalid = false) {
     if (disabled || readOnly) return;
     setCursor(pickerCursor(value, mode, bounds));
-    setView(mode === 'date' ? 'days' : 'months');
+    setView(modeText[mode].view);
     setText(pickerDisplay(value, mode));
     setError(invalid ? issue : '');
     popover.show();
@@ -109,12 +142,7 @@ export function CustomDatePicker({
   }
   function applyText() {
     const parsed = text.trim() ? parsePickerText(text, mode) : '';
-    if (parsed === null)
-      setError(
-        mode === 'date'
-          ? 'Informe uma data válida no formato DD/MM/AAAA.'
-          : 'Informe um mês válido no formato MM/AAAA.',
-      );
+    if (parsed === null) setError(modeText[mode].format);
     else commit(parsed);
   }
   function cursorMonth(next: string) {
@@ -163,6 +191,10 @@ export function CustomDatePicker({
     }
   }
   function chooseYear(candidate: number) {
+    if (mode === 'year') {
+      commit(String(candidate).padStart(4, '0'));
+      return;
+    }
     cursorMonth(`${String(candidate).padStart(4, '0')}-${month.slice(5)}`);
     setView('months');
   }
@@ -301,7 +333,12 @@ export function CustomDatePicker({
         behavior: 'auto',
       });
   }, [popover.open, popover.position]);
-  const current = mode === 'month' ? today.slice(0, 7) : today;
+  const current =
+    mode === 'year'
+      ? today.slice(0, 4)
+      : mode === 'month'
+        ? today.slice(0, 7)
+        : today;
   const header =
     view === 'years'
       ? `${yearStart} – ${Math.min(9999, yearStart + 11)}`
@@ -335,8 +372,7 @@ export function CustomDatePicker({
           id={`${id}-value`}
           className={value ? '' : 'custom-date-picker__placeholder'}
         >
-          {pickerDisplay(value, mode) ||
-            (mode === 'month' ? 'Selecionar mês' : 'Selecionar data')}
+          {pickerDisplay(value, mode) || modeText[mode].empty}
         </span>
         <Icon name="chevron" size={14} className="custom-select__chevron" />
       </button>
@@ -369,7 +405,7 @@ export function CustomDatePicker({
             ref={dialog}
             id={`${id}-calendar`}
             aria-modal="true"
-            aria-label={`${mode === 'month' ? 'Selecionar mês' : 'Calendário'}: ${label}`}
+            aria-label={`${modeText[mode].dialog}: ${label}`}
             aria-hidden={!popover.open || undefined}
             inert={!popover.open}
             className="custom-calendar"
@@ -570,16 +606,14 @@ export function CustomDatePicker({
               </div>
             )}
             <div className="custom-calendar__manual">
-              <label htmlFor={`${id}-typed`}>
-                {mode === 'date' ? 'Digitar data' : 'Digitar mês'}
-              </label>
+              <label htmlFor={`${id}-typed`}>{modeText[mode].typed}</label>
               <div>
                 <input
                   id={`${id}-typed`}
                   inputMode="numeric"
                   autoComplete="off"
-                  maxLength={mode === 'date' ? 10 : 7}
-                  placeholder={mode === 'date' ? 'DD/MM/AAAA' : 'MM/AAAA'}
+                  maxLength={modeText[mode].length}
+                  placeholder={modeText[mode].placeholder}
                   value={text}
                   aria-invalid={!!error || undefined}
                   aria-describedby={error ? `${id}-error` : undefined}
@@ -610,7 +644,7 @@ export function CustomDatePicker({
                 disabled={!!pickerError(current, mode, false, min, max)}
                 onClick={() => commit(current)}
               >
-                {mode === 'month' ? 'Mês atual' : 'Hoje'}
+                {modeText[mode].current}
               </button>
               {!required && (
                 <button type="button" onClick={() => commit('')}>

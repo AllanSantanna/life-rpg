@@ -66,6 +66,17 @@ A regra local `design-system/no-visual-drift`, definida em
 - Novos `<select>` nativos; reutilize `CustomSelect`.
 - `input type="date"` / `type="month"` literais; reutilize `CustomDatePicker`.
 - `input type="time"` literal; reutilize `CustomTimePicker`.
+- Campo numérico (`type="number"` ou `inputMode="numeric"`) cujo rótulo, `name`,
+  `aria-label`, `placeholder` ou `Field` indique data, mês, ano, horário, hora,
+  minuto, duração ou tempo; use `CustomDatePicker` (`date`/`month`/`year`) ou
+  `CustomTimePicker` (`time`/`duration`).
+- `input type="number"` sem `inputMode` (`numeric` ou `decimal`).
+
+Quantidades inteiras novas usam `NumberStepper`, e decimais usam texto com
+`inputMode="decimal"`; não crie `input type="number"`. O ESLint ainda não
+bloqueia todo `type="number"` porque restam campos legados em Treinos e Metas
+(veja “Qual controle usar”); a revisão deve recusar campos nativos novos.
+
 - Literais hex e funções RGB/HSL/OKLCH etc. dentro de `style`.
 - Utilitários Tailwind de cores arbitrárias, como `bg-[#123456]`.
 - Botões nativos sem `type` explícito; `ActionButton` mantém seu default seguro.

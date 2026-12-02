@@ -2,6 +2,15 @@ import '@testing-library/jest-dom/vitest';
 
 import { afterEach, beforeEach, vi } from 'vitest';
 
+// A busca de livros sugere títulos ao digitar. Nos testes, as APIs públicas
+// de livros respondem como sem rede, salvo quando o teste simula `fetch`
+// (vi.stubGlobal); as demais chamadas seguem o comportamento anterior.
+const originalFetch = globalThis.fetch;
+globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
+  /googleapis\.com\/books|openlibrary\.org/.test(String(input))
+    ? Promise.reject(new TypeError('Rede desativada nos testes.'))
+    : originalFetch(input, init)) as typeof fetch;
+
 // Component suites use a synchronous storage boundary, not a hook mock.
 // Native transactions, async hydration and cross-tab races have separate
 // Chromium integration coverage in the persistence/PWA audit.

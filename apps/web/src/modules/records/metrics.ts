@@ -8,7 +8,7 @@ import {
 } from '../finances/calculations';
 import { workoutStats } from '../workouts/calculations';
 import { sleepStats } from '../rest/calculations';
-import { readingStats } from '../knowledge/calculations';
+import { formatMinutes, readingStats } from '../knowledge/calculations';
 export function recordMetrics(
   records: LifeRecords,
   today: string,
@@ -21,7 +21,12 @@ export function recordMetrics(
   );
   const workout = workoutStats(records.workouts, today);
   const sleep = sleepStats(records.sleep, today, records.sleepGoalHours);
-  const reading = readingStats(records.books, records.readings, today);
+  const reading = readingStats(
+    records.books,
+    records.readings,
+    today,
+    records.studySessions,
+  );
   const entries: Pick<
     MetricSnapshot,
     'id' | 'title' | 'icon' | 'value' | 'unit' | 'details'
@@ -68,7 +73,10 @@ export function recordMetrics(
       value: String(reading.weekly),
       unit: 'páginas nos últimos 7 dias',
       details: [
-        { label: 'Mês atual', value: `${reading.monthly} páginas` },
+        {
+          label: 'Estudo e áudio · 7 dias',
+          value: formatMinutes(reading.weeklyMinutes),
+        },
         { label: 'Livros concluídos', value: String(reading.completed) },
       ],
     },

@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import { Tabs } from '../../shared/components/Tabs';
 
 const FOCUSABLE =
   'input:not([type="hidden"]):not([disabled]), [role="combobox"]:not([disabled]), textarea, button:not([disabled])';
@@ -36,71 +31,12 @@ export function InlineForm({ children }: { children: ReactNode }) {
   );
 }
 
-export interface FinanceTab<Id extends string> {
-  id: Id;
-  label: string;
-}
-/** Abas com roving tabIndex, setas, Home e End, como as abas de treino. */
-export function FinanceTabs<Id extends string>({
-  label,
-  tabs,
-  active,
-  onChange,
-  children,
-}: {
-  label: string;
-  tabs: readonly FinanceTab<Id>[];
-  active: Id;
-  onChange: (id: Id) => void;
-  children: ReactNode;
-}) {
-  const id = useId();
-  function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const next =
-      event.key === 'ArrowRight'
-        ? (index + 1) % tabs.length
-        : event.key === 'ArrowLeft'
-          ? (index + tabs.length - 1) % tabs.length
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? tabs.length - 1
-              : null;
-    if (next === null) return;
-    event.preventDefault();
-    onChange(tabs[next]!.id);
-    document.getElementById(`${id}-tab-${tabs[next]!.id}`)?.focus();
-  }
-  return (
-    <div className="finance-tabs">
-      <div role="tablist" aria-label={label} className="finance-tabs__list">
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${tab.id}`}
-            aria-controls={`${id}-panel`}
-            aria-selected={tab.id === active}
-            tabIndex={tab.id === active ? 0 : -1}
-            className={`filter-button${tab.id === active ? ' active' : ''}`}
-            onClick={() => onChange(tab.id)}
-            onKeyDown={(event) => move(event, index)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <div
-        id={`${id}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${id}-tab-${active}`}
-        className="finance-tabs__panel"
-      >
-        {children}
-      </div>
-    </div>
-  );
+export type { Tab as FinanceTab } from '../../shared/components/Tabs';
+/** Abas de Finanças: `Tabs` oficial com o bloco de estilos `finance-tabs`. */
+export function FinanceTabs<Id extends string>(
+  props: Omit<ComponentProps<typeof Tabs<Id>>, 'className'>,
+) {
+  return <Tabs {...props} className="finance-tabs" />;
 }
 
 /**

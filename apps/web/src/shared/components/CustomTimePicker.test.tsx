@@ -8,7 +8,13 @@ import {
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CustomTimePicker } from './CustomTimePicker';
-import { maskTimeText, parseTimeText } from '../dates/time';
+import {
+  durationMinutes,
+  formatDuration,
+  maskTimeText,
+  minutesToDuration,
+  parseTimeText,
+} from '../dates/time';
 const width = window.innerWidth,
   height = window.innerHeight;
 afterEach(() => {
@@ -227,5 +233,84 @@ describe('CustomTimePicker', () => {
     expect(parseTimeText('23:59')).toBe('23:59');
     for (const text of ['24:00', '12:60', '1:2', 'abc', ''])
       expect(parseTimeText(text)).toBeNull();
+  });
+  it('modo duração: mostra por extenso, sem Agora, e recusa duração zero', () => {
+    function Duration() {
+      const [value, setValue] = useState('');
+      return (
+        <CustomTimePicker
+          label="Duração"
+          mode="duration"
+          required
+          value={value}
+          onChange={setValue}
+        />
+      );
+    }
+    render(<Duration />);
+    const trigger = screen.getByRole('combobox', { name: 'Duração' });
+    expect(trigger).toHaveTextContent('Selecionar duração');
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('dialog', {
+      name: 'Selecionar duração: Duração',
+    });
+    // Começa em 30 minutos, não no horário atual.
+    expect(dialog).toHaveTextContent('30 min');
+    expect(within(dialog).queryByRole('button', { name: 'Agora' })).toBeNull();
+    const typed = within(dialog).getByRole('textbox', {
+      name: 'Digitar duração',
+    });
+    fireEvent.change(typed, { target: { value: '0000' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Escolha uma duração maior que zero.',
+    );
+    fireEvent.change(typed, { target: { value: '0145' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(trigger).toHaveTextContent('1 h 45 min');
+  });
+  it('modo duração aceita mais horas quando maxHours permite', () => {
+    function Long() {
+      const [value, setValue] = useState('');
+      return (
+        <CustomTimePicker
+          label="Duração"
+          mode="duration"
+          maxHours={99}
+          value={value}
+          onChange={setValue}
+        />
+      );
+    }
+    render(<Long />);
+    fireEvent.click(screen.getByRole('combobox', { name: 'Duração' }));
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('option', { name: '99 horas' }),
+    ).toBeInTheDocument();
+    const typed = within(dialog).getByRole('textbox', {
+      name: 'Digitar duração',
+    });
+    fireEvent.change(typed, { target: { value: '4530' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(screen.getByRole('combobox', { name: 'Duração' })).toHaveTextContent(
+      '45 h 30 min',
+    );
+  });
+  it('converte durações entre minutos e HH:mm', () => {
+    expect(minutesToDuration(6000, 99)).toBe('99:59');
+    expect(minutesToDuration(1815, 99)).toBe('30:15');
+    expect(durationMinutes('30:15')).toBe(1815);
+    expect(durationMinutes('01:30')).toBe(90);
+    // Durações podem passar de 24 h (audiolivros); minutos e formato não.
+    expect(durationMinutes('25:00')).toBe(1500);
+    expect(durationMinutes('25:60')).toBeNull();
+    expect(durationMinutes('1:30')).toBeNull();
+    expect(minutesToDuration(45)).toBe('00:45');
+    expect(minutesToDuration(1440)).toBe('23:59');
+    expect(formatDuration('00:45')).toBe('45 min');
+    expect(formatDuration('02:00')).toBe('2 h');
+    expect(formatDuration('01:05')).toBe('1 h 5 min');
+    expect(formatDuration('')).toBe('');
   });
 });

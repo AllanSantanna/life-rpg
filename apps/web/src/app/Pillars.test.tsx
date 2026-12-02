@@ -1,4 +1,6 @@
+import { knowledgeForm, historyAction, knowledgeTab } from '../test/knowledge';
 import { selectDate, selectOption } from '../test/selectOption';
+import { expandSection } from '../test/disclosure';
 import {
   cardAction,
   confirmDeletion,
@@ -30,7 +32,11 @@ function input(form: HTMLElement, label: string, value: string) {
     selectDate(control, value);
     return;
   }
-  if (control.getAttribute('role') === 'combobox') {
+  // Campo de texto com sugestões (combobox editável) é digitado normalmente.
+  if (
+    control.getAttribute('role') === 'combobox' &&
+    !(control instanceof HTMLInputElement)
+  ) {
     selectOption(control, value);
     return;
   }
@@ -195,6 +201,8 @@ describe('Fluxos reais dos quatro pilares', () => {
     input(form, 'Horas dormidas', '7,5');
     click(form, 'Salvar registro');
     expect(stored().records.sleep[0].hours).toBe(7.5);
+    // O histórico começa recolhido: abre-se para corrigir um dia anterior.
+    expandSection('Histórico de sono');
     fireEvent.click(
       screen.getByRole('button', { name: 'Editar sono de 12/11/2026' }),
     );
@@ -210,9 +218,7 @@ describe('Fluxos reais dos quatro pilares', () => {
     app.unmount();
     render(<App />);
     expect(screen.getByLabelText('Meta diária em horas')).toHaveValue('9');
-    expect(
-      screen.getByRole('region', { name: 'Histórico de sono' }),
-    ).toHaveTextContent('8,5 h');
+    expect(expandSection('Histórico de sono')).toHaveTextContent('8,5 h');
     const before = stored().records.sleep;
     fireEvent.click(
       screen.getByRole('button', { name: 'Excluir sono de 12/11/2026' }),
@@ -232,21 +238,21 @@ describe('Fluxos reais dos quatro pilares', () => {
   });
   it('cadastra vários livros, impede excesso de leitura e preserva livros finalizados após recarga', () => {
     const app = open('/conhecimento');
-    let form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    let form = knowledgeForm('Cadastrar livro');
     input(form, 'Título do livro', 'Minha jornada');
     input(form, 'Total de páginas', '100');
     click(form, 'Adicionar livro');
-    form = screen.getByRole('form', { name: 'Cadastrar livro' });
+    form = knowledgeForm('Cadastrar livro');
     input(form, 'Título do livro', 'Próximo livro');
     input(form, 'Total de páginas', '50');
     click(form, 'Adicionar livro');
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     input(form, 'Páginas lidas neste registro', '30');
     click(form, 'Adicionar leitura');
     expect(
       screen.getByRole('progressbar', { name: 'Leitura de Minha jornada' }),
     ).toHaveAttribute('aria-valuenow', '30');
-    form = screen.getByRole('form', { name: 'Registrar leitura' });
+    form = knowledgeForm('Registrar leitura');
     input(form, 'Páginas lidas neste registro', '71');
     click(form, 'Adicionar leitura');
     expect(within(form).getByRole('alert')).toHaveTextContent('ultrapassa');
@@ -254,20 +260,17 @@ describe('Fluxos reais dos quatro pilares', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Concluir Minha jornada' }),
     );
+    knowledgeTab('Concluídos');
     expect(
       screen.getByRole('region', { name: 'Livros concluídos' }),
     ).toHaveTextContent('Minha jornada');
     app.unmount();
     render(<App />);
+    knowledgeTab('Concluídos');
     expect(
       screen.getByRole('region', { name: 'Livros concluídos' }),
     ).toHaveTextContent('Minha jornada');
-    const history = within(
-      screen.getByRole('region', { name: 'Histórico de leitura' }),
-    );
-    fireEvent.click(
-      history.getAllByRole('button', { name: /Editar leitura/ })[0]!,
-    );
+    historyAction('Minha jornada', 'Editar');
     form = screen.getByRole('form', { name: 'Corrigir leitura' });
     input(form, 'Páginas lidas neste registro', '20');
     click(form, 'Salvar leitura');

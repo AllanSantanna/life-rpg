@@ -6,7 +6,7 @@ import {
 } from '../../shared/components/ActionMenu';
 import { displayDate } from '../records/dates';
 import type { RecordPageProps } from '../records/types';
-import { money } from './calculations';
+import { useFinancePrivacy, useMoney } from './privacy';
 import { CategoryIcon } from './CategoryIcon';
 import { Disclosure } from '../../shared/components/Disclosure';
 import { isInitialPosition } from './initialPosition';
@@ -79,6 +79,8 @@ export function InvestmentCard({
   usdStatus: QuoteStatus;
   market?: MarketTracker | undefined;
 }) {
+  const money = useMoney();
+  const hidden = useFinancePrivacy();
   const value = investmentValue(records, investment.id, today);
   const box = investment.category === 'Caixinhas bancárias';
   const bitcoin = investment.category === 'Bitcoin';
@@ -91,11 +93,16 @@ export function InvestmentCard({
     onCommand,
   );
   const status = usd ? usdStatus : btcStatus;
-  const figures = cardFigures(investment, value, {
-    btc: btcQuote,
-    usd: usdQuote,
-    stale: status.stale,
-  });
+  const figures = cardFigures(
+    investment,
+    value,
+    {
+      btc: btcQuote,
+      usd: usdQuote,
+      stale: status.stale,
+    },
+    { money, hidden },
+  );
   const shares = isMarketCategory(investment.category);
   const costIssue = shareCostIssue(
     investment.category,

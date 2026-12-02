@@ -1,0 +1,48 @@
+/* NumberStepper: “−” campo “+”. O campo vem primeiro no DOM (o rótulo do
+   Field o nomeia) e a grade coloca os botões nas laterais. Botões no visual
+   do gatilho do CustomSelect; o campo herda `.record-field input`. */
+.number-stepper {
+  display: grid;
+  grid-template-columns: var(--control-height) minmax(0, 1fr) var(
+      --control-height
+    );
+  gap: var(--space-2);
+}
+.number-stepper input {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.number-stepper__button {
+  display: inline-grid;
+  place-items: center;
+  grid-row: 1;
+  min-height: var(--control-height);
+  padding: 0;
+  color: #e4e4e7;
+  background: #101010;
+  border: 1px solid #ffffff22;
+  border-radius: var(--control-radius);
+  cursor: pointer;
+  transition:
+    border-color 0.16s,
+    background-color 0.16s;
+}
+.number-stepper__button--down {
+  grid-column: 1;
+}
+.number-stepper__button--up {
+  grid-column: 3;
+}
+.number-stepper__button:hover:not(:disabled) {
+  border-color: #ffffff40;
+  background: var(--color-surface);
+}
+.number-stepper__button:active:not(:disabled) {
+  border-color: var(--area-color, var(--color-primary));
+}
+.number-stepper__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

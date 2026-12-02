@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { expandSection } from '../../test/disclosure';
 import { StrictMode, useState } from 'react';
 import {
   act,
@@ -242,14 +243,15 @@ const movementsShown = () => {
 describe('regressão: “comprei um chocolate de r$ 10”', () => {
   it('sem categoria compatível: nada aparece como escolhido e Confirmar explica o que falta', async () => {
     seed();
-    speak('comprei um chocolate de r$ 10');
+    // Item sem dica de categoria (chocolate agora sugere Mercado).
+    speak('comprei um chaveiro de r$ 10');
     expect(
       within(voice()).getByRole('heading', { name: 'Confirmar despesa' }),
     ).toBeInTheDocument();
     expect(card()).toHaveTextContent('Finanças · Registrar despesa');
     expect(card()).toHaveAttribute('data-tone', 'expense');
     expect(pressed('Tipo de movimentação')).toEqual(['Despesa']);
-    expect(within(card()).getByLabelText('Descrição')).toHaveValue('Chocolate');
+    expect(within(card()).getByLabelText('Descrição')).toHaveValue('Chaveiro');
     expect(within(card()).getByLabelText('Valor (R$)')).toHaveValue('R$ 10,00');
     expect(card()).toHaveTextContent('Hoje');
     // “Geral” é opção (categoria padrão do app), mas não está escolhida.
@@ -278,7 +280,7 @@ describe('regressão: “comprei um chocolate de r$ 10”', () => {
     expect(stored().records.movements).toEqual([
       expect.objectContaining({
         kind: 'expense',
-        description: 'Chocolate',
+        description: 'Chaveiro',
         amountCents: 1000,
         category: 'Geral',
         date: today,
@@ -378,9 +380,7 @@ describe('confirmação por pilar', () => {
     view.unmount();
     window.history.replaceState(null, '', '/descanso');
     render(<App />);
-    expect(screen.getByLabelText('Histórico de sono')).toHaveTextContent(
-      '7,5 h',
-    );
+    expect(expandSection('Histórico de sono')).toHaveTextContent('7,5 h');
   });
 
   it('sono existente: pergunta antes de substituir; não duplica', async () => {

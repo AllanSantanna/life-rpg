@@ -94,6 +94,7 @@ async function storagePage(context) {
     window.repo = window.makeRepo();
     window.fixture = syntheticPlayer;
     window.initial = state.createInitialPlayerState;
+    window.storageVersion = state.PLAYER_STORAGE_VERSION;
     window.listCopies = () =>
       new Promise((resolve, reject) => {
         const request = indexedDB.open('life-rpg:records', 1);
@@ -144,11 +145,13 @@ async function appPage(context, data) {
   await page.locator('.app-shell').waitFor();
   return page;
 }
+/** Perfil › Editar perfil, onde fica o nome do jogador. */
 async function openProfile(page) {
   await page
     .getByRole('navigation', { name: 'Navegação principal' })
     .getByRole('button', { name: 'Perfil' })
     .click();
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await page.getByRole('textbox', { name: 'Nome do jogador' }).waitFor();
 }
 /**
@@ -166,7 +169,11 @@ async function openSettings(page) {
     await intro.getByRole('button', { name: 'Entendi', exact: true }).click();
   if (await footer.isVisible()) await footer.click();
   else {
-    await openProfile(page);
+    // O acesso fica na página Perfil (não em Editar perfil, onde está o nome).
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('button', { name: 'Perfil' })
+      .click();
     await page.locator('.settings-entry').click();
   }
   const section = page.getByRole('region', { name: 'Gerenciamento de dados' });
@@ -329,7 +336,11 @@ try {
     async (context) => {
       const page = await storagePage(context);
       const result = await page.evaluate(async () => {
-        const raw = JSON.stringify({ version: 8, data: { broken: true } });
+        // Inválido na versão atual: protegido como inválido, sem migração.
+        const raw = JSON.stringify({
+          version: window.storageVersion,
+          data: { broken: true },
+        });
         localStorage.setItem('life-rpg:player-state', raw);
         const first = await window.repo.load();
         const imported = await window.repo.importBackup(
@@ -493,7 +504,7 @@ try {
       const name = b.getByRole('textbox', { name: 'Nome do jogador' });
       await name.fill('Gravado na aba B');
       const previous = await readCanonical(b);
-      await b.getByRole('button', { name: 'Salvar nome' }).click();
+      await b.getByRole('button', { name: 'Salvar perfil' }).click();
       // A aba B precisa ter confirmado o commit antes da confirmação na aba A.
       const committed = JSON.parse(await waitForCommit(b, previous));
       assert.equal(committed.data.profile.name, 'Gravado na aba B');

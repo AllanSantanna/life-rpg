@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WhatsNewDialog } from './WhatsNewDialog';
-import { latestRelease } from './releases';
+import { latestRelease, releaseLabel } from './releases';
 
 const release = latestRelease()!;
 
@@ -35,7 +35,8 @@ describe('WhatsNewDialog', () => {
     expect(dialog).toHaveAccessibleDescription(
       'Confira as melhorias que chegaram ao Life RPG.',
     );
-    expect(screen.getByText('Atualização de novembro de 2026')).toBeVisible();
+    // Rótulo da entrada mais recente (o mês muda a cada publicação).
+    expect(screen.getByText(releaseLabel(release))).toBeVisible();
     for (const group of release.groups) {
       const section = screen.getByRole('region', { name: group.title });
       for (const item of group.items) {

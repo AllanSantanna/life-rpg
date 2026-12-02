@@ -183,6 +183,28 @@ describe('Quests livres, ciclos e indicadores', () => {
     expect(currentGoalCycle(pages.items[0]!, pages, records, today).value).toBe(
       30000,
     );
+    // Audiolivros (minutos) e livros em capítulos não entram na Quest de páginas.
+    const withAudio = {
+      ...records,
+      books: [
+        { id: 'b', title: 'Livro', totalPages: 500 },
+        { id: 'a', title: 'Áudio', totalPages: 600, format: 'audio' as const },
+        {
+          id: 'c',
+          title: 'Bíblia',
+          totalPages: 1189,
+          unit: 'chapters' as const,
+        },
+      ],
+      readings: [
+        ...records.readings,
+        { id: 'r3', bookId: 'a', date: today, pages: 90 },
+        { id: 'r4', bookId: 'c', date: today, pages: 5 },
+      ],
+    };
+    expect(
+      currentGoalCycle(pages.items[0]!, pages, withAudio, today).value,
+    ).toBe(30000);
     const sleep = goal({
       pillar: 'Descanso',
       tracking: 'automatic',

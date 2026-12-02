@@ -2,7 +2,7 @@ import { FinanceHelp } from './FinanceHelp';
 import { useId, useState } from 'react';
 import { Empty } from '../records/RecordUI';
 import type { LifeRecords } from '../records/types';
-import { money } from './calculations';
+import { useMoney } from './privacy';
 import { CategoryIcon } from './CategoryIcon';
 import { FinancialChart } from './FinancialChart';
 import { categoryLabel } from './investmentActions';
@@ -136,6 +136,7 @@ function Distribution({ rows }: { rows: CategoryBreakdown[] }) {
 }
 
 function CostValue({ rows }: { rows: CategoryBreakdown[] }) {
+  const money = useMoney();
   const max = Math.max(1, ...rows.flatMap((row) => [row.cost, row.value]));
   return (
     <div className="panel record-section investment-chart">

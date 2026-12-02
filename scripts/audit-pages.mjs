@@ -119,10 +119,14 @@ async function syntheticBackup(context) {
       `${dev}/src/test/backupFixtures.ts`
     );
     const { createBackupFile } = await import(`${dev}/src/app/backupFile.ts`);
+    const { PLAYER_STORAGE_VERSION } = await import(
+      `${dev}/src/app/playerState.ts`
+    );
     const value = syntheticPlayer(2);
     value.profile.name = 'Pages sintético';
-    return createBackupFile(JSON.stringify({ version: 8, data: value }))
-      .content;
+    return createBackupFile(
+      JSON.stringify({ version: PLAYER_STORAGE_VERSION, data: value }),
+    ).content;
   }, dev);
   await page.close();
   const path = `${out}/synthetic-backup.json`;
@@ -420,6 +424,7 @@ try {
       const page = await open(context);
       await controlled(page);
       await nav(page, 'Perfil');
+      await page.getByRole('button', { name: 'Editar perfil' }).click();
       const name = page.getByRole('textbox', { name: 'Nome do jogador' });
       await name.fill('Jogador offline');
       const previous = await readCanonical(page).catch(() => null);
@@ -444,7 +449,7 @@ try {
             };
           }),
       );
-      await page.getByRole('button', { name: 'Salvar nome' }).click();
+      await page.getByRole('button', { name: 'Salvar perfil' }).click();
       await page
         .getByText('Gravação em andamento · aguarde a confirmação', {
           exact: true,
@@ -466,6 +471,7 @@ try {
         await page.locator('.app-shell').waitFor();
       }
       await nav(page, 'Perfil');
+      await page.getByRole('button', { name: 'Editar perfil' }).click();
       assert.equal(
         await page
           .getByRole('textbox', { name: 'Nome do jogador' })
@@ -503,6 +509,7 @@ try {
       await page.close();
       const next = await open(context, 'perfil');
       await untilWaiting(next, false);
+      await next.getByRole('button', { name: 'Editar perfil' }).click();
       assert.equal(
         await next
           .getByRole('textbox', { name: 'Nome do jogador' })

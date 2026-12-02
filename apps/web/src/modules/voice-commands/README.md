@@ -108,9 +108,16 @@ O interpretador entende somente os formatos abaixo; frases fora deles mostram
 - **Mais de um valor diferente** pede esclarecimento. “Três chocolates por dez
   reais” fica R$ 10,00 (não multiplica); só “por dez reais **cada**” mostra
   “3 × R$ 10,00” para confirmação.
-- **Categoria:** inferida por palavras-chave apenas quando corresponde a uma
-  categoria já existente no histórico (ex.: chocolate, mercado → Alimentação).
-  Caso contrário, o cartão pede a escolha. Nenhuma categoria é criada.
+- **Categoria:** as opções são as mesmas do formulário (`categoryOptions`):
+  usadas no histórico primeiro, depois as categorias fixas e `Geral`. A
+  sugestão vem de dicas pontuadas em `parser.ts`: expressões (“comer fora”,
+  “conta de luz”, “mercado livre”) valem 4, locais e atividades (cinema,
+  restaurante, mercado, farmácia) valem 3 e itens (macarrão, pipoca, arroz)
+  valem 1. Ex.: cinema → Lazer; macarrão → Mercado; comer fora, restaurante,
+  iFood → Alimentação fora de casa; pipoca no cinema → Lazer. Um sinônimo já
+  usado (ex.: “Alimentação”) tem preferência sobre a categoria fixa. Sem dica
+  ou com empate entre categorias diferentes, o cartão pede a escolha. Nenhuma
+  categoria é criada.
 - **Livro:** título exato ou parcial, sem acentos. Um único livro em andamento
   é escolhido quando nenhum título é dito; título ambíguo ou ausente com vários
   livros pede a escolha no cartão (só livros em andamento); livro concluído não

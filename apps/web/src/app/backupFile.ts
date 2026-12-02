@@ -31,6 +31,8 @@ export interface BackupCounts {
   sleep: number;
   books: number;
   readings: number;
+  studySessions: number;
+  pastReads: number;
   goals: number;
   goalUpdates: number;
   missionEvents: number;
@@ -118,6 +120,8 @@ export function countBackupRecords(state: PlayerState): BackupCounts {
     sleep: records.sleep.length,
     books: records.books.length,
     readings: records.readings.length,
+    studySessions: records.studySessions?.length ?? 0,
+    pastReads: records.pastReads?.length ?? 0,
     goals: state.goals.items.length,
     goalUpdates: state.goals.updates.length,
     missionEvents: state.missionEvents.length,
@@ -145,23 +149,24 @@ export function backupFileName(now: Date): string {
 
 /**
  * Converte o texto canônico confirmado (`{ version, data }`) em arquivo de
- * backup. Recusa conteúdo que não seja um jogador válido na versão atual.
+ * backup. Um canônico de versão anterior ainda não regravado (a abertura não
+ * regrava; a primeira ação grava a versão atual) é exportado já migrado, pelas
+ * migrações oficiais. Recusa conteúdo inválido ou de versão futura.
  */
 export function createBackupFile(
   canonicalRaw: string,
   now = new Date(),
 ): { fileName: string; content: string; counts: BackupCounts } {
   const envelope: unknown = JSON.parse(canonicalRaw);
-  if (
-    !isRecord(envelope) ||
-    envelope.version !== PLAYER_STORAGE_VERSION ||
-    !isPlayerState(envelope.data)
-  )
+  const read = isRecord(envelope)
+    ? readPayload(envelope.version, envelope.data)
+    : null;
+  if (!read?.ok)
     throw new Error(
       'Os registros confirmados não passaram na validação. Use as cópias de segurança do Perfil.',
     );
-  const payload = { version: envelope.version, data: envelope.data };
-  const counts = countBackupRecords(envelope.data);
+  const payload = { version: PLAYER_STORAGE_VERSION, data: read.data };
+  const counts = countBackupRecords(read.data);
   const file: BackupFileV1 = {
     format: BACKUP_FORMAT,
     formatVersion: BACKUP_FORMAT_VERSION,

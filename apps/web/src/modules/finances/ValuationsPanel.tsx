@@ -7,7 +7,7 @@ import type { RecordPageProps } from '../records/types';
 import { Actions, DateField, Field, RecordForm } from '../records/RecordUI';
 import { formCents, formText, newId } from '../records/form';
 import { emptyLedger } from './types';
-import { money } from './calculations';
+import { useMoney } from './privacy';
 import { useCommand } from '../records/useCommand';
 import { displayDate } from '../records/dates';
 
@@ -22,6 +22,7 @@ export function ValuationsPanel({
   today,
   onCommand,
 }: RecordPageProps) {
+  const money = useMoney();
   const ledger = records.finance ?? emptyLedger();
   const [valuationId, setValuationId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);

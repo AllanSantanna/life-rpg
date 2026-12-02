@@ -12,6 +12,8 @@ export function ConfirmAction({
   confirmLabel = 'Confirmar exclusão',
   ariaLabel,
   className = 'text-action',
+  startOpen = false,
+  onClose,
 }: {
   /** Texto visível do gatilho. */
   label: string;
@@ -22,8 +24,15 @@ export function ConfirmAction({
   /** Nome acessível quando o rótulo visível se repete numa lista. */
   ariaLabel?: string;
   className?: string;
+  /**
+   * Já abre na confirmação (ex.: “Excluir” escolhido num `ActionMenu`).
+   * Ao fechar (cancelar ou confirmar), chama `onClose`; quem chama decide
+   * para onde o foco volta.
+   */
+  startOpen?: boolean;
+  onClose?: () => void;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(startOpen);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const trigger = useRef<HTMLButtonElement>(null);
@@ -38,6 +47,7 @@ export function ConfirmAction({
   const close = () => {
     returnFocus.current = true;
     setConfirming(false);
+    onClose?.();
   };
   return confirming ? (
     <div

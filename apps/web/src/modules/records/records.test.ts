@@ -290,6 +290,10 @@ describe('Registros reais e cálculos dos pilares', () => {
       weekly: 100,
       monthly: 100,
       completed: 1,
+      weeklyChapters: 0,
+      monthlyChapters: 0,
+      weeklyMinutes: 0,
+      monthlyMinutes: 0,
     });
     expect(
       apply(state, {

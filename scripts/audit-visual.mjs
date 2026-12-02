@@ -596,6 +596,7 @@ try {
         for (const [name, route] of Object.entries({
           dashboard: '/',
           perfil: '/perfil',
+          'perfil-editar': '/perfil/editar',
           classes: '/perfil/classes',
           'classe-guerreiro': '/perfil/classes/guerreiro',
           'classe-estrategista': '/perfil/classes/estrategista',
@@ -655,9 +656,10 @@ try {
                 .map((rect, index) => rect.top - sections[index].bottom);
             });
             check(
-              // Ficha, nome, conquistas, Configurações (abaixo de 1024 px) e
-              // Novidades da versão; o backup fica em Configurações.
-              gaps.length === (width < 1024 ? 4 : 3) &&
+              // Ficha, conquistas, Configurações (abaixo de 1024 px) e
+              // Novidades da versão; o nome fica em Editar perfil e o backup
+              // em Configurações.
+              gaps.length === (width < 1024 ? 3 : 2) &&
                 gaps.every((gap) => gap >= 16),
               'perfil-espacamento',
               width,
@@ -939,9 +941,11 @@ try {
         await page.getByRole('option', { name: value, exact: true }).click();
         await capture(page, name, width);
       }
+      // Nome e gênero ficam em Editar perfil (/perfil/editar).
       await page.goto(base + '/perfil');
+      await page.getByRole('button', { name: 'Editar perfil' }).click();
       await page.getByRole('textbox', { name: 'Nome do jogador' }).fill('   ');
-      await page.getByRole('button', { name: 'Salvar nome' }).click();
+      await page.getByRole('button', { name: 'Salvar perfil' }).click();
       await capture(page, 'perfil-erro', width);
       check(
         (await page.getByRole('alert').count()) === 1,
@@ -968,6 +972,7 @@ try {
     for (const [name, route] of Object.entries({
       dashboard: '/',
       perfil: '/perfil',
+      'perfil-editar': '/perfil/editar',
       conhecimento: '/conhecimento',
       financas: '/financas',
       treinos: '/treinos',

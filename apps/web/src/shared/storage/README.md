@@ -1,7 +1,7 @@
 # Persistência local e evolução real
 
 Fonte de verdade: IndexedDB `life-rpg:records` (schema 1), com as stores `state`
-e `copies`. O payload canônico usa `{ version: 8, data: PlayerState }`, acompanhado
+e `copies`. O payload canônico usa `{ version: 10, data: PlayerState }`, acompanhado
 de uma revisão. `transactionalStateStorage.ts` implementa importação, cópias e
 comparação da revisão dentro de transações `readwrite`; o hook
 `app/usePlayerState.ts` confirma o salvamento somente após o commit.
@@ -18,9 +18,12 @@ Importar usa o mesmo caminho transacional de restaurar uma cópia.
 
 - Perfil pessoal e preferências de navegação/filtros.
 - `records`: todos os dados reais dos quatro pilares, inclusive contas,
-  investimentos, cotações, caixinhas, livros, leituras, treinos e sono.
+  investimentos, cotações, caixinhas, livros, leituras, sessões de estudo,
+  treinos e sono.
 - `missionEvents`: confirmações explícitas do usuário, com ID da missão, data
   civil, estado concluído/desfeito e `source: 'user'`. Uma entrada por missão/data.
+- `modules`: pilares desativados pelo jogador (`disabledPillars`), ver
+  [modulação](../../../../../docs/four-pillars.md#modulação-dos-pilares).
 
 XP, nível, atributos, conquistas, Radar e gráficos de XP são projeções recalculadas.
 As chaves `life-rpg:achievement-presentation` e `life-rpg:achievements-view` guardam
@@ -121,7 +124,7 @@ da versão nova. Não há backend nem sincronização entre dispositivos. Veja o
 
 1. Abra no mesmo endereço usado anteriormente. O progresso deve refletir apenas
    seus registros e missões confirmadas, mantendo o perfil e os quatro pilares.
-2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 8 e a revisão. A chave legada deve permanecer igual. Recarregue:
+2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 10 e a revisão. A chave legada deve permanecer igual. Recarregue:
    XP/nível devem permanecer iguais, sem novo crédito ou migração.
 3. Em uma origem/navegador sem dados, confira nível 1/0 XP, Radar zero e conquistas
    bloqueadas. Registre um treino: 150 XP. Sua quest automática de treino não duplica esse prêmio.
@@ -170,8 +173,39 @@ envelope original.
 `records.advancedWorkouts` é opcional, com contrato interno `version: 1`.
 Guarda a preferência, exercícios personalizados, fichas e snapshots de sessões
 com séries, cargas, repetições, RIR e observações. A ausência do campo representa
-modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v8 hoje),
+modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v10 hoje),
 sem migração ou gravação na montagem. Desativar o modo preserva o conteúdo.
 Recordes, volumes e evolução são projeções; não existe crédito de XP avançado.
 A conclusão pode atualizar atomicamente o registro diário existente por data.
 Veja [Treinos](../../modules/workouts/README.md).
+
+## Modulação, gênero do perfil e migração v8 → v9
+
+A v9 acrescenta `modules: { disabledPillars }` e `profile.gender`
+(`'male' | 'female' | null`). V1–v8 recebem `gender: null` (não informado). O gênero é opcional: um estado v9
+gravado antes do campo existir continua válido, sem cair na proteção. A validação exige uma lista
+única, só com pilares conhecidos e com ao menos um pilar ativo. V1–v8 migram em
+memória para o formato da v8 e recebem `disabledPillars: []` (quatro pilares
+ativos); nenhum outro campo é alterado. Como na v7 → v8, a abertura não regrava
+o envelope; a primeira ação grava a v9. Uma versão anterior do app vê a v9 como
+desconhecida e não grava por cima da escolha do jogador. Desativar um pilar não
+apaga registros: XP, Radar e classe são projeções filtradas pelos pilares ativos.
+
+## Conhecimento ampliado e migração v9 → v10
+
+A v10 acrescenta somente campos opcionais ao pilar Conhecimento:
+`records.studySessions` (sessões de estudo: `id`, `date`, `kind`, `subject`,
+`minutes` de 1 a 1.440 e `notes` opcional) e, em cada livro, `author`, `edition`
+(versão ou edição, até 100 caracteres), `format` (`print`, `ebook` ou `audio`;
+ausente = físico), `unit` (`pages`, `chapters` ou `minutes`), `coverUrl` (HTTPS)
+e `notes` (até 2.000 caracteres, sem texto vazio). `unit` ausente significa
+minutos no audiolivro e páginas nos demais; `pages` exige formato não áudio e
+`minutes` exige audiolivro, enquanto `chapters` vale para qualquer formato.
+`totalPages` e `readings[].pages` guardam a quantidade nessa unidade; os nomes
+dos campos foram mantidos para preservar os registros existentes. Um livro com
+leituras não troca de unidade. `records.pastReads` guarda livros lidos em anos
+anteriores (`id`, `year` de 1900 até o ano atual, `title`, `author` e `coverUrl`
+opcionais): é só registro, sem efeito em XP, Radar, classe ou conquistas. A v9 é válida sem alteração: a migração apenas valida os
+dados e troca o envelope; a abertura não regrava e a primeira ação grava a v10.
+Uma versão anterior do app vê a v10 como desconhecida e não grava por cima das
+sessões, capas e anotações.

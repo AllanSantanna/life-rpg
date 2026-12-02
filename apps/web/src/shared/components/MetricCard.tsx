@@ -19,15 +19,19 @@ export function MetricCard({
   metric,
   onOpen,
   actionLabel,
+  inactive = false,
 }: {
   metric: MetricSnapshot;
   onOpen?: () => void;
   actionLabel?: string;
+  /** Pilar desativado na modulação: cartão apagado, ação abre o aviso. */
+  inactive?: boolean;
 }) {
   return (
     <article
       className={`panel metric-card metric-${metric.id} relative overflow-hidden p-5 sm:p-6`}
       aria-labelledby={`metric-${metric.id}`}
+      data-pillar-disabled={inactive || undefined}
     >
       <div className="metric-heading">
         <h3 id={`metric-${metric.id}`}>
@@ -81,10 +85,16 @@ export function MetricCard({
           className="metric-open"
           onClick={onOpen}
           aria-label={
-            actionLabel ? `${actionLabel} de ${metric.title}` : undefined
+            inactive
+              ? `${metric.title}: pilar desativado`
+              : actionLabel
+                ? `${actionLabel} de ${metric.title}`
+                : undefined
           }
         >
-          {actionLabel ?? `Registrar ${metric.title}`}{' '}
+          {inactive
+            ? 'Pilar desativado'
+            : (actionLabel ?? `Registrar ${metric.title}`)}{' '}
           <span aria-hidden="true">↗</span>
         </button>
       )}

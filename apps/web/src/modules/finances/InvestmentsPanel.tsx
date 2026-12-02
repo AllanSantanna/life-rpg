@@ -9,7 +9,8 @@ import { displayDate } from '../records/dates';
 import { formText, newId } from '../records/form';
 import { Actions, Empty, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand, RecordPageProps } from '../records/types';
-import { investmentTotals, money } from './calculations';
+import { investmentTotals } from './calculations';
+import { HIDDEN_AMOUNT, useFinancePrivacy, useMoney } from './privacy';
 import { CategoryIcon } from './CategoryIcon';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { Disclosure } from '../../shared/components/Disclosure';
@@ -27,7 +28,6 @@ import { InvestmentCard, type QuoteStatus } from './InvestmentCard';
 import type { MarketTracker } from './useMarketQuotes';
 import { categoryLabel, type InvestmentAction } from './investmentActions';
 import { InvestmentFields } from './InvestmentFields';
-import { formatCurrency } from './monetary';
 import { SavingsBalanceForm } from './SavingsBoxCard';
 import { SavingsBoxFields } from './SavingsBoxFields';
 import { TickerField } from './TickerField';
@@ -69,6 +69,7 @@ export function InvestmentsPanel({
   market,
   charts,
 }: Props) {
+  const money = useMoney();
   const [creating, setCreating] = useState(false);
   /** Aporte ou retirada geral, com escolha do investimento no formulário. */
   const [operating, setOperating] = useState(false);
@@ -469,6 +470,8 @@ function InvestmentHistory({
   run: (command: RecordCommand) => string | null;
   onDelete: (pending: PendingDeletion) => void;
 }) {
+  const money = useMoney();
+  const hidden = useFinancePrivacy();
   const [filters, setFilters] = useState<EntryFilters>({
     investmentId: ALL,
     category: ALL,
@@ -600,7 +603,7 @@ function InvestmentHistory({
                       ' · Data original não informada'
                     : displayDate(item.date)}
                   {item.quantity !== undefined &&
-                    ` · Quantidade: ${asset?.category === 'Dólar (USD)' ? formatCurrency(Math.round(item.quantity * 100), 'USD') : item.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 }) + (asset?.category === 'Bitcoin' ? ' BTC' : ' unidades')}${item.purchasePriceCents !== undefined ? ' · Preço: ' + money(item.purchasePriceCents) : ''}`}
+                    ` · Quantidade: ${asset?.category === 'Dólar (USD)' ? money(Math.round(item.quantity * 100), 'USD') : (hidden ? HIDDEN_AMOUNT : item.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 8 })) + (asset?.category === 'Bitcoin' ? ' BTC' : ' unidades')}${item.purchasePriceCents !== undefined ? ' · Preço: ' + money(item.purchasePriceCents) : ''}`}
                   {item.costUnknown &&
                     ' · Posição existente; custo desconhecido, sem débito em conta'}
                 </p>

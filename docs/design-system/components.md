@@ -28,11 +28,46 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
 
 ## Formulários e seleção
 
+### Qual controle usar
+
+Antes de criar um campo, escolha o controle pelo **tipo do dado**, não pela
+aparência. Esta tabela é obrigatória para qualquer formulário novo; o ESLint
+(`design-system/no-visual-drift`) bloqueia os desvios mais comuns.
+
+| Dado                                       | Controle oficial                                                                      | Nunca use                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Data                                       | `CustomDatePicker` (`DateField` em formulários de registro)                           | `input type="date"`, texto livre           |
+| Mês                                        | `CustomDatePicker mode="month"`                                                       | `input type="month"`, select de meses      |
+| Ano                                        | `CustomDatePicker mode="year"`                                                        | `input type="number"`, select de anos      |
+| Horário (hora do dia)                      | `CustomTimePicker` (modo `time`)                                                      | `input type="time"`, dois campos numéricos |
+| Duração ou tempo decorrido                 | `CustomTimePicker mode="duration"`; `maxHours` acima de 23 h (até 99)                 | `input type="number"` em minutos ou horas  |
+| Posição numa mídia (“Parei em 3 h 5 min”)  | `CustomTimePicker mode="duration"` (o app calcula a diferença)                        | Pedir que a pessoa calcule o tempo         |
+| Quantidade inteira (páginas, séries, dias) | `NumberStepper` (“−” campo “+”, teclado numérico, `min`/`max`)                        | `input type="number"` (setas nativas)      |
+| Quantidade decimal (carga, horas de sono)  | Texto com `inputMode="decimal"` (aceita vírgula)                                      | `input type="number"`                      |
+| Dinheiro                                   | `MoneyInput`                                                                          | Campo numérico com centavos manuais        |
+| Escolha entre opções                       | `CustomSelect`; poucas opções visíveis podem usar `.filter-button` com `aria-pressed` | `<select>` nativo                          |
+| Texto longo                                | `textarea` com a classe do módulo (ex.: `.knowledge-notes`)                           | `input` para anotações                     |
+
+Se nenhum controle atender, **evolua o componente oficial** (novo `mode`,
+nova prop) e documente aqui, como foi feito com `mode="year"` e
+`mode="duration"`. Não crie um campo paralelo nem desative a regra para o
+módulo. As horas de sono continuam decimais (`7,5`) por serem uma quantidade
+de horas, não um horário nem uma duração escolhida em colunas.
+
+Os `input type="number"` que ainda existem em Treinos e Metas são legado
+anterior ao `NumberStepper` (a grade compacta de séries, `.session-set-row`,
+esconde as setas nativas). Não copie esse padrão: o campo nativo exibe as
+setas do navegador, fora da identidade escura/vermelha do app. Em telas
+novas, ou ao mexer num desses campos, use `NumberStepper`.
+
 - `Field`: label envolvendo rótulo e campo. `RecordForm`: título, `FormData` e
   captura de erro com `role="alert"`. `DateField`, `Summary`, `Empty` e
   `RecordFeedback` também estão em `RecordUI`.
-- Inputs usam `.record-field input`; textarea tem regras de Quests ou de
-  `.strength-workspace`. Não há componente genérico de input.
+- Inputs usam `.record-field input`; textarea tem regras de Quests, de
+  `.strength-workspace` ou `.knowledge-notes` (anotações de Conhecimento).
+  Não há componente genérico de input. Capas de livros usam `BookCover`
+  ([BookCover](../../apps/web/src/modules/knowledge/BookCover.tsx)), com ícone
+  quando não há imagem.
 - [MoneyInput](../../apps/web/src/modules/finances/MoneyInput.tsx): máscara monetária
   e input oculto para o valor decimal. Reutilize no domínio financeiro.
 - [CustomSelect](../../apps/web/src/shared/components/CustomSelect.tsx): `label`,
@@ -40,11 +75,42 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   `describedBy` e `invalid` associam dicas e erros ao campo. Reutilize em novas
   escolhas; não introduza `<select>` nativo.
 - [CustomDatePicker](../../apps/web/src/shared/components/CustomDatePicker.tsx):
-  `mode` de data/mês, limites ISO, obrigatório, leitura e desabilitado. Reutilize
-  no lugar de `input type="date"` / `type="month"`.
+  `mode` de data, mês ou ano (`year`: grade de anos e valor `AAAA`, usado no ano
+  das leituras importadas em Conhecimento), limites ISO, obrigatório, leitura e
+  desabilitado. Reutilize no lugar de `input type="date"` / `type="month"` e de
+  campos numéricos para escolher um ano.
 - [CustomTimePicker](../../apps/web/src/shared/components/CustomTimePicker.tsx):
   horário de 24 horas (`HH:mm`), controlado por `value/onChange`, com `required`,
   `disabled` e `describedBy`. Reutilize no lugar de `input type="time"`.
+  `mode="duration"` escolhe quanto tempo algo durou (00:01 a 23:59, valor
+  `HH:mm`): exibe “1 h 30 min”, abre em 30 min, não tem “Agora” e recusa 00:00.
+  `maxHours` (até 99) amplia a coluna de horas, como na duração total de
+  audiolivros (até 99 h 59 min). Usado na duração das sessões de estudo e no
+  tempo de audiolivros; converta com `durationMinutes` e
+  `minutesToDuration` ([time.ts](../../apps/web/src/shared/dates/time.ts)).
+  Reutilize no lugar de campos numéricos de minutos.
+- [NumberStepper](../../apps/web/src/shared/components/NumberStepper.tsx):
+  **controle oficial de quantidade inteira** (páginas, capítulos e afins).
+  Campo digitável com teclado numérico (`inputMode="numeric"`, só dígitos)
+  entre os botões “−” e “+” no visual do gatilho do `CustomSelect`; setas
+  ↑/↓ e PageUp/PageDown ajustam pelo teclado, e os botões ficam fora da ordem
+  de Tab. `label` nomeia os botões (“Diminuir/Aumentar {label}”), `min`
+  (padrão 1), `max`, `step`, `required`, `placeholder`, `name` para
+  `FormData`, e `value/onChange` ou `defaultValue`. Valores fora do intervalo
+  são recusados pela validação do formulário. Use dentro de `Field` (o campo
+  vem primeiro no DOM para receber o rótulo). **Não use `input type="number"`
+  em formulários novos:** ele exibe as setas nativas do navegador, fora da
+  identidade do app. Quantidades decimais (carga, horas de sono) seguem com
+  texto e `inputMode="decimal"`; células compactas da grade de séries de
+  Treinos mantêm o campo sem setas (`.session-set-row`).
+- [Tabs](../../apps/web/src/shared/components/Tabs.tsx): abas oficiais
+  (`tablist`/`tab`/`tabpanel`) com roving tabIndex, setas, Home e End e botões
+  `.filter-button` com `.active`; um painel mostra só a aba ativa. `className`
+  escolhe o bloco de estilos (`{className}__list`, `__actions`, `__panel`).
+  `actions` opcional coloca controles que não são abas ao lado da lista, fora
+  do `tablist` (ex.: o botão de privacidade de Finanças). Usado em
+  Finanças (`FinanceTabs`) e na “Biblioteca e histórico” de Conhecimento.
+  Reutilize em vez de criar abas locais.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
   **oficial** de seção recolhível, usado em Finanças e no Mapa muscular. Botão com
   `aria-expanded`/`aria-controls` no título e seta (`chevron`) que gira; conteúdo
@@ -65,7 +131,30 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   (sessões, recordes, ciclos de Quests, grupos do mapa). Áreas de seção de página
   usam `Disclosure`: em Finanças, “Avaliações manuais” e
   “Configurações financeiras” foram convertidas para seguir as seções de histórico
-  do mesmo módulo.
+  do mesmo módulo. Os históricos de Descanso (“Histórico de sono”) e de
+  Conhecimento também usam `Disclosure`, recolhidos por padrão; editar um item
+  abre o formulário de correção. Em Conhecimento, a seção
+  [KnowledgeHistory](../../apps/web/src/modules/knowledge/KnowledgeHistory.tsx)
+  (“Biblioteca e histórico”) combina `Disclosure` e `Tabs`: Linha do tempo,
+  Concluídos ([CompletedBooks](../../apps/web/src/modules/knowledge/CompletedBooks.tsx),
+  linhas compactas, 10 por vez, `ActionMenu`) e Anos anteriores (um ano por vez,
+  escolhido em `.filter-button` com `aria-pressed`). Para históricos longos,
+  prefira esse arranjo (uma lista por vez e paginação) a empilhar seções. A
+  linha do tempo
+  ([KnowledgeTimeline](../../apps/web/src/modules/knowledge/KnowledgeTimeline.tsx)) mostra:
+  leituras e sessões agrupadas por dia (“Hoje”, “Ontem”, data) com o total do
+  dia, filtros `.filter-button` com `aria-pressed` (Tudo, Livros, Audiolivros,
+  Sessões), capa em miniatura, marco “Concluiu o livro”, `ActionMenu` “Ações”
+  (Editar, Excluir) em cada item e “Mostrar mais dias” (7 por vez). Registros do mesmo livro no mesmo dia viram
+  uma linha com o total e um botão `.text-action` “Ver N registros”
+  (`aria-expanded`, seta que gira) que abre a sublista com o menu de cada
+  registro. Na estante de anos anteriores, “Remover” fica alinhado na base de
+  cada livro da fileira.
+  Na edição do livro, [CoverSearch](../../apps/web/src/modules/knowledge/CoverSearch.tsx)
+  (“Procurar capa”, `.filter-button`) abre uma busca com campo e botão
+  “Buscar”; as capas aparecem numa grade de botões com `aria-pressed` e nome
+  “Usar capa de {título}, {autor/ano}”. Enter no campo busca, sem enviar o
+  formulário do livro.
 - [ContextHelp](../../apps/web/src/shared/components/ContextHelp.tsx): ajuda
   contextual. Botão circular “?” (24 px, área de toque de 44 px) com nome
   acessível “Ajuda sobre {título}”, que abre uma janela não modal
@@ -83,6 +172,9 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
   Mostra a consequência, “Confirmar …” e “Cancelar”; o foco vai para Cancelar ao
   abrir, Escape cancela e o foco volta ao gatilho. Usa `.strength-confirm`,
   `.record-primary` e `.filter-button`. Reutilize em vez de excluir no clique.
+  `startOpen` abre direto na confirmação, para “Excluir” escolhido num
+  `ActionMenu`; `onClose` avisa o fechamento (quem chama devolve o foco ao
+  menu), como na linha do tempo de Conhecimento.
 - Os três compartilham [useAnchoredPopover](../../apps/web/src/shared/components/useAnchoredPopover.ts)
   para portal, geometria, fechamento e movimento reduzido.
 - Confirmação com prévia (Gerenciamento de dados nas Configurações): o `DataBackup` reutiliza
@@ -141,11 +233,35 @@ de Treinos e na personalização de Estatísticas. Não crie outro estilo de swi
 - `FinancialConfirmation` usa `<dialog>`, título associado, cancelamento por
   Escape e restauração do foco. É específico de Finanças, não um modal global.
 - Calendário usa diálogo próprio; seletor usa listbox. Formulários de ficha são
-  inline. Não há abstração global de toast.
+  inline.
+- [FormDialog](../../apps/web/src/shared/components/FormDialog.tsx): janela
+  modal de **formulário** (top layer nativo, rolagem interna, no alto da tela
+  no celular), com foco no primeiro campo a preencher, Esc e “Fechar”, e
+  fechamento bloqueado durante `busy`. Usada pelas Ações rápidas e pelos
+  registros de Conhecimento (botões no topo da página abrem o formulário; nada
+  fica aberto sem motivo). Classes `.quick-dialog*`, mantidas da origem. Para
+  revisar ou confirmar uma operação, use `StatusDialog`.
+- [FeedbackToast](../../apps/web/src/shared/components/FeedbackToast.tsx) com
+  [useToast](../../apps/web/src/shared/hooks/useToast.ts): confirmação visual
+  **transitória e não bloqueante** de um registro concluído, no topo da tela
+  (acima da navegação, sem cobrir o botão de ação rápida). Tons `success`
+  (ícone `check`), `celebrate` (ícone `trophy`, ex.: livro concluído) e `error`
+  (falha de gravação, anunciada como alerta). Título curto, detalhe com o dado
+  real e ação opcional (ex.: “Desfazer”); some em 4,5 s (7 s com ação), pausa
+  com mouse ou foco e tem “Fechar aviso”. Um aviso por vez. Anuncie sucesso só
+  depois de `whenSaved()`. Erros de campo continuam no `RecordForm`; revisões e
+  operações maiores continuam no `StatusDialog`. Usado em Conhecimento, com o
+  destaque `data-highlighted` (contorno neutro que se apaga em 1,6 s, sem pintar
+  a linha) no item criado ou alterado. Avanços de leitura não usam esse
+  destaque: o botão rápido tocado acende um brilho verde sutil de 450 ms
+  (`QuickAddButtons`) e a barra do livro cresce suavemente na cor do pilar
+  (`BookProgress`). Com movimento reduzido, só um contorno breve e a largura
+  mudam. As Ações rápidas mantêm o aviso próprio junto ao botão.
 - [StatusDialog](../../apps/web/src/shared/components/StatusDialog.tsx): diálogo
   modal compartilhado para **revisar** uma operação antes de executá-la
   (`tone="review"`, ícone `clipboard`) e **confirmar** que ela foi concluída
-  (`tone="success"`, ícone `check`). Props: título, mensagem, `summary`
+  (`tone="success"`, ícone `check`), ou **avisar** que uma ação foi recusada
+  (`tone="warning"`, ícone `lock`, só a ação “Entendi”). Props: título, mensagem, `summary`
   (`dl` com rótulo e valor reais), conteúdo opcional (avisos com
   `.status-dialog__notice`), `error` (`role="alert"`), ação principal com
   `ActionButton` e secundária com `.filter-button`, `busy` (botões desabilitados,
@@ -254,6 +370,18 @@ da navegação (`Navigation` recebe o conteúdo como `children`):
   reserva só a barra (`pb-28`); com um, o grupo centraliza o botão único de
   48 px. Desativar o Comando por voz desmonta o botão, cuja limpeza encerra a
   escuta. Sem Ações rápidas, o diálogo de voz não oferece “Abrir ações rápidas”.
+- Seção _Pilares_ (modulação):
+  [PillarModulesSettings](../../apps/web/src/app/settings/PillarModulesSettings.tsx)
+  reutiliza o mesmo `SettingSwitch`, um por pilar. Tentar desativar o último
+  pilar ativo abre um `StatusDialog` `tone="warning"` (“Mantenha ao menos um
+  pilar ativo”, ação “Entendi”) e o interruptor continua ligado. Diferente da seção
+  _Interface_, a escolha fica no `PlayerState` (`modules`), porque altera XP e
+  classe ([regras](../four-pillars.md#modulação-dos-pilares)).
+- Pilar desativado na interface: atributo `data-pillar-disabled` (tons de cinza
+  e opacidade reduzida, ainda focável) nos atalhos `PillarLinks`, no
+  `MetricCard` do painel (`inactive`, ação “Pilar desativado”) e nas cartas da
+  galeria de classes. A página do pilar mostra `PillarDisabledNotice`, com
+  `ActionButton` “Ativar em Configurações”; as Ações rápidas omitem o pilar.
 - Seção _Gerenciamento de dados_: o mesmo `DataBackup` (exportar/importar) e
   `StorageBackups` que ficavam no Perfil, sem outro formato de arquivo.
 
@@ -289,11 +417,12 @@ restritos ao módulo Finanças até que outra tela precise do mesmo contrato:
 
 | Componente           | Uso                                                                                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `FinanceTabs`        | `tablist/tab/tabpanel`, roving tabIndex, setas, Home/End; botões com `.filter-button` e `.active`            |
+| `FinanceTabs`        | [Tabs oficial](../../apps/web/src/shared/components/Tabs.tsx) com o bloco de estilos `finance-tabs`          |
 | `Disclosure`         | Usa o [Disclosure oficial](../../apps/web/src/shared/components/Disclosure.tsx); a cópia local foi removida  |
 | `InlineForm`         | Envolve um `RecordForm` aberto sob demanda: foca o primeiro campo e devolve o foco ao controle que o abriu   |
 | `DeleteConfirmation` | Exclusões financeiras via `FinancialConfirmation`, com “Confirmar exclusão” e cancelamento sem alterar dados |
 | `SwitchField`        | Interruptor de formulário financeiro sobre o padrão oficial `.strength-switch` (`role="switch"`)             |
+| `PrivacyToggle`      | Botão de olho (`.filter-button` 44 × 44 px, `aria-pressed`, `.active` quando ligado) que oculta valores      |
 | `EssentialField`     | Classificação opcional da despesa com `CustomSelect` (Não informado, Essencial, Não essencial)               |
 | `CategoryField`      | Categoria por `CustomSelect`: mais usadas do tipo no topo, depois as categorias fixas                        |
 
@@ -322,7 +451,9 @@ ele está aberto; a barra da etapa fica oculta nesse estado.
 módulo Perfil e é renderizado por `PlayerHeader` na Visão geral (tamanho padrão)
 e no Perfil (`variant="profile"`, retrato ampliado e moldura dupla). Imagem sem
 corte, tokens existentes e espaço estável para evitar deslocamentos. O slot
-`actions` do cabeçalho recebe o `ActionButton` “Explorar classes”.
+`actions` do cabeçalho recebe os `ActionButton` “Editar perfil” (ícone `edit`,
+abre `/perfil/editar`) e “Explorar classes”. Em Editar perfil, a escolha de
+gênero usa `.filter-button` com `.active` e `aria-pressed` num grupo rotulado.
 
 [ClassGallery](../../apps/web/src/modules/profile/ClassGallery.tsx) apresenta as
 seis classes e as 24 cartas originais. Reutiliza `.text-action` (voltar e “Ver

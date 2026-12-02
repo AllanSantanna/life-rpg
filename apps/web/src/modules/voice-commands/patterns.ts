@@ -91,46 +91,107 @@ const hourUnits = new Set(['hora', 'horas', 'h', 'hr', 'hrs']);
 const minuteUnits = new Set(['minuto', 'minutos', 'min']);
 
 /**
+ * Palavras que, após um número, indicam outra grandeza ou uma data (“e 12 de
+ * novembro”): esse número não é minuto.
+ */
+const notMinutes =
+  /^(pagina|paginas|pag|pags|pg|pgs|real|reais|centavo|centavos|hora|horas|h|hr|hrs|de|do)$/;
+
+/** Hora compacta: “7h”, “7h30”, “7:30”, “7:30h”, “7h30min”, “7,5h”. */
+function compactHours(norm: string) {
+  const clock = /^(\d{1,2})(?:hrs?|h|:)(?:(\d{2})(?:min|m|h)?)?$/.exec(norm);
+  if (clock) {
+    const minutes = Number(clock[2] ?? 0);
+    if (minutes >= 60) return null;
+    return { hours: Number(clock[1]) + minutes / 60, minutes: !!clock[2] };
+  }
+  const decimal = /^(\d{1,2}[.,]\d+)(?:hrs?|h)$/.exec(norm);
+  if (decimal)
+    return { hours: Number(decimal[1]!.replace(',', '.')), minutes: true };
+  return null;
+}
+
+/**
+ * Minutos a partir de `start`: “trinta minutos”, “30 min”, “30min” e, se
+ * `bare`, “30” sem unidade (“sete horas e 30”). Inteiro de 0 a 59.
+ */
+function minutesAt(tokens: readonly Token[], start: number, bare: boolean) {
+  const compact = /^(\d{1,2})(?:min|m)$/.exec(tokens[start]?.norm ?? '');
+  if (compact) {
+    const value = Number(compact[1]);
+    return value < 60 ? { minutes: value, end: start + 1 } : null;
+  }
+  const number = readNumber(tokens, start);
+  if (!number || !Number.isInteger(number.value) || number.value >= 60)
+    return null;
+  const unit = tokens[number.end]?.norm;
+  if (unit && minuteUnits.has(unit))
+    return { minutes: number.value, end: number.end + 1 };
+  if (bare && !(unit && notMinutes.test(unit)))
+    return { minutes: number.value, end: number.end };
+  return null;
+}
+
+/**
  * Horas: “sete horas”, “sete horas e meia”, “seis horas e trinta minutos”,
- * “7,5 horas”, “7h30”, “7:30”, “7h”. Minutos de 0 a 59.
+ * “sete horas e 30”, “7 horas 30 minutos”, “7,5 horas”, “7h30”, “7:30”,
+ * “7h30min”, “7h e meia”, “7h 30min”, “7 e meia”, “meia hora”.
+ * Minutos de 0 a 59.
  */
 export function findHours(tokens: readonly Token[]): HoursMatch[] {
   const found: HoursMatch[] = [];
-  tokens.forEach((token, index) => {
-    const compact = /^(\d{1,2})(?:h|:)(\d{2})?$/.exec(token.norm);
-    if (compact) {
-      const minutes = Number(compact[2] ?? 0);
-      if (minutes < 60)
-        found.push({
-          start: index,
-          end: index + 1,
-          hours: round(Number(compact[1]) + minutes / 60),
-        });
-    }
-  });
   for (let index = 0; index < tokens.length; index++) {
-    const number = readNumber(tokens, index);
-    if (!number) continue;
-    const unit = tokens[number.end]?.norm;
-    if (!unit || !hourUnits.has(unit)) continue;
-    let end = number.end + 1;
-    let hours = Number(number.decimal);
-    if (tokens[end]?.norm === 'e') {
-      if (tokens[end + 1]?.norm === 'meia') {
+    const norm = tokens[index]!.norm;
+    let hours: number;
+    let end: number;
+    /** A hora lida admite complemento (“e meia”, “e 30 minutos”). */
+    let extendable: boolean;
+    const compact = compactHours(norm);
+    if (compact) {
+      hours = compact.hours;
+      end = index + 1;
+      extendable = !compact.minutes;
+      // “7h30 minutos”: a unidade só confirma os minutos já lidos.
+      if (compact.minutes && minuteUnits.has(tokens[end]?.norm ?? '')) end += 1;
+    } else if (
+      norm === 'meia' &&
+      hourUnits.has(tokens[index + 1]?.norm ?? '')
+    ) {
+      found.push({ start: index, end: index + 2, hours: 0.5 });
+      index += 1;
+      continue;
+    } else {
+      const number = readNumber(tokens, index);
+      if (!number) continue;
+      hours = Number(number.decimal);
+      const unit = tokens[number.end]?.norm;
+      if (unit && hourUnits.has(unit)) {
+        end = number.end + 1;
+        extendable = Number.isInteger(hours);
+      } else if (
+        // “sete e meia” e “sete e meia horas”: horas implícitas.
+        tokens[number.end]?.norm === 'e' &&
+        tokens[number.end + 1]?.norm === 'meia' &&
+        Number.isInteger(hours)
+      ) {
+        hours += 0.5;
+        end = number.end + 2;
+        if (hourUnits.has(tokens[end]?.norm ?? '')) end += 1;
+        extendable = false;
+      } else continue;
+    }
+    if (extendable) {
+      if (tokens[end]?.norm === 'e' && tokens[end + 1]?.norm === 'meia') {
         hours += 0.5;
         end += 2;
       } else {
-        const minutes = readNumber(tokens, end + 1);
-        const minuteUnit = minutes ? tokens[minutes.end]?.norm : undefined;
-        if (
-          minutes &&
-          minuteUnit &&
-          minuteUnits.has(minuteUnit) &&
-          Number.isInteger(minutes.value) &&
-          minutes.value < 60
-        ) {
-          hours += minutes.value / 60;
-          end = minutes.end + 1;
+        const minutes =
+          tokens[end]?.norm === 'e'
+            ? minutesAt(tokens, end + 1, true)
+            : minutesAt(tokens, end, false);
+        if (minutes) {
+          hours += minutes.minutes / 60;
+          end = minutes.end;
         }
       }
     }
