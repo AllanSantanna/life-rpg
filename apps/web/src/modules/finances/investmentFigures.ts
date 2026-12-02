@@ -1,6 +1,6 @@
-import { money } from './calculations';
 import type { investmentValue } from './ledger';
 import { formatCurrency } from './monetary';
+import { HIDDEN_AMOUNT, hiddenAmount } from './privacy';
 import { dailyChange, formatUnits } from './marketChart';
 import {
   isMarketCategory,
@@ -21,6 +21,17 @@ export interface CardFigures {
 const fullTime = (value: number) => new Date(value).toLocaleString('pt-BR');
 
 /**
+ * Formatação dos valores do investidor (saldo, custo, resultado, quantidade).
+ * No modo privacidade, `useMoney` e `hidden` ocultam esses valores; cotações
+ * públicas do ativo continuam visíveis.
+ */
+export interface FiguresPrivacy {
+  money: (cents: number, currency?: 'BRL' | 'USD') => string;
+  hidden: boolean;
+}
+const visible: FiguresPrivacy = { money: formatCurrency, hidden: false };
+
+/**
  * Textos exibidos no cartão da carteira, com a mesma estrutura para todas as
  * categorias. Apenas formata as projeções de `ledger.ts`; não calcula saldos.
  */
@@ -32,8 +43,19 @@ export function cardFigures(
     usd: UsdQuote | undefined;
     stale: boolean;
   },
+  privacy: FiguresPrivacy = visible,
 ): CardFigures {
-  const cost = value.costKnown ? money(value.cost) : 'Desconhecido';
+  const own = privacy.money;
+  /** PTAX com 4 casas decimais, oculta no modo privacidade. */
+  const ptax = (rateUnits: number) =>
+    privacy.hidden
+      ? hiddenAmount()
+      : (rateUnits / 10000).toLocaleString('pt-BR', {
+          style: 'currency',
+          currency: 'BRL',
+          minimumFractionDigits: 4,
+        });
+  const cost = value.costKnown ? own(value.cost) : 'Desconhecido';
   if (investment.category === 'Caixinhas bancárias') {
     const valid = value.boxBalanceValid;
     const confirmed = !!(
@@ -47,17 +69,17 @@ export function cardFigures(
           ? 'Saldo após movimentações registradas'
           : 'Saldo atual informado'
         : 'Referência pelo custo · atualize o saldo',
-      value: value.unpriced ? 'Saldo pendente' : money(value.current),
+      value: value.unpriced ? 'Saldo pendente' : own(value.current),
       metrics: [
         {
           label: 'Total aplicado conhecido',
-          value: money(value.initialCost + value.contributed),
+          value: own(value.initialCost + value.contributed),
         },
-        { label: 'Total retirado', value: money(value.withdrawn) },
+        { label: 'Total retirado', value: own(value.withdrawn) },
         { label: 'Custo da posição', value: cost },
         {
           label: confirmed ? 'Rendimento acumulado' : 'Diferença saldo/custo',
-          value: valid && value.costKnown ? money(value.gain) : 'Pendente',
+          value: valid && value.costKnown ? own(value.gain) : 'Pendente',
         },
       ],
       notes: confirmed
@@ -68,7 +90,7 @@ export function cardFigures(
     };
   }
   if (isMarketCategory(investment.category))
-    return shareFigures(investment, value, cost);
+    return shareFigures(investment, value, cost, privacy);
   const bitcoin = investment.category === 'Bitcoin';
   const usd = investment.category === 'Dólar (USD)';
   const quote = bitcoin ? quotes.btc : usd ? quotes.usd : undefined;
@@ -76,30 +98,25 @@ export function cardFigures(
     label: value.known
       ? 'Valor atual conhecido/estimado'
       : 'Sem avaliação atual; referência pelo custo',
-    value: value.unpriced ? 'Aguardando cotação' : money(value.current),
+    value: value.unpriced ? 'Aguardando cotação' : own(value.current),
     metrics: [
       ...(bitcoin || usd
         ? [
             {
               label: 'Quantidade',
               value: usd
-                ? formatCurrency(value.units, 'USD')
-                : (value.units / 1e8).toFixed(8) + ' BTC',
+                ? own(value.units, 'USD')
+                : (privacy.hidden
+                    ? HIDDEN_AMOUNT
+                    : (value.units / 1e8).toFixed(8)) + ' BTC',
             },
             {
               label: bitcoin ? 'Cotação BTC/BRL' : 'PTAX USD/BRL',
               value: quote
                 ? `${
                     bitcoin
-                      ? money(quotes.btc!.priceCents)
-                      : (quotes.usd!.rateUnits / 10000).toLocaleString(
-                          'pt-BR',
-                          {
-                            style: 'currency',
-                            currency: 'BRL',
-                            minimumFractionDigits: 4,
-                          },
-                        )
+                      ? own(quotes.btc!.priceCents)
+                      : ptax(quotes.usd!.rateUnits)
                   }${quotes.stale ? ' · Desatualizada' : ''}`
                 : 'Indisponível',
             },
@@ -110,7 +127,7 @@ export function cardFigures(
         label: 'Resultado não realizado',
         value:
           value.known && value.costKnown
-            ? `${money(value.gain)}${value.cost ? ` · ${((value.gain / value.cost) * 100).toFixed(2)}%` : ''}`
+            ? `${own(value.gain)}${value.cost ? ` · ${((value.gain / value.cost) * 100).toFixed(2)}%` : ''}`
             : 'Pendente',
       },
     ],
@@ -120,12 +137,8 @@ export function cardFigures(
             quote
               ? `${bitcoin ? 'Cotação BTC/BRL' : 'PTAX USD/BRL'}: ${
                   bitcoin
-                    ? money(quotes.btc!.priceCents)
-                    : (quotes.usd!.rateUnits / 10000).toLocaleString('pt-BR', {
-                        style: 'currency',
-                        currency: 'BRL',
-                        minimumFractionDigits: 4,
-                      })
+                    ? own(quotes.btc!.priceCents)
+                    : ptax(quotes.usd!.rateUnits)
                 } · Atualização: ${fullTime(quote.updatedAt)} · ${
                   quotes.stale
                     ? 'Desatualizada'
@@ -161,7 +174,9 @@ function shareFigures(
   investment: Investment,
   value: HoldingValue,
   cost: string,
+  privacy: FiguresPrivacy,
 ): CardFigures {
+  const own = privacy.money;
   const quote = value.marketQuote;
   const change = dailyChange(quote);
   const notes: string[] = [];
@@ -175,9 +190,9 @@ function shareFigures(
     );
   else
     notes.push(
-      `Cotação de ${investment.ticker}: ${money(quote.priceCents)} · horário da fonte ${fullTime(quote.marketTime)}${
+      `Cotação de ${investment.ticker}: ${own(quote.priceCents)} · horário da fonte ${fullTime(quote.marketTime)}${
         change && quote.previousCloseCents
-          ? ` · variação do dia ${signed(change.change, money(Math.abs(change.change)))} (${percentText(change.percent)}) sobre o fechamento anterior de ${money(quote.previousCloseCents)}`
+          ? ` · variação do dia ${signed(change.change, own(Math.abs(change.change)))} (${percentText(change.percent)}) sobre o fechamento anterior de ${own(quote.previousCloseCents)}`
           : ''
       }. A variação diária é do ativo, não a rentabilidade do investimento.`,
     );
@@ -191,18 +206,22 @@ function shareFigures(
       : value.known
         ? 'Valor atual conhecido/estimado'
         : 'Sem avaliação atual; referência pelo custo',
-    value: value.unpriced ? 'Aguardando cotação' : money(value.current),
+    value: value.unpriced ? 'Aguardando cotação' : own(value.current),
     metrics: [
       {
         label: 'Quantidade',
-        value: value.unitsKnown ? formatUnits(value.units) : 'Incompleta',
+        value: !value.unitsKnown
+          ? 'Incompleta'
+          : privacy.hidden
+            ? HIDDEN_AMOUNT
+            : formatUnits(value.units),
       },
       ...(investment.ticker
         ? [
             {
               label: 'Cotação · variação do dia',
               value: quote
-                ? `${money(quote.priceCents)}${change ? ` · ${percentText(change.percent)}` : ''}`
+                ? `${own(quote.priceCents)}${change ? ` · ${percentText(change.percent)}` : ''}`
                 : 'Indisponível',
             },
           ]
@@ -212,7 +231,7 @@ function shareFigures(
         label: 'Resultado não realizado',
         value:
           value.known && value.costKnown
-            ? `${money(value.gain)}${value.cost ? ` · ${percentText((value.gain / value.cost) * 100)}` : ''}`
+            ? `${own(value.gain)}${value.cost ? ` · ${percentText((value.gain / value.cost) * 100)}` : ''}`
             : 'Pendente',
       },
     ],

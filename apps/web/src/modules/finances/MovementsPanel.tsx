@@ -17,7 +17,7 @@ import type {
   SaveOutcome,
 } from '../records/types';
 import { saveErrorMessages } from '../records/useConfirmedCommand';
-import { money } from './calculations';
+import { useMoney } from './privacy';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { Disclosure } from '../../shared/components/Disclosure';
 import { CategoryField } from './CategoryField';
@@ -272,6 +272,7 @@ export function MovementsPanel({
   run: (command: RecordCommand) => string | null;
   onDelete: (pending: PendingDeletion) => void;
 }) {
+  const money = useMoney();
   const [filters, setFilters] = useState<{
     kind: KindFilter;
     accountId: string;

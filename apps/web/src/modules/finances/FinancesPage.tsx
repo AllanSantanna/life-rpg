@@ -21,6 +21,8 @@ import { ValuationsPanel } from './ValuationsPanel';
 import { BudgetPanel } from './BudgetPanel';
 import { MonthCharts } from './MonthCharts';
 import { FinanceHelp } from './FinanceHelp';
+import { FinancePrivacyProvider, PrivacyToggle } from './PrivacyToggle';
+import { hiddenAmount, useFinancePrivacyPreference } from './privacy';
 import { RecurrencesPanel } from './RecurrencesPanel';
 import type { MarketTracker } from './useMarketQuotes';
 
@@ -62,6 +64,10 @@ export function FinancesPage({
     setDraftRevision((n) => n + 1);
   };
   const { run, message } = useCommand(onCommand);
+  const privacy = useFinancePrivacyPreference();
+  /** Valores do resumo: ocultos no modo privacidade. */
+  const amount = (cents: number) =>
+    privacy.hidden ? hiddenAmount() : money(cents);
   const monthly = monthlyBalance(records.movements, month);
   const financial = financialSummary(records, today);
   const manage: typeof onCommand = (command) => {
@@ -97,21 +103,21 @@ export function FinancesPage({
               value:
                 financial.cash === null
                   ? 'Saldo pendente'
-                  : money(financial.cash),
+                  : amount(financial.cash),
             },
             {
               label: 'Receitas do mês',
-              value: money(monthly.income),
+              value: amount(monthly.income),
               help: <FinanceHelp topic="income" />,
             },
             {
               label: 'Despesas do mês',
-              value: money(monthly.expense),
+              value: amount(monthly.expense),
               help: <FinanceHelp topic="expense" />,
             },
             {
               label: 'Resultado mensal',
-              value: money(monthly.balance),
+              value: amount(monthly.balance),
               help: <FinanceHelp topic="result" />,
             },
           ]}
@@ -187,7 +193,7 @@ export function FinancesPage({
               help: <FinanceHelp topic="investmentsValue" />,
               value: financial.unpriced
                 ? 'Cotação pendente'
-                : money(financial.investments),
+                : amount(financial.investments),
             },
             {
               label: 'Patrimônio financeiro total',
@@ -195,24 +201,24 @@ export function FinancesPage({
               value:
                 financial.wealth === null
                   ? 'Patrimônio pendente'
-                  : money(financial.wealth),
+                  : amount(financial.wealth),
             },
             {
               label: 'Custo de aquisição atual',
               help: <FinanceHelp topic="cost" />,
               value: financial.costKnown
-                ? money(financial.cost)
+                ? amount(financial.cost)
                 : 'Custo parcialmente desconhecido',
             },
             {
               label: 'Total aportado conhecido',
               help: <FinanceHelp topic="contributed" />,
-              value: money(financial.contributed),
+              value: amount(financial.contributed),
             },
             {
               label: 'Resgates e retiradas',
               help: <FinanceHelp topic="withdrawn" />,
-              value: money(financial.withdrawn),
+              value: amount(financial.withdrawn),
             },
           ]}
         />
@@ -245,14 +251,19 @@ export function FinancesPage({
   );
   return (
     <div className="pillar-page finance-page" data-area="Finanças">
-      <FinanceTabs
-        label="Áreas de Finanças"
-        tabs={areas}
-        active={area}
-        onChange={setArea}
-      >
-        {area === 'wallet' ? wallet : investments}
-      </FinanceTabs>
+      <FinancePrivacyProvider hidden={privacy.hidden}>
+        <FinanceTabs
+          label="Áreas de Finanças"
+          tabs={areas}
+          active={area}
+          onChange={setArea}
+          actions={
+            <PrivacyToggle hidden={privacy.hidden} onToggle={privacy.toggle} />
+          }
+        >
+          {area === 'wallet' ? wallet : investments}
+        </FinanceTabs>
+      </FinancePrivacyProvider>
       <RecordFeedback message={message} />
       {pendingDeletion && (
         <DeleteConfirmation

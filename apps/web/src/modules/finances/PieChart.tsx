@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { money } from './calculations';
+import { HIDDEN_AMOUNT, useFinancePrivacy, useMoney } from './privacy';
 import { formatTenths, percentTenths, pieSlices } from './pieChart';
 
 /** Linha da pizza: valor em centavos e tom fixo (`data-tone` 0 a 6). */
@@ -42,6 +42,10 @@ export function PieChart({
   titleId: string;
   legendLabel: string;
 }) {
+  const money = useMoney();
+  const hidden = useFinancePrivacy();
+  const share = (value: number) =>
+    hidden ? `${HIDDEN_AMOUNT}%` : formatTenths(value);
   const values = rows.map((row) => Math.max(0, row.value));
   const tenths = percentTenths(values);
   const slices = pieSlices(values);
@@ -140,7 +144,7 @@ export function PieChart({
           {rows
             .map(
               (row, index) =>
-                `${row.summaryLabel ?? row.label}: ${money(values[index]!)}, ${formatTenths(tenths[index]!)}`,
+                `${row.summaryLabel ?? row.label}: ${money(values[index]!)}, ${share(tenths[index]!)}`,
             )
             .join('; ')}
           .
@@ -160,7 +164,7 @@ export function PieChart({
             >
               <strong>{current.label}</strong>
               <span>
-                {money(values[shown]!)} · {formatTenths(tenths[shown]!)}
+                {money(values[shown]!)} · {share(tenths[shown]!)}
               </span>
             </span>
           </p>
@@ -200,7 +204,7 @@ export function PieChart({
                 </span>
                 <span className="distribution-pie__value">
                   {values[index]! > 0
-                    ? `${money(values[index]!)} · ${formatTenths(tenths[index]!)}`
+                    ? `${money(values[index]!)} · ${share(tenths[index]!)}`
                     : (row.valueText ?? `${money(0)} · 0%`)}
                 </span>
               </button>

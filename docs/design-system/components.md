@@ -390,6 +390,7 @@ restritos ao módulo Finanças até que outra tela precise do mesmo contrato:
 | `InlineForm`         | Envolve um `RecordForm` aberto sob demanda: foca o primeiro campo e devolve o foco ao controle que o abriu   |
 | `DeleteConfirmation` | Exclusões financeiras via `FinancialConfirmation`, com “Confirmar exclusão” e cancelamento sem alterar dados |
 | `SwitchField`        | Interruptor de formulário financeiro sobre o padrão oficial `.strength-switch` (`role="switch"`)             |
+| `PrivacyToggle`      | Botão de olho (`.filter-button` 44 × 44 px, `aria-pressed`, `.active` quando ligado) que oculta valores      |
 | `EssentialField`     | Classificação opcional da despesa com `CustomSelect` (Não informado, Essencial, Não essencial)               |
 | `CategoryField`      | Categoria por `CustomSelect`: mais usadas do tipo no topo, depois as categorias fixas                        |
 

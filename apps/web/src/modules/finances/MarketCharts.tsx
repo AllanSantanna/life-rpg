@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../../shared/components/Icon';
 import { daysBetween, displayDate } from '../records/dates';
-import { money } from './calculations';
+import { HIDDEN_AMOUNT, useFinancePrivacy, useMoney } from './privacy';
 import { smoothWealthPath } from './chartModel';
 import {
   filterPeriod,
@@ -25,6 +25,7 @@ export function PriceSparkline({
   points: readonly MarketChartPoint[];
   ticker: string;
 }) {
+  const money = useMoney();
   if (points.length < 2)
     return (
       <p className="market-sparkline market-sparkline--empty record-hint">
@@ -71,6 +72,8 @@ export function MarketChart({
   positionLimitation: string | null;
   updatedAt: string;
 }) {
+  const money = useMoney();
+  const hidden = useFinancePrivacy();
   const [view, setView] = useState<MarketView>('price');
   const [period, setPeriod] = useState<MarketPeriod>('30d');
   const [activeDate, setActiveDate] = useState<string | null>(null);
@@ -323,7 +326,9 @@ export function MarketChart({
                   {active.units !== undefined && (
                     <div>
                       <dt>Quantidade possuída</dt>
-                      <dd>{formatUnits(active.units)}</dd>
+                      <dd>
+                        {hidden ? HIDDEN_AMOUNT : formatUnits(active.units)}
+                      </dd>
                     </div>
                   )}
                 </dl>
