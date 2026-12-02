@@ -119,10 +119,14 @@ async function syntheticBackup(context) {
       `${dev}/src/test/backupFixtures.ts`
     );
     const { createBackupFile } = await import(`${dev}/src/app/backupFile.ts`);
+    const { PLAYER_STORAGE_VERSION } = await import(
+      `${dev}/src/app/playerState.ts`
+    );
     const value = syntheticPlayer(2);
     value.profile.name = 'Pages sintético';
-    return createBackupFile(JSON.stringify({ version: 8, data: value }))
-      .content;
+    return createBackupFile(
+      JSON.stringify({ version: PLAYER_STORAGE_VERSION, data: value }),
+    ).content;
   }, dev);
   await page.close();
   const path = `${out}/synthetic-backup.json`;

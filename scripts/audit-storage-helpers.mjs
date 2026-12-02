@@ -1,5 +1,20 @@
+import { readFileSync } from 'node:fs';
 /** Helpers exclusively for disposable audit contexts, never a real profile. */
 import assert from 'node:assert/strict';
+
+/**
+ * Versão atual do envelope, lida de `playerState.ts` para que as auditorias
+ * acompanhem cada migração sem número fixo.
+ */
+export function currentStorageVersion() {
+  const source = readFileSync(
+    new URL('../apps/web/src/app/playerState.ts', import.meta.url),
+    'utf8',
+  );
+  const match = /export const PLAYER_STORAGE_VERSION = (\d+);/.exec(source);
+  if (!match) throw new Error('PLAYER_STORAGE_VERSION não encontrado.');
+  return Number(match[1]);
+}
 
 export async function resetFixtureDatabase(page) {
   await page.locator('.app-shell').waitFor();

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import {
+  currentStorageVersion,
   readCanonical,
   untilWaiting,
   waitForCommit,
@@ -16,6 +17,8 @@ const { chromium } = await import(
 );
 const output = resolve(process.env.AUDIT_OUTPUT ?? '/tmp/life-rpg-storage-pwa');
 const dev = process.env.AUDIT_BASE_URL ?? 'http://127.0.0.1:5173';
+/** Versão atual do envelope gravada pela build `current`. */
+const CURRENT = currentStorageVersion();
 assert.equal(new URL(dev).hostname, '127.0.0.1');
 const roots = {
   previous: resolve(
@@ -335,7 +338,7 @@ try {
   const envelope = (version) => JSON.stringify({ version, data: fixture });
 
   await scenario(
-    'v7: hidratação, primeira ação v8 e recarga preservam todos os domínios',
+    `v7: hidratação, primeira ação v${CURRENT} e recarga preservam todos os domínios`,
     async () => {
       release = 'current';
       const ctx = await context();
@@ -354,7 +357,7 @@ try {
         );
         assert.equal(
           JSON.parse(await rawAt(page)).version,
-          8,
+          CURRENT,
           'Proteção ativa antes da primeira ação',
         );
         assert.ok((await copiesAt(page)).some((copy) => copy.raw === raw));
@@ -395,13 +398,13 @@ try {
   );
 
   await scenario(
-    'versão v7 anterior não sobrescreve um envelope v8',
+    'versão v7 anterior não sobrescreve o envelope atual',
     async () => {
       release = 'previous';
       const ctx = await context();
       const page = await pageIn(ctx);
       try {
-        const raw = envelope(8);
+        const raw = envelope(CURRENT);
         await seed(page, raw);
         await page.goto(`${base}/treinos`);
         await train(page);
@@ -424,7 +427,7 @@ try {
         await seed(page, raw);
         await page.goto(`${base}/treinos`);
         const canonical = await rawAt(page);
-        assert.equal(JSON.parse(canonical).version, 8);
+        assert.equal(JSON.parse(canonical).version, CURRENT);
         assert.equal(await legacyAt(page), raw);
         release = 'legacy';
         await page.goto(`${base}/treinos`);
@@ -473,7 +476,7 @@ try {
           invalid.privateFixtureMarker = 'do-not-log-fixture-content';
           const raw =
             ' \n' +
-            JSON.stringify({ version: 8, data: invalid }, null, 2) +
+            JSON.stringify({ version: CURRENT, data: invalid }, null, 2) +
             '\n';
           await seed(page, raw);
           await page.goto(`${base}/treinos`);
@@ -543,7 +546,7 @@ try {
           const copies = (await copiesAt(page)).map((copy) => copy.raw);
           assert.equal(await legacyAt(page), raw);
           assert.ok(copies.includes(raw));
-          assert.equal(JSON.parse(await rawAt(page)).version, 8);
+          assert.equal(JSON.parse(await rawAt(page)).version, CURRENT);
           assert.ok(
             !consoleMessages.some((message) =>
               message.includes('do-not-log-fixture-content'),
@@ -562,7 +565,7 @@ try {
       const ctx = await context();
       const page = await pageIn(ctx);
       try {
-        const raw = envelope(8);
+        const raw = envelope(CURRENT);
         await seed(page, raw);
         await page.goto(`${base}/treinos`);
         await page.locator('.app-shell').waitFor();
@@ -596,7 +599,7 @@ try {
       const a = await pageIn(ctx);
       const b = await pageIn(ctx);
       try {
-        await seed(a, envelope(8));
+        await seed(a, envelope(CURRENT));
         await a.goto(`${base}/treinos`);
         await b.goto(`${base}/descanso`);
         const form = b.getByRole('form', {
@@ -632,7 +635,7 @@ try {
       const b = await pageIn(ctx);
       let pending;
       try {
-        await seed(a, envelope(8));
+        await seed(a, envelope(CURRENT));
         await a.goto(`${base}/treinos`);
         await b.goto(`${base}/descanso`);
         await rawAt(a);
@@ -742,7 +745,7 @@ try {
       const b = await pageIn(ctx);
       let pending;
       try {
-        await seed(a, envelope(8));
+        await seed(a, envelope(CURRENT));
         await a.goto(`${base}/treinos`);
         await b.goto(`${base}/treinos`);
         const before = await rawAt(a);

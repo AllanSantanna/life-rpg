@@ -94,6 +94,7 @@ async function storagePage(context) {
     window.repo = window.makeRepo();
     window.fixture = syntheticPlayer;
     window.initial = state.createInitialPlayerState;
+    window.storageVersion = state.PLAYER_STORAGE_VERSION;
     window.listCopies = () =>
       new Promise((resolve, reject) => {
         const request = indexedDB.open('life-rpg:records', 1);
@@ -331,7 +332,11 @@ try {
     async (context) => {
       const page = await storagePage(context);
       const result = await page.evaluate(async () => {
-        const raw = JSON.stringify({ version: 8, data: { broken: true } });
+        // Inválido na versão atual: protegido como inválido, sem migração.
+        const raw = JSON.stringify({
+          version: window.storageVersion,
+          data: { broken: true },
+        });
         localStorage.setItem('life-rpg:player-state', raw);
         const first = await window.repo.load();
         const imported = await window.repo.importBackup(
