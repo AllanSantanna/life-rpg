@@ -32,12 +32,83 @@ pilares não dependem dessas integrações.
   pessoal entre 1–24 horas. Alterá-la recalcula consistência e XP das noites salvas,
   sem acumular recompensas. A data fica fixa na edição; para trocar de data,
   remova o registro incorreto e cadastre o dia correto.
-- **Conhecimento:** apenas título e páginas totais. Leituras somam páginas de
-  sessões; edição substitui uma sessão e exclusão remove sua contribuição. Progresso
-  nunca excede o total. Diminuir o total do livro abaixo do já lido é bloqueado.
-  Concluir um livro registra as páginas restantes hoje, mantendo a entrada no
-  histórico; editar/excluir essa leitura corrige/desfaz a conclusão. Livros finalizados
-  ficam na biblioteca. Total, últimos 7 dias, mês atual e livros concluídos são derivados.
+- **Conhecimento:** o livro tem título e total obrigatórios; autor, versão ou
+  edição (ex.: NTLH), formato (físico, e-book ou audiolivro), capa e anotações
+  são opcionais. A busca de dados (Google Books, com Open Library como reserva)
+  só preenche o formulário; nada é salvo sem confirmação. O leitor escolhe a
+  **unidade de progresso**: páginas ou capítulos no físico e no e-book; minutos
+  ou capítulos no audiolivro. Em minutos, a duração total (até 99 h 59 min)
+  usa o seletor oficial de duração, e o registro pede **onde a pessoa parou**
+  (“Parei em”): o app calcula o tempo ouvido como a posição menos o que já
+  estava registrado, mostra o resultado antes de salvar e recusa posição
+  anterior à atual ou além do fim. Na correção, a posição exibida é onde
+  aquela leitura terminou; a quantidade gravada continua em minutos.
+  **Biblioteca e histórico** é uma única seção, recolhida por padrão, com três
+  abas para que só uma lista apareça por vez e a página não cresça com o
+  acervo: **Linha do tempo**, **Concluídos** e **Anos anteriores**, cada uma
+  com a contagem no rótulo. A **Linha do tempo** reúne leituras e sessões de
+  estudo agrupadas por dia, com o total do dia sem misturar unidades,
+  filtros (Tudo, Livros, Audiolivros, Sessões), capa, marco “Concluiu o livro”,
+  menu “Ações” (Editar, Excluir com confirmação) e 7 dias por vez. Vários
+  registros do mesmo livro no mesmo dia (toques de +5 páginas, trechos de
+  audiolivro) aparecem numa linha com o total do dia e “N registros”; “Ver N
+  registros” abre os individuais para corrigir ou excluir. A aba
+  **Concluídos** lista os livros terminados em linhas compactas (capa pequena,
+  autor, data de conclusão), do mais recente ao mais antigo, 10 por vez, com
+  “Editar livro” e “Remover” no menu “Ações”. Na linha do tempo, as
+  sessões de audiolivro aparecem junto das demais leituras, com o tempo ouvido e a posição em que pararam (“Audiolivro · 45 min
+  ouvidos · parou em 3 h 5 min”); os avisos de confirmação também usam tempo. O total e as leituras ficam nessa unidade, e um
+  livro com leituras não troca de unidade. Leituras somam a quantidade de cada
+  sessão; edição substitui uma sessão e exclusão remove sua contribuição.
+  Progresso nunca excede o total. Diminuir o total abaixo do já lido é
+  bloqueado. Concluir um livro registra o restante hoje, mantendo a entrada no
+  histórico; editar/excluir essa leitura corrige/desfaz a conclusão. Livros
+  finalizados ficam na biblioteca. Livros em andamento mostram o ritmo médio dos
+  últimos 14 dias e a previsão de término nesse ritmo. **Sessões de estudo**
+  registram tipo (idioma, curso, estudo, podcast, artigo, vídeo-aula, outro),
+  assunto, duração (seletor oficial de duração, até 23 h 59 min; gravada em
+  minutos), data e anotações. Os indicadores não misturam
+  unidades: páginas e capítulos dos últimos 7 dias aparecem separados, e
+  “Estudo e áudio” soma os minutos de audiolivros e sessões. A Quest automática
+  de páginas e o Comando por voz consideram apenas livros medidos em páginas.
+  Nenhum formulário fica aberto na página: no topo, **Registrar leitura**
+  (livros e audiolivros; sem livros, **Adicionar livro**), **Sessão de
+  estudo** e **Novo livro** abrem o formulário numa janela (`FormDialog`); os três usam `ActionButton`, e
+  “Editar” no histórico abre a mesma janela já na correção.
+  Cada registro do pilar (livro adicionado, leitura, conclusão, sessão,
+  importação, exclusão) mostra uma **confirmação visual** depois da gravação
+  confirmada, com o dado real (título, quantidade, progresso) e destaque no
+  item alterado; leituras e sessões novas podem ser desfeitas no próprio aviso.
+  **Editar livro** abre uma tela própria (`/conhecimento/livro/<id>`) com capa,
+  progresso e o formulário; o cadastro da página fica só para livros novos.
+  Ao salvar, o app volta para Conhecimento com “Livro atualizado”. Nessa tela,
+  **Procurar capa** busca capas no Google Books e no Open Library ao mesmo
+  tempo (com título e autor já preenchidos) e mostra só os resultados com
+  capa; escolher uma capa a coloca no formulário, e ela é gravada ao salvar.
+  **Remover livro** está em Lendo agora, na aba Concluídos e na tela de
+  edição: a confirmação informa quantas leituras saem junto e que progresso,
+  XP e Radar desses dias são recalculados; não há como desfazer. Livros de
+  anos anteriores são removidos um a um na própria estante.
+  **Lendo agora** fica no topo da página: cada livro em andamento mostra capa,
+  progresso, ritmo e botões rápidos que registram a leitura de hoje com um
+  toque (+5, +10 ou +20 páginas; +1 ou +3 capítulos; +15 ou +30 minutos, só os
+  que cabem no que falta). O último registro rápido pode ser desfeito no
+  próprio cartão. Ao digitar o título de um livro (3 caracteres ou mais), o app
+  sugere livros com capa após uma pausa curta na digitação; escolher uma
+  sugestão preenche autor, páginas e capa, sem salvar. O gráfico **Livros lidos
+  por ano** soma os livros importados (pelo ano informado) e os concluídos na
+  biblioteca (pelo ano da conclusão), sem pular anos vazios, com valores ao
+  focar cada barra e tabela em “Consultar valores”.
+  **Livros lidos em anos anteriores** são um registro histórico à parte da
+  biblioteca: o jogador escolhe um ano e cola um livro por linha (opcionalmente
+  “Título - Autor”); uma linha só com um ano (ex.: 2023) inicia o grupo daquele
+  ano. O app busca capa e autor de cada título (duas consultas por vez, até 200
+  livros por importação), mostra a revisão e só grava ao confirmar. Repetições
+  do mesmo título no mesmo ano são ignoradas. A aba Anos anteriores mostra um
+  ano por vez (o mais recente, ou o recém-importado), escolhido nos botões de
+  ano em ordem cronológica, e **não gera XP nem conta para Radar,
+  classe ou conquistas**. Um livro cujo título é só um número de quatro
+  dígitos (ex.: 1984) precisa do autor na linha para não ser lido como ano.
 
 Datas são civis no fuso local do navegador; os cálculos de intervalos usam dias
 inteiros para não depender de horário de verão. Formulários bloqueiam datas futuras.
@@ -55,7 +126,7 @@ Todo jogador começa no nível 1/0 XP; a origem fictícia anterior é removida p
 | Finanças     |                     80 | Ao menos uma movimentação, aporte ou retirada válida |
 | Treinos      |                    150 | Dia marcado Sim                                      |
 | Descanso     |                    120 | Sono >= meta pessoal atual                           |
-| Conhecimento |                    100 | Ao menos uma página registrada                       |
+| Conhecimento |                    100 | Ao menos uma leitura ou sessão de estudo             |
 
 Valores financeiros, páginas adicionais e várias entradas no mesmo dia não
 multiplicam XP. Cadastrar um investimento sem operação ou um livro sem leitura
@@ -72,6 +143,27 @@ alternar Sim/Não ou mudar a meta recalcula as fontes. Posições iniciais, cota
 avaliações e transferências entre contas não geram XP. O gráfico semanal usa
 somente ações e missões reais datadas, sem saldo inicial ou demonstração.
 
+## Modulação dos pilares
+
+Em **Configurações › Pilares** o jogador desativa os pilares que não usa (por
+exemplo, só Finanças, ou só Treinos). Ao menos um pilar fica sempre ativo.
+
+| Efeito de um pilar desativado | Comportamento                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Interface                     | Atalhos, cartão do painel e classes apagados; a página mostra um aviso; Ações rápidas omitem o pilar |
+| Registros                     | Novos comandos do pilar são recusados no `App` (inclusive pelo Comando por voz); cotações continuam  |
+| XP                            | Dias qualificados e Quests do pilar (ou com métrica do pilar) não somam XP; os tetos não mudam       |
+| Radar e atributos             | O pilar não pontua; as fórmulas são as mesmas, apenas as fontes são filtradas                        |
+| Classe                        | A classe do pilar não pode ser atribuída; Mestre exige os quatro pilares ativos                      |
+| Dados existentes              | Preservados; reativar devolve o histórico às projeções, sem recompensa extra                         |
+
+XP é uma projeção: desativar um pilar retira dele também o XP já obtido enquanto
+estiver desativado, e reativar o restaura. Assim, o jogador nunca acumula mais
+XP do que os pilares que usa permitem. Conquistas não dão XP e continuam
+calculadas de todos os registros. A escolha é salva em `PlayerState.modules`
+(desde a v9) e acompanha o backup. Regras em
+[pillarModules.ts](../apps/web/src/modules/records/pillarModules.ts).
+
 ## Radar e dados legados
 
 A fórmula existente permanece **70% esforço + 30% frequência**, com escala 0–100,
@@ -79,10 +171,11 @@ metas semanais Finanças 3, Treinos 4, Descanso 7 e Conhecimento 5, proporcionai
 períodos de 7/30/90 dias. Janelas anteriores não se sobrepõem às atuais.
 
 Registros reais fornecem por área/dia: Finanças 1 independentemente de valor;
-Treinos 1 para Sim; Descanso `min(horas/meta, 1)`; Conhecimento 1 se houver leitura.
+Treinos 1 para Sim; Descanso `min(horas/meta, 1)`; Conhecimento 1 se houver leitura
+ou sessão de estudo (sessões valem como um dia de leitura, sem mínimo de minutos).
 Há no máximo 1 unidade por área/dia. Sono parcial contribui proporcionalmente para
-o radar, mas só dá XP quando a meta é atingida. Várias atividades financeiras ou
-leituras no mesmo dia não somam pontos extras.
+o radar, mas só dá XP quando a meta é atingida. Várias atividades financeiras,
+leituras ou sessões de estudo no mesmo dia não somam pontos extras.
 
 O histórico fictício não participa das projeções e é retirado pela migração v3.
 As missões efetivamente marcadas pelo usuário no catálogo antigo são preservadas
@@ -99,7 +192,7 @@ Não há desbloqueios iniciais nem bônus de XP.
 
 ## Persistência e migração
 
-Mesma chave `life-rpg:player-state`; a versão atual é **8** (histórico abaixo:
+Mesma chave `life-rpg:player-state`; a versão atual é **9** (histórico abaixo:
 introduzido na v3). V1/v2 válidas são migradas uma
 única vez, normalizando a origem de progresso e retirando dados demonstrativos.
 O perfil pessoal, preferências e todos os registros reais são preservados. Falhas

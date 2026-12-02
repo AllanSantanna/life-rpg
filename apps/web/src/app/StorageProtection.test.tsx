@@ -201,25 +201,35 @@ describe('proteção dos registros salvos', () => {
     expect(within(notice).getByText(/Baixe uma cópia/)).toBeInTheDocument();
   });
 
-  it('v7 → v8 sem regravar na abertura; a próxima ação grava v8 preservando o histórico', () => {
-    const base = withSleep(createInitialPlayerState(), '2026-11-19', 6.5);
-    const raw = envelope(base, 7);
-    localStorage.setItem(PLAYER_STORAGE_KEY, raw);
-    render(<App />);
-    expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBe(raw);
-    train();
-    const saved = JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY)!);
-    expect(saved.version).toBe(8);
-    expect(saved.data.records.sleep).toEqual(base.records.sleep);
-    expect(saved.data.profile).toEqual(base.profile);
-  });
+  it.each([7, 8])(
+    'v%i → v9 sem regravar na abertura; a próxima ação grava v9 com os quatro pilares ativos',
+    (version) => {
+      // Formato anterior à modulação: sem o campo `modules`.
+      const base: Record<string, unknown> = {
+        ...withSleep(createInitialPlayerState(), '2026-11-19', 6.5),
+      };
+      delete base.modules;
+      const raw = envelope(base, version);
+      localStorage.setItem(PLAYER_STORAGE_KEY, raw);
+      render(<App />);
+      expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBe(raw);
+      train();
+      const saved = JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY)!);
+      expect(saved.version).toBe(PLAYER_STORAGE_VERSION);
+      expect(saved.data.records.sleep).toEqual(
+        (base.records as { sleep: unknown }).sleep,
+      );
+      expect(saved.data.profile).toEqual(base.profile);
+      expect(saved.data.modules).toEqual({ disabledPillars: [] });
+    },
+  );
 
-  it('versão antiga do app (v7) não grava por cima de dados v8', () => {
+  it('versão anterior do app (v8) não grava por cima de dados v9', () => {
     const raw = envelope(createInitialPlayerState());
     localStorage.setItem(PLAYER_STORAGE_KEY, raw);
     const oldApp = createLocalStateStorage(
       PLAYER_STORAGE_KEY,
-      7,
+      8,
       isPlayerState,
       undefined,
       () => null,

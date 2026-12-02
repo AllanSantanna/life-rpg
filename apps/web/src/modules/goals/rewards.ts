@@ -1,8 +1,9 @@
 import type { LifeRecords } from '../records/types';
-import type { Mission } from '../missions/types';
+import type { Mission, MissionCategory } from '../missions/types';
+import { areas } from '../evolution/scoring';
 import { realEfforts, dailyRewards } from '../records/progression';
 import { goalCycles } from './progress';
-import { difficultyXP, type GoalState } from './types';
+import { difficultyXP, metrics, type GoalState } from './types';
 export const GOAL_DAILY_CAP = 50,
   GOAL_WEEKLY_CAP = 100;
 const normalize = (value: string) =>
@@ -17,6 +18,8 @@ export function goalRewards(
   records: LifeRecords,
   missions: readonly Mission[],
   today: string,
+  /** Pilares ativos; quests de pilares desativados não rendem XP. */
+  enabled: readonly MissionCategory[] = areas,
 ) {
   const base = new Map(
     realEfforts(records, missions)
@@ -24,7 +27,12 @@ export function goalRewards(
       .map((day) => [`${day.area}:${day.date}`, dailyRewards[day.area]]),
   );
   const candidates = state.items
-    .filter((goal) => !goal.deletedOn)
+    .filter(
+      (goal) =>
+        !goal.deletedOn &&
+        (goal.pillar === 'Geral' || enabled.includes(goal.pillar)) &&
+        (!goal.metric || enabled.includes(metrics[goal.metric].pillar)),
+    )
     .flatMap((goal) => {
       if (
         goal.tracking === 'automatic' &&

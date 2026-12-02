@@ -13,18 +13,27 @@ import {
 import { isDate } from '../modules/records/dates';
 import { emptyRecords, type LifeRecords } from '../modules/records/types';
 import { isLifeRecords } from '../modules/records/commands';
+import {
+  defaultPillarModules,
+  isPillarModules,
+  type PillarModules,
+} from '../modules/records/pillarModules';
 import { legacyMissions, legacyAchievementIds } from './legacyPlayerCatalog';
 import {
   areas,
   type EffortActivity,
   type Period,
 } from '../modules/evolution/scoring';
-import type { PlayerProfile } from '../modules/profile/types';
+import {
+  playerGenders,
+  type LegacyPlayerProfile,
+  type PlayerProfile,
+} from '../modules/profile/types';
 import type { PlayerProgress } from '../modules/gamification/types';
 import type { MissionFilter } from '../modules/missions/types';
 
 export interface LegacyPlayerState {
-  profile: PlayerProfile;
+  profile: LegacyPlayerProfile;
   /** Origem da projeção, não o XP/nível derivados atuais. */
   progressOrigin: PlayerProgress;
   missionCompletion: { id: string; completed: boolean }[];
@@ -33,20 +42,37 @@ export interface LegacyPlayerState {
   preferences: { radarPeriod: Period; missionFilter: MissionFilter };
 }
 export interface PlayerState extends LegacyPlayerState {
+  profile: PlayerProfile;
   character: CharacterState;
   records: LifeRecords;
   missionEvents: MissionEvent[];
   goals: GoalState;
+  /** Pilares desativados pelo jogador (modulação, desde a v9). */
+  modules: PillarModules;
 }
+/** Formato da v7/v8, anterior à modulação dos pilares e ao gênero do perfil. */
+type V8PlayerState = Omit<PlayerState, 'modules' | 'profile'> & {
+  profile: LegacyPlayerProfile;
+};
 export const PLAYER_STORAGE_KEY = 'life-rpg:player-state';
 /**
+ * v10: amplia o pilar Conhecimento com campos opcionais. `records.studySessions`
+ * guarda sessões de estudo (idiomas, cursos, podcasts…) e cada livro pode ter
+ * autor, formato (físico, e-book, audiolivro), capa e anotações. A v9 é válida
+ * sem alteração; a troca de versão impede que uma versão antiga do app, que não
+ * conhece esses campos, grave por cima deles.
+ *
+ * v9: acrescenta `modules` (pilares desativados) e `profile.gender`. Versões
+ * anteriores recebem os quatro pilares ativos e gênero não informado; uma versão antiga do app vê a v9 como desconhecida
+ * e não grava por cima da escolha do jogador.
+ *
  * v8: mesmo formato de dados da v7. A troca de versão marca o contrato ampliado
  * depois da v7 (Treinos Avançados, cotações de mercado, Trapézio, horário de
  * início): uma versão antiga do app passa a ver os dados como desconhecidos e
  * não grava por cima deles. Toda ampliação futura do vocabulário salvo exige
  * nova versão (ver storageContract.test.ts).
  */
-export const PLAYER_STORAGE_VERSION = 8;
+export const PLAYER_STORAGE_VERSION = 10;
 
 export function createInitialPlayerState(): PlayerState {
   return {
@@ -54,6 +80,7 @@ export function createInitialPlayerState(): PlayerState {
     records: emptyRecords(),
     goals: emptyGoals(),
     missionEvents: [],
+    modules: defaultPillarModules(),
     profile: {
       name: 'Jogador',
       initials: 'JO',
@@ -64,6 +91,7 @@ export function createInitialPlayerState(): PlayerState {
         year: 'numeric',
       }),
       focus: 'Evoluir um pouco, todos os dias.',
+      gender: null,
     },
     progressOrigin: { ...startingProgress },
     missionCompletion: legacyMissionCatalog.map(({ id }) => ({
@@ -174,7 +202,7 @@ export function isLegacyPlayerState(
 
 function isProgressState(
   value: unknown,
-): value is Omit<PlayerState, 'goals' | 'character'> {
+): value is Omit<V8PlayerState, 'goals' | 'character'> {
   if (
     !record(value) ||
     !isLegacyPlayerState(value) ||
@@ -208,22 +236,55 @@ function isProgressState(
 }
 function isV4PlayerState(
   value: unknown,
-): value is Omit<PlayerState, 'character'> {
+): value is Omit<V8PlayerState, 'character'> {
   return isProgressState(value) && 'goals' in value && isGoalState(value.goals);
 }
-export function isPlayerState(value: unknown): value is PlayerState {
+function isV8PlayerState(value: unknown): value is V8PlayerState {
   return (
     isV4PlayerState(value) &&
     'character' in value &&
     isCharacterState(value.character)
   );
 }
+/** Opcional na v9; ausente ou `null` significa não informado. */
+function isGender(value: unknown) {
+  return (
+    value === undefined ||
+    value === null ||
+    playerGenders.some((gender) => gender === value)
+  );
+}
+export function isPlayerState(value: unknown): value is PlayerState {
+  return (
+    isV8PlayerState(value) &&
+    'modules' in value &&
+    isPillarModules(value.modules) &&
+    isGender((value.profile as Partial<PlayerProfile>).gender)
+  );
+}
+/**
+ * v9 → v10: os dados são validados e mantidos intactos (campos novos são
+ * opcionais). v1–v8 → v10: migra até o formato da v8, ativa os quatro pilares
+ * e marca o gênero como não informado (nunca presumido).
+ */
 export function migratePlayerState(
   version: number,
   value: unknown,
 ): PlayerState | null {
+  if (version === 9) return isPlayerState(value) ? value : null;
+  const previous = migrateToV8(version, value);
+  return previous
+    ? {
+        ...previous,
+        profile: { ...previous.profile, gender: null },
+        modules: defaultPillarModules(),
+      }
+    : null;
+}
+function migrateToV8(version: number, value: unknown): V8PlayerState | null {
   // v7 → v8 só troca o envelope: os dados são validados e mantidos intactos.
-  if (version === 7) return isPlayerState(value) ? value : null;
+  if (version === 7 || version === 8)
+    return isV8PlayerState(value) ? value : null;
   if (version === 5 || version === 6) {
     if (
       !isV4PlayerState(value) ||

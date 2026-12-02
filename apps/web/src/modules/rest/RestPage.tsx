@@ -1,3 +1,4 @@
+import { Disclosure } from '../../shared/components/Disclosure';
 import { ConfirmAction } from '../../shared/components/ConfirmAction';
 import { useCommand } from '../records/useCommand';
 import { formNumber } from '../records/form';
@@ -74,8 +75,8 @@ export function RestPage({ records, today, onCommand }: RecordPageProps) {
         </RecordForm>
       </div>
       <RecordFeedback message={message} />
-      <section className="panel record-section" aria-label="Histórico de sono">
-        <h2>Histórico de sono</h2>
+      {/* Começa recolhido; o formulário de correção fica no topo. */}
+      <Disclosure title="Histórico de sono" count={records.sleep.length}>
         {!records.sleep.length && <Empty>Nenhuma noite registrada.</Empty>}
         <ul className="record-list">
           {[...records.sleep]
@@ -112,7 +113,7 @@ export function RestPage({ records, today, onCommand }: RecordPageProps) {
               </li>
             ))}
         </ul>
-      </section>
+      </Disclosure>
     </div>
   );
 }

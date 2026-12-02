@@ -98,6 +98,12 @@ function previewRows(preview: BackupPreview): [string, string][] {
       [
         plural(c.books, 'livro', 'livros'),
         plural(c.readings, 'leitura', 'leituras'),
+        plural(c.studySessions, 'sessão de estudo', 'sessões de estudo'),
+        plural(
+          c.pastReads,
+          'livro de anos anteriores',
+          'livros de anos anteriores',
+        ),
       ].join(', '),
     ],
     [
@@ -266,7 +272,7 @@ export function DataBackup({
             Salve uma cópia de segurança dos seus registros.
           </p>
           <ActionButton
-            icon="download"
+            icon="upload"
             disabled={busy || pending !== null}
             onClick={() => void exportData()}
           >
@@ -280,7 +286,7 @@ export function DataBackup({
           </p>
           <ActionButton
             ref={importTrigger}
-            icon="upload"
+            icon="download"
             aria-describedby="data-backup-import-hint"
             disabled={busy || pending !== null}
             onClick={() => fileInput.current?.click()}

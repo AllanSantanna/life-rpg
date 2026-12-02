@@ -420,6 +420,7 @@ try {
       const page = await open(context);
       await controlled(page);
       await nav(page, 'Perfil');
+      await page.getByRole('button', { name: 'Editar perfil' }).click();
       const name = page.getByRole('textbox', { name: 'Nome do jogador' });
       await name.fill('Jogador offline');
       const previous = await readCanonical(page).catch(() => null);
@@ -444,7 +445,7 @@ try {
             };
           }),
       );
-      await page.getByRole('button', { name: 'Salvar nome' }).click();
+      await page.getByRole('button', { name: 'Salvar perfil' }).click();
       await page
         .getByText('Gravação em andamento · aguarde a confirmação', {
           exact: true,
@@ -466,6 +467,7 @@ try {
         await page.locator('.app-shell').waitFor();
       }
       await nav(page, 'Perfil');
+      await page.getByRole('button', { name: 'Editar perfil' }).click();
       assert.equal(
         await page
           .getByRole('textbox', { name: 'Nome do jogador' })
@@ -503,6 +505,7 @@ try {
       await page.close();
       const next = await open(context, 'perfil');
       await untilWaiting(next, false);
+      await next.getByRole('button', { name: 'Editar perfil' }).click();
       assert.equal(
         await next
           .getByRole('textbox', { name: 'Nome do jogador' })

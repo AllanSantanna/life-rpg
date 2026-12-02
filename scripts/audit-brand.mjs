@@ -56,9 +56,10 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   const name = page.getByRole('textbox', { name: 'Nome do jogador' });
   await name.fill('Teste de marca isolado');
-  await page.getByRole('button', { name: 'Salvar nome' }).click();
+  await page.getByRole('button', { name: 'Salvar perfil' }).click();
   await page
     .getByText('Registros salvos neste navegador · evolução real', {
       exact: true,
@@ -187,7 +188,13 @@ try {
   await browser.close();
   await new Promise((done) => server.close(done));
 }
+/** Nome salvo, lido em Perfil › Editar perfil. */
 async function nameValue(page) {
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('button', { name: 'Perfil' })
+    .click();
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   const input = page.getByRole('textbox', { name: 'Nome do jogador' });
   await input.waitFor();
   return input.inputValue();

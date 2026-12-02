@@ -6,12 +6,14 @@ export const viewPaths: Record<View, string> = {
   goals: '/quests',
   stats: '/estatisticas',
   profile: '/perfil',
+  profileEdit: '/perfil/editar',
   classes: '/perfil/classes',
   pillars: '/pilares',
   finances: '/financas',
   workouts: '/treinos',
   rest: '/descanso',
   knowledge: '/conhecimento',
+  bookEdit: '/conhecimento/livro',
   settings: '/configuracoes',
 };
 const navigationEvent = 'life-rpg:navigate';
@@ -41,10 +43,19 @@ export function classFromPath(pathname: string) {
   const slug = path.slice(prefix.length);
   return slug && !slug.includes('/') ? decodeURIComponent(slug) : null;
 }
+/** Livro em edição: `/conhecimento/livro/<id>`. */
+export function bookFromPath(pathname: string) {
+  const path = normalizePath(pathname);
+  const prefix = `${viewPaths.bookEdit}/`;
+  if (!path.startsWith(prefix)) return null;
+  const id = path.slice(prefix.length);
+  return id && !id.includes('/') ? decodeURIComponent(id) : null;
+}
 export function viewFromPath(pathname: string): View {
   const path = normalizePath(pathname);
   if (path === '/missoes' || path === '/metas') return 'goals';
   if (classFromPath(pathname) !== null) return 'classes';
+  if (bookFromPath(pathname) !== null) return 'bookEdit';
   return (
     (Object.keys(viewPaths) as View[]).find(
       (view) => viewPaths[view] === path,
@@ -78,7 +89,7 @@ function navigate(view: View, detail?: string) {
     ? ''
     : view === 'goals'
       ? `?quest=${encodeURIComponent(detail)}`
-      : view === 'classes'
+      : view === 'classes' || view === 'bookEdit'
         ? `/${encodeURIComponent(detail)}`
         : view === 'profile' && sectionFromHash(detail)
           ? `#${detail}`
@@ -127,6 +138,7 @@ export function useUrlNavigation() {
   return {
     view: viewFromPath(url.pathname),
     classSlug: classFromPath(url.pathname),
+    bookId: bookFromPath(url.pathname),
     goalId: url.searchParams.get('quest') ?? url.searchParams.get('meta'),
     section:
       viewFromPath(url.pathname) === 'profile'

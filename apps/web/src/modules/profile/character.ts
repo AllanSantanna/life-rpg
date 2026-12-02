@@ -9,6 +9,8 @@ import { goalRewards } from '../goals/rewards';
 import { realMissionHistory } from '../missions/catalog';
 import { projectEffortActivities, recordReward } from '../records/progression';
 import { isDate } from '../records/dates';
+import { enabledPillars } from '../records/pillarModules';
+import type { PlayerGender } from './types';
 import {
   classCatalog,
   evaluateClass,
@@ -27,16 +29,26 @@ export function initialCharacter(): CharacterState {
 
 export function projectCharacter(state: PlayerState, today: string) {
   const missions = realMissionHistory(state.missionEvents);
+  // Modulação: pilares desativados não contam para XP, Radar nem classe.
+  // As fórmulas são as mesmas; apenas as fontes são filtradas.
+  const enabled = enabledPillars(state.modules);
   const activities = projectEffortActivities(
     [],
     missions,
     state.records,
     today,
+    enabled,
   );
-  const rewards = goalRewards(state.goals, state.records, missions, today);
+  const rewards = goalRewards(
+    state.goals,
+    state.records,
+    missions,
+    today,
+    enabled,
+  );
   const progress = projectProgress(
     startingProgress,
-    recordReward(state.records, missions, today) + rewards.total,
+    recordReward(state.records, missions, today, enabled) + rewards.total,
   );
   const achievements = realAchievements({
     records: state.records,
@@ -87,6 +99,18 @@ export function renameCharacter(state: PlayerState, name: string): PlayerState {
       name: trimmed,
       initials: trimmed.slice(0, 2).toUpperCase(),
     },
+  };
+}
+
+/** Edição do perfil: valida o nome como `renameCharacter` e grava o gênero. */
+export function updateProfile(
+  state: PlayerState,
+  changes: { name: string; gender: PlayerGender | null },
+): PlayerState {
+  const renamed = renameCharacter(state, changes.name);
+  return {
+    ...renamed,
+    profile: { ...renamed.profile, gender: changes.gender },
   };
 }
 

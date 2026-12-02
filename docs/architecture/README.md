@@ -39,7 +39,7 @@ Interface → onCommand → comando puro/validação → novo estado
 | `finances`     | Movimentos, contas, investimentos, cotações e cálculos monetários                         |
 | `workouts`     | Registro diário, calendário e musculação opcional em `advanced/`                          |
 | `rest`         | Sono diário, meta e médias                                                                |
-| `knowledge`    | Biblioteca, leituras e progresso                                                          |
+| `knowledge`    | Biblioteca, leituras, sessões de estudo, ritmo e busca de dados de livros                 |
 | `records`      | `LifeRecords`, união de comandos, validação e projeções comuns                            |
 | `goals`        | Quests, comandos, ciclos, progresso, recompensas e apresentação                           |
 | `gamification` | XP, níveis, atributos e conquistas derivados                                              |
@@ -60,10 +60,22 @@ O frontend só chama o `apps/api` para cotações de ações e FIIs
 token da fonte. Sem a API, essas cotações ficam indisponíveis e o restante do app
 continua local.
 
+A busca de dados de livros em Conhecimento chama diretamente APIs públicas sem
+chave: Google Books e, como reserva, Open Library
+([bookSearch.ts](../../apps/web/src/modules/knowledge/bookSearch.ts)). Só o texto
+digitado no título é enviado, depois de uma pausa na digitação (sugestões),
+e só quando o jogador digita. A
+importação de livros de anos anteriores usa a mesma busca para cada título da
+lista, com duas consultas simultâneas. A capa é
+guardada como URL HTTPS; sem conexão, uma capa fora do cache HTTP do navegador
+aparece como o ícone do livro. As capas não entram no cache do service worker,
+porque imagens de outra origem chegam como respostas opacas e ocupariam cota
+excessiva.
+
 ## Persistência
 
 [playerState.ts](../../apps/web/src/app/playerState.ts) define `PlayerState`,
-validação, migração, `PLAYER_STORAGE_KEY = 'life-rpg:player-state'` e versão 8.
+validação, migração, `PLAYER_STORAGE_KEY = 'life-rpg:player-state'` e versão 10.
 O envelope é `{ version, data }`.
 [transactionalStateStorage.ts](../../apps/web/src/shared/storage/transactionalStateStorage.ts)
 é a fonte de verdade do jogador em IndexedDB. Importação com cópia original,

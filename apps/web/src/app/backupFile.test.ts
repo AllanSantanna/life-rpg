@@ -99,13 +99,29 @@ describe('Exportação de backup', () => {
     expect(file.content.length).toBeLessThan(BACKUP_MAX_BYTES);
   });
 
-  it('recusa exportar um canônico inválido ou de outra versão', () => {
+  it('recusa exportar um canônico inválido ou de versão futura', () => {
     expect(() => createBackupFile(canonical({ broken: true }), now)).toThrow(
       /validação/,
     );
     expect(() =>
-      createBackupFile(canonical(createInitialPlayerState(), 7), now),
+      createBackupFile(
+        canonical(createInitialPlayerState(), PLAYER_STORAGE_VERSION + 1),
+        now,
+      ),
     ).toThrow(/validação/);
+  });
+
+  it('exporta um canônico v8 ainda não regravado já migrado para a versão atual', () => {
+    const v8: Record<string, unknown> = { ...syntheticPlayer() };
+    delete v8.modules;
+    const file = createBackupFile(canonical(v8, 8), now);
+    const parsed = parseBackupFile(file.content);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.preview.storageVersion).toBe(PLAYER_STORAGE_VERSION);
+    expect(parsed.preview.migrated).toBe(false);
+    expect(parsed.data.modules).toEqual({ disabledPillars: [] });
+    expect(parsed.data.records).toEqual(v8.records);
   });
 
   it('não inclui nada além do contrato persistido', () => {

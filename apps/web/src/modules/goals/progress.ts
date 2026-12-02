@@ -10,6 +10,7 @@ import {
 } from './cycles';
 import type { Goal, GoalState } from './types';
 import { daysBetween, shiftDate } from '../records/dates';
+import { bookUnitKind } from '../knowledge/calculations';
 export interface GoalCycle extends GoalPeriod {
   value: number | null;
   percent: number;
@@ -90,7 +91,13 @@ function valuesFor(
   if (goal.metric === 'workouts')
     records.workouts.filter((e) => e.trained).forEach((e) => add(e.date, 1000));
   if (goal.metric === 'pages')
-    records.readings.forEach((e) => add(e.date, e.pages * 1000));
+    // Só livros medidos em páginas (capítulos e minutos ficam de fora).
+    records.readings
+      .filter((e) => {
+        const book = records.books.find((item) => item.id === e.bookId);
+        return !book || bookUnitKind(book) === 'pages';
+      })
+      .forEach((e) => add(e.date, e.pages * 1000));
   if (goal.metric === 'sleep')
     records.sleep.forEach((e) => add(e.date, e.hours * 1000));
   if (goal.metric === 'contributions')

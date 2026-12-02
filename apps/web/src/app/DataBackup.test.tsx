@@ -224,8 +224,9 @@ describe('Gerenciamento de dados nas Configurações', () => {
     ) as BackupFileV1;
     const first = JSON.parse(original) as BackupFileV1;
     expect({ ...again, exportedAt: '' }).toEqual({ ...first, exportedAt: '' });
-    // Formulário do Perfil montado com o nome restaurado.
+    // Editar perfil montado com o nome restaurado.
     openProfile();
+    fireEvent.click(screen.getByRole('button', { name: 'Editar perfil' }));
     expect(
       screen.getByRole('textbox', { name: 'Nome do jogador' }),
     ).toHaveValue('Jogador Sintético');

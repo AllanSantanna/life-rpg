@@ -17,6 +17,8 @@ export function hasPersonalHistory(state: PlayerState): boolean {
     records.sleep.length > 0 ||
     records.books.length > 0 ||
     records.readings.length > 0 ||
+    (records.studySessions?.length ?? 0) > 0 ||
+    (records.pastReads?.length ?? 0) > 0 ||
     records.sleepGoalHours !== 8 ||
     (finance !== undefined &&
       (finance.accounts.length > 0 ||

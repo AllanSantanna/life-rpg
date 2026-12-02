@@ -65,6 +65,34 @@ const storage = () =>
   );
 
 describe('perfil simples e migração sem perda de progresso', () => {
+  it('v8 migra com gênero não informado e a v9 valida o gênero', () => {
+    const v8 = structuredClone(populated()) as unknown as {
+      profile: Record<string, unknown>;
+      modules?: unknown;
+    };
+    delete v8.profile.gender;
+    delete v8.modules;
+    const migrated = migratePlayerState(8, v8);
+    expect(migrated?.profile.gender).toBeNull();
+    expect(migrated?.profile.name).toBe('Jogador');
+    const state = createInitialPlayerState();
+    expect(
+      isPlayerState({
+        ...state,
+        profile: { ...state.profile, gender: 'female' },
+      }),
+    ).toBe(true);
+    expect(
+      isPlayerState({
+        ...state,
+        profile: { ...state.profile, gender: 'outro' },
+      }),
+    ).toBe(false);
+    const { gender: _gender, ...withoutGender } = state.profile;
+    void _gender;
+    // v9 gravada antes do campo existir: válida, gênero não informado.
+    expect(isPlayerState({ ...state, profile: withoutGender })).toBe(true);
+  });
   it('valida e normaliza nome sem alterar os demais dados', () => {
     const state = populated();
     const renamed = renameCharacter(state, '  Lia da Lua  ');

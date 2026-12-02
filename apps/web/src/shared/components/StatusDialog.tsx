@@ -30,7 +30,8 @@ export function StatusDialog({
   onClose,
   returnFocus,
 }: {
-  tone: 'success' | 'review';
+  /** `warning`: aviso de uma ação recusada, só com “Entendi”. */
+  tone: 'success' | 'review' | 'warning';
   title: string;
   message: string;
   summary?: readonly { label: string; value: ReactNode }[];
@@ -50,7 +51,8 @@ export function StatusDialog({
   fallback.current = returnFocus;
   const firstFocus = useRef(initialFocus);
   const id = useId();
-  const icon: IconName = tone === 'success' ? 'check' : 'clipboard';
+  const icon: IconName =
+    tone === 'success' ? 'check' : tone === 'warning' ? 'lock' : 'clipboard';
   useEffect(() => {
     const previous = document.activeElement;
     const element = dialog.current;

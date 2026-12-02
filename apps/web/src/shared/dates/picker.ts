@@ -1,5 +1,6 @@
 import { displayDate, isDate, localDate, monthDates } from './calendar';
-export type DateMode = 'date' | 'month';
+/** `year`: só o ano (`AAAA`), escolhido na grade de anos. */
+export type DateMode = 'date' | 'month' | 'year';
 export const months = [
   'janeiro',
   'fevereiro',
@@ -17,13 +18,16 @@ export const months = [
 export const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export function validPickerValue(value: string, mode: DateMode) {
   return (
-    (mode === 'month'
-      ? /^\d{4}-\d{2}$/.test(value) && isDate(`${value}-01`)
-      : isDate(value)) && value.slice(0, 4) !== '0000'
+    (mode === 'year'
+      ? /^\d{4}$/.test(value)
+      : mode === 'month'
+        ? /^\d{4}-\d{2}$/.test(value) && isDate(`${value}-01`)
+        : isDate(value)) && value.slice(0, 4) !== '0000'
   );
 }
 export function pickerDisplay(value: string, mode: DateMode) {
   if (!value) return '';
+  if (mode === 'year') return value;
   return mode === 'month'
     ? `${value.slice(5, 7)}/${value.slice(0, 4)}`
     : displayDate(value);
@@ -31,6 +35,7 @@ export function pickerDisplay(value: string, mode: DateMode) {
 export function parsePickerText(text: string, mode: DateMode) {
   const raw = text.trim();
   if (validPickerValue(raw, mode)) return raw;
+  if (mode === 'year') return null;
   const match =
     mode === 'date'
       ? raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
@@ -43,6 +48,7 @@ export function parsePickerText(text: string, mode: DateMode) {
   return validPickerValue(iso, mode) ? iso : null;
 }
 export function maskPickerText(text: string, mode: DateMode) {
+  if (mode === 'year') return text.replace(/\D/g, '').slice(0, 4);
   if (text.includes('-')) return text.slice(0, mode === 'date' ? 10 : 7);
   const digits = text.replace(/\D/g, '').slice(0, mode === 'date' ? 8 : 6);
   return mode === 'date'
@@ -58,12 +64,14 @@ export function pickerError(
   min?: string,
   max?: string,
 ) {
-  const subject = mode === 'date' ? 'uma data' : 'um mês';
+  const subject = { date: 'uma data', month: 'um mês', year: 'um ano' }[mode];
   if (!value) return required ? `Escolha ${subject}.` : '';
   if (!validPickerValue(value, mode))
-    return mode === 'date'
-      ? 'Informe uma data válida.'
-      : 'Informe um mês válido.';
+    return {
+      date: 'Informe uma data válida.',
+      month: 'Informe um mês válido.',
+      year: 'Informe um ano válido.',
+    }[mode];
   if (min && validPickerValue(min, mode) && value < min)
     return `Escolha ${subject} a partir de ${pickerDisplay(min, mode)}.`;
   if (max && validPickerValue(max, mode) && value > max)
@@ -71,6 +79,11 @@ export function pickerError(
   return '';
 }
 export function pickerBounds(mode: DateMode, min?: string, max?: string) {
+  if (mode === 'year')
+    return {
+      lower: `${min && validPickerValue(min, mode) ? min : '0001'}-01-01`,
+      upper: `${max && validPickerValue(max, mode) ? max : '9999'}-12-31`,
+    };
   const lower =
     min && validPickerValue(min, mode)
       ? min
@@ -116,6 +129,11 @@ export function pickerCursor(
   mode: DateMode,
   bounds: { lower: string; upper: string },
 ) {
+  if (mode === 'year')
+    return clampDate(
+      `${validPickerValue(value, mode) ? value : localDate().slice(0, 4)}-01-01`,
+      bounds,
+    );
   const source = validPickerValue(value, mode)
     ? value
     : mode === 'month'

@@ -98,3 +98,19 @@ export const visualClasses: readonly VisualClass[] = [
 export function visualClass(character: string | null | undefined) {
   return visualClasses.find((entry) => entry.character === character) ?? null;
 }
+
+/**
+ * Motivo de a classe não poder ser atribuída na modulação atual, ou `null`.
+ * Classes de pilares desativados e Mestre (com qualquer pilar desativado)
+ * ficam indisponíveis; a projeção já as exclui ao filtrar as atividades.
+ */
+export function classUnavailableReason(
+  entry: VisualClass,
+  disabledPillars: readonly MissionCategory[],
+): string | null {
+  if (entry.area && disabledPillars.includes(entry.area))
+    return `Indisponível: o pilar ${entry.area} está desativado.`;
+  if (entry.classId === 'master' && disabledPillars.length > 0)
+    return 'Indisponível: a classe Mestre exige os quatro pilares ativos.';
+  return null;
+}
