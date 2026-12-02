@@ -163,6 +163,77 @@ export const releases: readonly Release[] = [
       },
     ],
   },
+  {
+    // Publicação após 21e7e56: modulação dos pilares e edição do perfil,
+    // Conhecimento ampliado (estudos, audiolivros, livros com capa, edição e
+    // capítulos, leituras anteriores, Lendo agora e linha do tempo),
+    // privacidade dos valores em Finanças e comandos por voz mais precisos.
+    id: '2026-12-02',
+    groups: [
+      {
+        title: 'Seu jogo',
+        items: [
+          {
+            id: 'settings-pillar-modules',
+            title: 'Escolha seus pilares',
+            description:
+              'Desative os pilares que não usa. XP, Radar e classe passam a contar só os ativos, sem apagar seus registros.',
+            icon: 'settings',
+          },
+          {
+            id: 'profile-edit-page',
+            title: 'Editar perfil',
+            description:
+              'Altere seu nome em uma página própria do Perfil e, se quiser, informe o gênero.',
+            icon: 'user',
+          },
+        ],
+      },
+      {
+        title: 'Conhecimento',
+        items: [
+          {
+            id: 'knowledge-study-audiobooks',
+            title: 'Estudos e audiolivros',
+            description:
+              'Registre sessões de estudo, como idiomas e cursos, e audiolivros pelo ponto em que você parou de ouvir.',
+            icon: 'clock',
+          },
+          {
+            id: 'knowledge-library',
+            title: 'Biblioteca completa',
+            description:
+              'Busque livros com capa, acompanhe por páginas ou capítulos, importe leituras antigas e veja tudo em uma linha do tempo.',
+            icon: 'book',
+          },
+        ],
+      },
+      {
+        title: 'Finanças',
+        items: [
+          {
+            id: 'finances-privacy-toggle',
+            title: 'Ocultar valores',
+            description:
+              'Toque no olho em Finanças para esconder os valores, inclusive nos gráficos. Toque de novo para mostrar.',
+            icon: 'eye',
+          },
+        ],
+      },
+      {
+        title: 'Comandos por voz',
+        items: [
+          {
+            id: 'voice-better-understanding',
+            title: 'Voz mais precisa',
+            description:
+              'Entende “dormi 7 horas e meia” e variações, e sugere a categoria certa: cinema em Lazer, macarrão em Mercado.',
+            icon: 'mic',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** Entrada mais recente do catálogo (a última), ou `undefined` se vazio. */
