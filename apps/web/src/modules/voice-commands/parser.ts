@@ -178,68 +178,371 @@ const connectors = new Set([
   'referente',
 ]);
 
-/** Palavra-chave → nomes de categoria possíveis (só os já existentes valem). */
-const categoryHints: { words: string[]; names: string[] }[] = [
+/**
+ * Dicas de categoria. `names` lista no máximo uma categoria fixa por tipo
+ * (Finanças › categorias) e sinônimos de versões anteriores; vale o que
+ * aparecer primeiro nas opções do contexto (as já usadas vêm antes). Duas
+ * categorias fixas na mesma dica seriam desempatadas pela ordem alfabética. Pesos: `phrases` (expressões, 4) e
+ * `strong` (locais e atividades, 3) decidem sobre `weak` (itens, 1). Assim
+ * “pipoca no cinema” é Lazer e “macarrão no mercado” é Mercado.
+ */
+interface CategoryHint {
+  names: string[];
+  phrases?: string[];
+  strong?: string[];
+  weak?: string[];
+}
+const categoryHints: CategoryHint[] = [
   {
-    words: [
-      'chocolate',
-      'lanche',
+    names: ['Mercado', 'Supermercado', 'Alimentação', 'Comida'],
+    phrases: ['compras do mes', 'compra do mes', 'papel higienico'],
+    strong: [
       'mercado',
       'supermercado',
-      'restaurante',
-      'almoco',
-      'jantar',
-      'cafe',
-      'comida',
-      'padaria',
-      'pizza',
-      'ifood',
-      'acougue',
       'feira',
-      'hamburguer',
-      'sorvete',
+      'acougue',
+      'hortifruti',
+      'sacolao',
+      'atacadao',
+      'atacarejo',
+      'mercearia',
+      'quitanda',
+      'rancho',
     ],
-    names: ['Alimentação', 'Mercado', 'Comida'],
+    weak: [
+      'macarrao',
+      'arroz',
+      'feijao',
+      'leite',
+      'ovo',
+      'carne',
+      'frango',
+      'peixe',
+      'fruta',
+      'verdura',
+      'legume',
+      'banana',
+      'tomate',
+      'cebola',
+      'batata',
+      'oleo',
+      'azeite',
+      'acucar',
+      'farinha',
+      'manteiga',
+      'queijo',
+      'presunto',
+      'iogurte',
+      'biscoito',
+      'bolacha',
+      'cereal',
+      'molho',
+      'tempero',
+      'pao',
+      'refrigerante',
+      'detergente',
+      'sabao',
+      'amaciante',
+      'chocolate',
+    ],
   },
   {
-    words: [
+    names: [
+      'Alimentação fora de casa',
+      'Restaurante',
+      'Delivery',
+      'Alimentação',
+      'Comida',
+    ],
+    phrases: [
+      'comer fora',
+      'comi fora',
+      'comemos fora',
+      'almocei fora',
+      'jantei fora',
+      'almoco fora',
+      'jantar fora',
+      'pedi comida',
+      'comida fora',
+    ],
+    strong: [
+      'restaurante',
+      'lanchonete',
+      'ifood',
+      'delivery',
+      'rappi',
+      'churrascaria',
+      'pizzaria',
+      'hamburgueria',
+      'cafeteria',
+      'rodizio',
+      'marmita',
+      'marmitex',
+      'quentinha',
+      'padaria',
+    ],
+    weak: [
+      'almoco',
+      'almocei',
+      'jantar',
+      'jantei',
+      'lanche',
+      'lanchei',
+      'pizza',
+      'hamburguer',
+      'sanduiche',
+      'pastel',
+      'coxinha',
+      'salgado',
+      'sorvete',
+      'acai',
+      'sushi',
+      'temaki',
+      'esfiha',
+      'cafe',
+      'cafezinho',
+    ],
+  },
+  {
+    names: ['Transporte'],
+    phrases: ['bilhete unico', 'lava jato'],
+    strong: [
       'uber',
+      'taxi',
       'onibus',
+      'metro',
+      'trem',
       'gasolina',
       'combustivel',
-      'taxi',
-      'metro',
+      'etanol',
+      'diesel',
       'estacionamento',
+      'pedagio',
+      'oficina',
+      'mecanico',
+      'pneu',
     ],
-    names: ['Transporte'],
+    weak: ['passagem', 'corrida'],
   },
   {
-    words: [
-      'internet',
-      'luz',
-      'agua',
-      'aluguel',
-      'condominio',
-      'energia',
-      'gas',
-    ],
-    names: ['Moradia', 'Contas', 'Casa'],
+    names: ['Moradia', 'Aluguéis', 'Casa'],
+    strong: ['aluguel', 'condominio', 'reforma'],
+    weak: ['pedreiro', 'encanador', 'eletricista', 'diarista', 'faxina'],
   },
   {
-    words: ['farmacia', 'remedio', 'medico', 'consulta', 'dentista', 'exame'],
+    names: ['Contas da casa', 'Contas', 'Casa'],
+    phrases: [
+      'conta de luz',
+      'conta de agua',
+      'conta de gas',
+      'conta de internet',
+      'conta de telefone',
+      'conta de celular',
+      'plano de celular',
+    ],
+    strong: ['luz', 'energia', 'internet', 'gas', 'telefone', 'agua'],
+  },
+  {
     names: ['Saúde'],
+    phrases: ['plano de saude'],
+    strong: [
+      'farmacia',
+      'drogaria',
+      'remedio',
+      'medico',
+      'consulta',
+      'dentista',
+      'exame',
+      'hospital',
+      'psicologo',
+      'terapia',
+      'fisioterapia',
+      'vacina',
+    ],
   },
-  { words: ['cinema', 'show', 'bar', 'festa'], names: ['Lazer'] },
   {
-    words: ['curso', 'faculdade', 'escola', 'livro', 'livros'],
     names: ['Educação'],
+    phrases: ['material escolar'],
+    strong: [
+      'curso',
+      'faculdade',
+      'escola',
+      'apostila',
+      'livro',
+      'livraria',
+      'aula',
+    ],
   },
-  { words: ['academia'], names: ['Academia', 'Saúde'] },
-  { words: ['salario'], names: ['Salário'] },
+  { names: ['Seguros'], strong: ['seguro'] },
   {
-    words: ['freela', 'servico', 'bico', 'trabalho'],
-    names: ['Trabalho extra', 'Freela', 'Serviços'],
+    names: ['Impostos e taxas'],
+    phrases: ['imposto de renda'],
+    strong: ['imposto', 'ipva', 'iptu', 'taxa', 'multa', 'tarifa', 'darf'],
   },
+  {
+    names: ['Dívidas e empréstimos'],
+    strong: ['emprestimo', 'financiamento', 'divida'],
+    weak: ['parcela'],
+  },
+  {
+    names: ['Filhos'],
+    strong: ['fralda', 'creche', 'bercario', 'mesada'],
+  },
+  {
+    names: ['Animais de estimação'],
+    phrases: ['pet shop', 'banho e tosa'],
+    strong: ['racao', 'veterinario', 'petshop', 'pet'],
+  },
+  {
+    names: ['Cuidados pessoais'],
+    strong: [
+      'cabelo',
+      'cabeleireiro',
+      'cabeleireira',
+      'barbeiro',
+      'barbearia',
+      'salao',
+      'manicure',
+      'pedicure',
+      'unha',
+      'depilacao',
+      'perfume',
+      'maquiagem',
+      'estetica',
+      'sobrancelha',
+    ],
+    weak: ['shampoo', 'sabonete', 'desodorante', 'creme'],
+  },
+  {
+    names: ['Vestuário', 'Roupas'],
+    strong: [
+      'roupa',
+      'camisa',
+      'camiseta',
+      'calca',
+      'bermuda',
+      'vestido',
+      'saia',
+      'tenis',
+      'sapato',
+      'sandalia',
+      'chinelo',
+      'jaqueta',
+      'casaco',
+      'blusa',
+      'cueca',
+      'bone',
+    ],
+  },
+  {
+    names: ['Academia e esportes', 'Academia'],
+    strong: [
+      'academia',
+      'crossfit',
+      'natacao',
+      'pilates',
+      'futebol',
+      'quadra',
+      'personal',
+      'suplemento',
+      'whey',
+      'creatina',
+    ],
+  },
+  {
+    names: ['Lazer'],
+    phrases: ['happy hour'],
+    strong: [
+      'cinema',
+      'filme',
+      'teatro',
+      'show',
+      'bar',
+      'boteco',
+      'balada',
+      'festa',
+      'ingresso',
+      'parque',
+      'boliche',
+      'museu',
+      'karaoke',
+      'passeio',
+      'clube',
+    ],
+    weak: ['pipoca', 'jogo', 'cerveja'],
+  },
+  {
+    names: ['Viagens', 'Viagem'],
+    phrases: ['passagem aerea', 'passagem de aviao'],
+    strong: ['viagem', 'hotel', 'pousada', 'hospedagem', 'airbnb', 'voo'],
+    weak: ['passagem'],
+  },
+  {
+    names: ['Assinaturas'],
+    phrases: ['amazon prime', 'youtube premium', 'google one'],
+    strong: [
+      'assinatura',
+      'netflix',
+      'spotify',
+      'streaming',
+      'disney',
+      'hbo',
+      'globoplay',
+      'deezer',
+      'icloud',
+    ],
+  },
+  {
+    names: ['Compras'],
+    phrases: ['mercado livre'],
+    strong: ['shopping', 'shopee', 'amazon', 'aliexpress', 'shein', 'magalu'],
+  },
+  {
+    names: ['Tecnologia'],
+    strong: [
+      'celular',
+      'computador',
+      'notebook',
+      'fone',
+      'tablet',
+      'monitor',
+      'teclado',
+      'mouse',
+      'carregador',
+      'eletronico',
+      'videogame',
+      'console',
+    ],
+  },
+  {
+    names: ['Presentes e doações', 'Presentes recebidos'],
+    strong: ['presente', 'doacao', 'doei', 'dizimo', 'vaquinha'],
+  },
+  // Receitas.
+  {
+    names: ['Salário'],
+    phrases: ['decimo terceiro'],
+    strong: ['salario', 'holerite'],
+  },
+  {
+    names: ['Renda extra', 'Trabalho extra', 'Freela'],
+    phrases: ['hora extra', 'trabalho extra'],
+    strong: ['freela', 'freelance', 'bico'],
+    weak: ['trabalho'],
+  },
+  {
+    names: ['Trabalho autônomo', 'Serviços', 'Trabalho extra'],
+    strong: ['cliente', 'consultoria', 'servico', 'autonomo', 'projeto'],
+  },
+  {
+    names: ['Rendimentos'],
+    strong: ['rendimento', 'juros', 'dividendo', 'cdb'],
+  },
+  {
+    names: ['Reembolsos'],
+    strong: ['reembolso', 'estorno', 'devolucao', 'cashback'],
+  },
+  { names: ['Vendas'], strong: ['venda', 'vendi'] },
 ];
 
 const pillarLabels: Record<string, string> = {
@@ -271,20 +574,60 @@ function phrase(tokens: readonly Token[], keep: (index: number) => boolean) {
 const same = (a: string, b: string) =>
   normalize(a).trim() === normalize(b).trim();
 
+/** Forma da palavra para as dicas: também sem plural (“ingressos”). */
+function hintForms(norm: string) {
+  if (norm.length <= 3) return [norm];
+  if (norm.endsWith('oes')) return [norm, `${norm.slice(0, -3)}ao`];
+  if (norm.endsWith('es')) return [norm, norm.slice(0, -1), norm.slice(0, -2)];
+  if (norm.endsWith('s')) return [norm, norm.slice(0, -1)];
+  return [norm];
+}
+
+/**
+ * Categoria pela pontuação das dicas. Expressões consomem suas palavras
+ * (“mercado livre” não conta “mercado”). Só sugere com vencedor claro: empate
+ * entre categorias diferentes fica para o usuário escolher no cartão.
+ */
 function inferCategory(
   tokens: readonly Token[],
   available: readonly string[],
 ): string | undefined {
-  const words = new Set(tokens.map((token) => token.norm));
-  const matches = new Set<string>();
+  const words = tokens.map((token) => token.norm);
+  const used = new Set<number>();
+  const scores = new Map<string, number>();
+  const resolve = (hint: CategoryHint) => {
+    const options = hint.names.flatMap((name) =>
+      available.filter((item) => same(item, name)),
+    );
+    return options.sort(
+      (a, b) => available.indexOf(a) - available.indexOf(b),
+    )[0];
+  };
+  const add = (hint: CategoryHint, weight: number) => {
+    const category = resolve(hint);
+    if (category) scores.set(category, (scores.get(category) ?? 0) + weight);
+  };
   for (const hint of categoryHints)
-    if (hint.words.some((word) => words.has(word)))
-      for (const name of hint.names) {
-        const existing = available.find((item) => same(item, name));
-        if (existing) matches.add(existing);
-      }
-  // Só com segurança: exatamente uma categoria existente compatível.
-  return matches.size === 1 ? [...matches][0] : undefined;
+    for (const phrase of hint.phrases ?? []) {
+      const parts = phrase.split(' ');
+      for (let start = 0; start + parts.length <= words.length; start++)
+        if (parts.every((part, offset) => words[start + offset] === part)) {
+          add(hint, 4);
+          parts.forEach((_, offset) => used.add(start + offset));
+        }
+    }
+  words.forEach((word, index) => {
+    if (used.has(index)) return;
+    const forms = hintForms(word);
+    for (const hint of categoryHints) {
+      if (hint.strong?.some((item) => forms.includes(item))) add(hint, 3);
+      else if (hint.weak?.some((item) => forms.includes(item))) add(hint, 1);
+    }
+  });
+  const ranked = [...scores].sort((a, b) => b[1] - a[1]);
+  if (!ranked.length) return undefined;
+  if (ranked[1] && ranked[1][1] === ranked[0]![1]) return undefined;
+  return ranked[0]![0];
 }
 
 export function parseVoiceCommand(

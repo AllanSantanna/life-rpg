@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY } from '../finances/categories';
+import { categoryOptions } from '../finances/categories';
 import { bookProgress, bookUnitKind } from '../knowledge/calculations';
 import type { LifeRecords, RecordCommand } from '../records/types';
 import { displayDate } from '../../shared/dates/calendar';
@@ -14,14 +14,6 @@ export function voiceContext(
   records: LifeRecords,
   today: string,
 ): ParseContext {
-  const byKind = (kind: 'income' | 'expense') => [
-    ...new Set([
-      ...records.movements
-        .filter((item) => item.kind === kind)
-        .map((item) => item.category),
-      DEFAULT_CATEGORY,
-    ]),
-  ];
   return {
     today,
     // O comando por voz registra páginas: livros em capítulos ou minutos
@@ -37,7 +29,12 @@ export function voiceContext(
           completed: progress.completed,
         };
       }),
-    categories: { income: byKind('income'), expense: byKind('expense') },
+    // Mesmas opções do formulário: usadas primeiro (mais frequentes), depois
+    // as categorias fixas e `Geral`. A ordem decide entre sinônimos.
+    categories: {
+      income: categoryOptions(records.movements, 'income'),
+      expense: categoryOptions(records.movements, 'expense'),
+    },
     sleep: records.sleep,
     workouts: records.workouts,
     completedSessionDates: (records.advancedWorkouts?.sessions ?? [])
