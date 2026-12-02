@@ -9,7 +9,8 @@ export interface Tab<Id extends string> {
  * Abas oficiais (`tablist`/`tab`/`tabpanel`): roving tabIndex, setas, Home e
  * End, botões `.filter-button` com `.active`. Um único painel mostra o
  * conteúdo da aba ativa. `className` define o bloco de estilos
- * (`{className}`, `__list` e `__panel`), como `finance-tabs`.
+ * (`{className}`, `__list`, `__actions` e `__panel`), como `finance-tabs`.
+ * `actions` opcional fica ao lado da lista, fora do `tablist`.
  */
 export function Tabs<Id extends string>({
   label,
@@ -17,6 +18,7 @@ export function Tabs<Id extends string>({
   active,
   onChange,
   className = 'tabs',
+  actions,
   children,
 }: {
   label: string;
@@ -24,6 +26,8 @@ export function Tabs<Id extends string>({
   active: Id;
   onChange: (id: Id) => void;
   className?: string;
+  /** Controles ao lado das abas (não são abas), como o botão de privacidade. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
@@ -63,6 +67,7 @@ export function Tabs<Id extends string>({
           </button>
         ))}
       </div>
+      {actions && <div className={`${className}__actions`}>{actions}</div>}
       <div
         id={`${id}-panel`}
         role="tabpanel"

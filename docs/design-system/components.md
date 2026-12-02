@@ -74,7 +74,9 @@ de variante legítima, evolua o componente e documente-a antes de copiar o CSS.
 - [Tabs](../../apps/web/src/shared/components/Tabs.tsx): abas oficiais
   (`tablist`/`tab`/`tabpanel`) com roving tabIndex, setas, Home e End e botões
   `.filter-button` com `.active`; um painel mostra só a aba ativa. `className`
-  escolhe o bloco de estilos (`{className}__list`, `__panel`). Usado em
+  escolhe o bloco de estilos (`{className}__list`, `__actions`, `__panel`).
+  `actions` opcional coloca controles que não são abas ao lado da lista, fora
+  do `tablist` (ex.: o botão de privacidade de Finanças). Usado em
   Finanças (`FinanceTabs`) e na “Biblioteca e histórico” de Conhecimento.
   Reutilize em vez de criar abas locais.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
