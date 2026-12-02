@@ -159,12 +159,14 @@ try {
               copies.map((c) => window.repo.copies.readCopy(c.key)),
             ),
             fixture: window.fixture,
+            // Versão atual do app: a importação grava o envelope nela.
+            current: window.modules.PLAYER_STORAGE_VERSION,
           };
         }, version);
         assert.equal(result.legacy, result.original);
         assert.equal(result.first.status, 'loaded');
         assert.deepEqual(result.first.data, result.fixture);
-        assert.equal(JSON.parse(result.first.raw).version, 8);
+        assert.equal(JSON.parse(result.first.raw).version, result.current);
         assert.equal(result.first.token, result.again.token);
         assert.deepEqual(result.copies, [result.original]);
       },
@@ -215,7 +217,11 @@ try {
           const data = structuredClone(window.fixture);
           if (kind !== 'future') data.records.sleep[0].hours = 25;
           const raw = window.seed(
-            kind === 'future' ? 99 : kind === 'broken-migration' ? 6 : 8,
+            kind === 'future'
+              ? 99
+              : kind === 'broken-migration'
+                ? 6
+                : window.modules.PLAYER_STORAGE_VERSION,
             data,
           );
           const loaded = await window.repo.load();
@@ -647,7 +653,11 @@ try {
       const result = await page.evaluate(async () => {
         const invalid = structuredClone(window.fixture);
         invalid.records.sleep[0].hours = 25;
-        const original = window.seed(8, invalid);
+        // Inválido na versão atual (sem migração): fica protegido como inválido.
+        const original = window.seed(
+          window.modules.PLAYER_STORAGE_VERSION,
+          invalid,
+        );
         const protectedLoad = await window.repo.load();
         const fallback = window.seed(
           7,

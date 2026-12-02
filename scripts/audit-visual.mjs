@@ -656,9 +656,10 @@ try {
                 .map((rect, index) => rect.top - sections[index].bottom);
             });
             check(
-              // Ficha, nome, conquistas, Configurações (abaixo de 1024 px) e
-              // Novidades da versão; o backup fica em Configurações.
-              gaps.length === (width < 1024 ? 4 : 3) &&
+              // Ficha, conquistas, Configurações (abaixo de 1024 px) e
+              // Novidades da versão; o nome fica em Editar perfil e o backup
+              // em Configurações.
+              gaps.length === (width < 1024 ? 3 : 2) &&
                 gaps.every((gap) => gap >= 16),
               'perfil-espacamento',
               width,
