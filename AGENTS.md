@@ -15,6 +15,12 @@ O índice oficial é [docs/README.md](docs/README.md).
    Não crie uma versão personalizada quando houver um componente adequado.
 4. Consulte os tokens antes de definir espaçamentos. Não adicione cores literais
    quando houver token. Não crie dropdowns nativos sem justificativa documentada.
+   Antes de criar qualquer campo de data, mês, ano, horário, duração ou
+   quantidade, siga a tabela [Qual controle usar](docs/design-system/components.md#qual-controle-usar):
+   datas e tempos usam sempre `CustomDatePicker`/`CustomTimePicker` (nunca
+   campo numérico); quantidades inteiras usam `NumberStepper` (nunca
+   `input type="number"`, que mostra as setas nativas do navegador), e
+   quantidades decimais usam texto com `inputMode="decimal"`.
 5. Não crie estilos diferentes para a mesma função nem altere regras globais
    para corrigir um problema isolado. Evite refatorações fora do escopo.
 6. Preserve a arquitetura atual, os limites entre módulos e o TypeScript estrito.

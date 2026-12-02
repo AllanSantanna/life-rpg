@@ -150,13 +150,46 @@ test('ESLint permite tokens, componentes compartilhados e geometria calculada', 
   for (const jsx of [
     '<button type="button" style={{ color: "var(--color-primary)", width: `${50}%` }}>Salvar</button>',
     '<button type="submit" className="bg-primary text-foreground">Salvar</button>',
-    '<input type="number" />',
+    '<input type="number" inputMode="numeric" />',
     '<CustomSelect label="Tipo" options={[]} />',
     '<CustomDatePicker label="Data" mode="date" />',
     '<CustomTimePicker label="Horário" value="" onChange={() => {}} />',
     '<ActionButton>Salvar</ActionButton>',
   ])
     assert.deepEqual(await visualErrors(jsx), []);
+});
+
+test('ESLint bloqueia campos numéricos de data, ano, horário ou duração', async () => {
+  // Casos reais que escaparam antes da regra (Conhecimento).
+  for (const jsx of [
+    '<Field label="Ano das leituras"><input type="number" inputMode="numeric" /></Field>',
+    '<Field label="Duração (minutos)"><input name="minutes" type="number" inputMode="numeric" /></Field>',
+    '<Field label="Duração total (minutos)"><input type="number" inputMode="numeric" /></Field>',
+    '<input type="number" inputMode="numeric" aria-label="Minutos ouvidos" />',
+    '<input inputMode="numeric" name="year" />',
+    '<input type="number" inputMode="numeric" placeholder="Horário" />',
+    '<Field label={`Tempo de descanso · série ${1}`}><input type="number" inputMode="numeric" /></Field>',
+  ]) {
+    const errors = await visualErrors(jsx);
+    assert.equal(errors.length, 1, jsx);
+    assert.equal(errors[0].messageId, 'temporalNumber', jsx);
+  }
+});
+
+test('ESLint exige inputMode em campos numéricos e aceita quantidades comuns', async () => {
+  const errors = await visualErrors('<input type="number" />');
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].messageId, 'numberMode');
+  for (const jsx of [
+    '<Field label="Total de páginas"><input type="number" inputMode="numeric" /></Field>',
+    '<Field label="Dias por ciclo"><input type="number" inputMode="numeric" /></Field>',
+    '<Field label="Carga (kg)"><input type="number" inputMode="decimal" /></Field>',
+    // Horas de sono são decimais (7,5) num campo de texto; não é seletor.
+    '<Field label="Horas dormidas"><input name="hours" inputMode="decimal" /></Field>',
+    '<CustomDatePicker label="Ano das leituras" mode="year" />',
+    '<CustomTimePicker label="Duração" mode="duration" value="" onChange={() => {}} />',
+  ])
+    assert.deepEqual(await visualErrors(jsx), [], jsx);
 });
 
 test('ESLint exige tipo explícito em botões nativos e aceita a API do ActionButton', async () => {

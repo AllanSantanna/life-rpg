@@ -269,6 +269,7 @@ export function GoalForm({
             <input
               name="customDays"
               type="number"
+              inputMode="numeric"
               min={1}
               max={3650}
               required
