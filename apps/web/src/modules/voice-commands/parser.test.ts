@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { categoryOptions } from '../finances/categories';
 import { completeCommand, recordCommandFor, validateDraft } from './commands';
 import { parseVoiceCommand } from './parser';
 import { findHours, findMoney } from './patterns';
@@ -20,7 +21,13 @@ const context = (overrides: Partial<ParseContext> = {}): ParseContext => ({
     { id: 'fim', title: 'Livro concluído', remaining: 0, completed: true },
   ],
   categories: {
-    expense: ['Alimentação', 'Moradia', 'Transporte', 'Geral'],
+    expense: [
+      'Alimentação',
+      'Moradia',
+      'Transporte',
+      'Contas da casa',
+      'Geral',
+    ],
     income: ['Salário', 'Trabalho extra', 'Geral'],
   },
   sleep: [],
@@ -114,7 +121,7 @@ describe('Finanças', () => {
   it.each([
     ['Gastei dez reais com chocolate.', 1000, 'Chocolate', 'Alimentação'],
     ['Comprei um chocolate por dez reais.', 1000, 'Chocolate', 'Alimentação'],
-    ['Paguei cinquenta reais de internet.', 5000, 'Internet', 'Moradia'],
+    ['Paguei cinquenta reais de internet.', 5000, 'Internet', 'Contas da casa'],
     ['Gastei vinte e cinco reais no mercado.', 2500, 'Mercado', 'Alimentação'],
     [
       'Comprei um lanche por quinze reais e cinquenta centavos.',
@@ -615,5 +622,81 @@ describe('validação do rascunho', () => {
         date: today,
       },
     });
+  });
+});
+
+describe('categorias por contexto da fala', () => {
+  /** Opções reais sem histórico: categorias fixas do app e `Geral`. */
+  const fixed = (overrides: Partial<ParseContext> = {}) =>
+    context({
+      categories: {
+        expense: categoryOptions([], 'expense'),
+        income: categoryOptions([], 'income'),
+      },
+      ...overrides,
+    });
+  it.each([
+    ['Gastei 40 reais no cinema', 'Lazer'],
+    ['Paguei 35 reais de pipoca e refrigerante no cinema', 'Lazer'],
+    ['Gastei 50 reais num ingresso de show', 'Lazer'],
+    ['Gastei 30 reais no bar', 'Lazer'],
+    ['Comprei macarrão por 8 reais', 'Mercado'],
+    ['Gastei 200 reais no mercado com arroz e feijão', 'Mercado'],
+    ['Gastei 300 reais nas compras do mês', 'Mercado'],
+    ['Gastei 60 reais pra comer fora', 'Alimentação fora de casa'],
+    ['Gastei 45 reais no restaurante', 'Alimentação fora de casa'],
+    ['Paguei 38 reais no ifood', 'Alimentação fora de casa'],
+    ['Gastei 25 reais de almoço', 'Alimentação fora de casa'],
+    ['Gastei 120 reais no mercado livre', 'Compras'],
+    ['Paguei 150 reais da conta de luz', 'Contas da casa'],
+    ['Paguei 1500 de aluguel', 'Moradia'],
+    ['Gastei 30 reais de remédios na farmácia', 'Saúde'],
+    ['Gastei 50 reais de gasolina', 'Transporte'],
+    ['Paguei 40 de netflix', 'Assinaturas'],
+    ['Comprei uma camiseta por 60 reais', 'Vestuário'],
+    ['Gastei 80 reais no barbeiro', 'Cuidados pessoais'],
+    ['Comprei ração por 90 reais', 'Animais de estimação'],
+    ['Paguei 400 reais no hotel', 'Viagens'],
+  ])('despesa “%s” → %s', (text, category) => {
+    expect(parseVoiceCommand(text, fixed()).draft?.category).toBe(category);
+  });
+
+  it.each([
+    ['Recebi 3000 reais de salário', 'Salário'],
+    ['Recebi 200 reais do freela', 'Renda extra'],
+    ['Recebi 500 reais de um cliente', 'Trabalho autônomo'],
+    ['Recebi 1200 reais de aluguel', 'Aluguéis'],
+    ['Recebi 30 reais de reembolso', 'Reembolsos'],
+    ['Recebi 15 reais de rendimento', 'Rendimentos'],
+  ])('receita “%s” → %s', (text, category) => {
+    expect(parseVoiceCommand(text, fixed()).draft?.category).toBe(category);
+  });
+
+  it('empate entre categorias diferentes: o usuário escolhe', () => {
+    // Mercado e Lazer com o mesmo peso: não presume.
+    const result = parseVoiceCommand(
+      'Gastei 50 reais no mercado e no cinema',
+      fixed(),
+    );
+    expect(result.draft?.category).toBeUndefined();
+    expect(result.missing).toContain('category');
+  });
+
+  it('sem dica: pede a categoria em vez de chutar', () => {
+    const result = parseVoiceCommand('Gastei 20 reais num chaveiro', fixed());
+    expect(result.draft?.category).toBeUndefined();
+  });
+
+  it('sinônimo já usado tem preferência sobre a categoria fixa', () => {
+    const result = parseVoiceCommand(
+      'Gastei 45 reais no restaurante',
+      fixed({
+        categories: {
+          expense: ['Alimentação', ...categoryOptions([], 'expense')],
+          income: [],
+        },
+      }),
+    );
+    expect(result.draft?.category).toBe('Alimentação');
   });
 });
