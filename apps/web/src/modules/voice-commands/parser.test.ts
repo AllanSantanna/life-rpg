@@ -72,7 +72,38 @@ describe('números e valores', () => {
     ['sete horas e quinze minutos', 7.25],
     ['7,5 horas', 7.5],
     ['7h30', 7.5],
+    // Formas que o reconhecimento de fala produz com algarismos.
+    ['7 horas e meia', 7.5],
+    ['7h e meia', 7.5],
+    ['7 hrs e meia', 7.5],
+    ['7 e meia', 7.5],
+    ['sete e meia', 7.5],
+    ['sete e meia horas', 7.5],
+    ['7 horas e 30', 7.5],
+    ['7 horas e trinta', 7.5],
+    ['7 horas 30 minutos', 7.5],
+    ['7h 30min', 7.5],
+    ['7 h e 30 min', 7.5],
+    ['7h30min', 7.5],
+    ['7h30m', 7.5],
+    ['7h30 minutos', 7.5],
+    ['7:30', 7.5],
+    ['7:30h', 7.5],
+    ['7,5h', 7.5],
+    ['6h40', 6.67],
+    ['meia hora', 0.5],
+    ['uma hora e meia', 1.5],
   ])('horas “%s” = %f', (text, hours) => {
+    expect(findHours(tokenize(text)).map((item) => item.hours)).toEqual([
+      hours,
+    ]);
+  });
+
+  it.each([
+    ['7 horas e 12 de novembro', 7],
+    ['7 horas e 20 páginas', 7],
+    ['7 horas e 70', 7],
+  ])('número após as horas que não é minuto: “%s” = %f', (text, hours) => {
     expect(findHours(tokenize(text)).map((item) => item.hours)).toEqual([
       hours,
     ]);
@@ -197,6 +228,12 @@ describe('Descanso', () => {
     ['Registra sete horas e quinze minutos de sono.', 7.25, today],
     ['dormi 7h30 anteontem', 7.5, '2026-11-11'],
     ['DORMI 6 HORAS', 6, today],
+    ['Dormi 7 horas e meia.', 7.5, today],
+    ['dormi 7h e meia ontem', 7.5, '2026-11-12'],
+    ['Dormi 7 e meia', 7.5, today],
+    ['dormi 7 horas e 30', 7.5, today],
+    ['Eu dormi umas 7 horas e meia essa noite', 7.5, today],
+    ['dormi 7 horas e meia em 12 de novembro', 7.5, '2026-11-12'],
   ])('“%s”', (text, hours, date) => {
     const result = parse(text);
     expect(result.draft).toMatchObject({ type: 'rest.sleep', hours, date });
