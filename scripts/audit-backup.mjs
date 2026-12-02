@@ -169,7 +169,11 @@ async function openSettings(page) {
     await intro.getByRole('button', { name: 'Entendi', exact: true }).click();
   if (await footer.isVisible()) await footer.click();
   else {
-    await openProfile(page);
+    // O acesso fica na página Perfil (não em Editar perfil, onde está o nome).
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('button', { name: 'Perfil' })
+      .click();
     await page.locator('.settings-entry').click();
   }
   const section = page.getByRole('region', { name: 'Gerenciamento de dados' });
