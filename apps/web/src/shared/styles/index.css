@@ -2250,14 +2250,31 @@
 .finance-page .disclosure > .disclosure__heading {
   margin-bottom: 0;
 }
+.finance-tabs {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .finance-tabs__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   max-width: 480px;
 }
+.finance-tabs__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 .finance-tabs__panel {
+  grid-column: 1 / -1;
   min-width: 0;
+}
+/* Botão quadrado de privacidade (olho), 44 × 44 px; ligado usa `.active`. */
+.finance-privacy-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
 }
 .finance-toolbar {
   display: flex;

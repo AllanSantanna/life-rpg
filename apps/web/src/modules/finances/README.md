@@ -1028,3 +1028,22 @@ não entram. XP, Radar, níveis, classes e Quests não mudam.
 
 Testes: `EssentialExpenses.test.tsx` e o seletor de categoria em
 `FinanceProductivity.test.tsx`.
+
+## Privacidade dos valores
+
+O botão de olho ao lado das abas Carteira/Investimentos
+([PrivacyToggle.tsx](PrivacyToggle.tsx) e [privacy.ts](privacy.ts)) oculta os valores da página e
+volta a mostrá-los no clique seguinte. Ligado, todo valor em R$ ou US$ aparece
+como `R$ ••••`: resumos, histórico, orçamento, recorrências, cartões de
+investimento (inclusive quantidade, preço médio e cotações), eixos, dicas e
+rótulos acessíveis dos gráficos, e os percentuais das pizzas e da variação do
+período. As formas dos gráficos continuam visíveis.
+
+- Os componentes formatam valores com `useMoney()` (contexto
+  `FinancePrivacyProvider`), nunca com `money` direto, para respeitar o modo.
+  `cardFigures` recebe o formatador como parâmetro.
+- Formulários de edição, campos de valor e mensagens de recusa continuam com os
+  valores reais: a pessoa os abriu para conferi-los.
+- A escolha fica em `life-rpg:finance-privacy` (`{ hidden }`, versão 1), fora do
+  `PlayerState`, da validação, das migrações e dos backups; valor inválido volta
+  ao padrão (valores visíveis). Não altera registros, cálculos, XP nem Radar.

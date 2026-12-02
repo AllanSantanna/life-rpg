@@ -7,7 +7,7 @@ import { formCents, formText, newId } from '../records/form';
 import { Actions, Empty, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand, RecordPageProps } from '../records/types';
 import { budgetProgress, type BudgetProgress } from './budget';
-import { money } from './calculations';
+import { useMoney } from './privacy';
 import { CategoryField } from './CategoryField';
 import type { PendingDeletion } from './DeleteConfirmation';
 import { InlineForm } from './FinanceLayout';
@@ -42,6 +42,7 @@ export function BudgetPanel({
   run: (command: RecordCommand) => string | null;
   onDelete: (pending: PendingDeletion) => void;
 }) {
+  const money = useMoney();
   const [editing, setEditing] = useState<{ category: string | null } | null>(
     null,
   );

@@ -106,7 +106,9 @@ novas, ou ao mexer num desses campos, use `NumberStepper`.
 - [Tabs](../../apps/web/src/shared/components/Tabs.tsx): abas oficiais
   (`tablist`/`tab`/`tabpanel`) com roving tabIndex, setas, Home e End e botões
   `.filter-button` com `.active`; um painel mostra só a aba ativa. `className`
-  escolhe o bloco de estilos (`{className}__list`, `__panel`). Usado em
+  escolhe o bloco de estilos (`{className}__list`, `__actions`, `__panel`).
+  `actions` opcional coloca controles que não são abas ao lado da lista, fora
+  do `tablist` (ex.: o botão de privacidade de Finanças). Usado em
   Finanças (`FinanceTabs`) e na “Biblioteca e histórico” de Conhecimento.
   Reutilize em vez de criar abas locais.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
@@ -420,6 +422,7 @@ restritos ao módulo Finanças até que outra tela precise do mesmo contrato:
 | `InlineForm`         | Envolve um `RecordForm` aberto sob demanda: foca o primeiro campo e devolve o foco ao controle que o abriu   |
 | `DeleteConfirmation` | Exclusões financeiras via `FinancialConfirmation`, com “Confirmar exclusão” e cancelamento sem alterar dados |
 | `SwitchField`        | Interruptor de formulário financeiro sobre o padrão oficial `.strength-switch` (`role="switch"`)             |
+| `PrivacyToggle`      | Botão de olho (`.filter-button` 44 × 44 px, `aria-pressed`, `.active` quando ligado) que oculta valores      |
 | `EssentialField`     | Classificação opcional da despesa com `CustomSelect` (Não informado, Essencial, Não essencial)               |
 | `CategoryField`      | Categoria por `CustomSelect`: mais usadas do tipo no topo, depois as categorias fixas                        |
 

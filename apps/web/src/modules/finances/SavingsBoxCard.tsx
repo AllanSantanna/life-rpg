@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import type { RecordPageProps } from '../records/types';
 import type { Investment } from './types';
 import type { investmentValue } from './ledger';
-import { money } from './calculations';
+import { useMoney } from './privacy';
 import { displayDate } from '../records/dates';
 import { Field, DateField, RecordForm, Actions } from '../records/RecordUI';
 import { MoneyInput } from './MoneyInput';
@@ -24,6 +24,7 @@ export function SavingsBoxDetails({
   investment: Investment;
   value: HoldingValue;
 }) {
+  const money = useMoney();
   const valuation = value.valuation;
   const valid = value.boxBalanceValid;
   return (

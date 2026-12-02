@@ -9,7 +9,7 @@ import { displayDate, shiftDate } from '../records/dates';
 import { formCents, formText, newId } from '../records/form';
 import { Actions, Empty, Field, RecordForm } from '../records/RecordUI';
 import type { RecordCommand, RecordPageProps } from '../records/types';
-import { money } from './calculations';
+import { useMoney } from './privacy';
 import { CategoryField } from './CategoryField';
 import { EssentialField } from './EssentialField';
 import { essentialFromForm } from './essentialExpenses';
@@ -64,6 +64,7 @@ export function RecurrencesPanel({
   run: (command: RecordCommand) => string | null;
   onDelete: (pending: PendingDeletion) => void;
 }) {
+  const money = useMoney();
   const [confirming, setConfirming] = useState<
     MovementDraft & { key: string }
   >();
