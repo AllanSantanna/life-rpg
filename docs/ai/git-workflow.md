@@ -199,12 +199,17 @@ e completa, antes do commit final de publicação:
 - [ ] Comparar os commits e alterações que serão publicados
       (`git log --oneline --no-merges <publicada>..HEAD`).
 - [ ] Identificar novidades relevantes para os usuários.
+- [ ] Definir a nova versão SemVer (MAJOR, MINOR ou PATCH) e atualizá-la nos
+      `package.json` e no `package-lock.json`
+      ([Versionamento](../product/release-notes.md#versionamento-semver)).
 - [ ] Atualizar o catálogo de releases uma única vez para a publicação, se
       necessário, ou registrar em `docs/product/release-notes-decision.json`
       que não há novidade perceptível.
 - [ ] Verificar se a janela aparecerá somente uma vez para essa versão.
 - [ ] Executar os testes e auditorias, inclusive `npm run release-notes:check`.
 - [ ] Prosseguir com merge e deploy somente após as verificações.
+- [ ] Após a integração autorizada, criar a tag `vMAJOR.MINOR.PATCH` no commit
+      publicado.
 
 O deploy da `main` (`pages.yml`) repete `release-notes:check` contra o commit
 publicado anteriormente. Ele só confirma que houve uma decisão; não escreve nem

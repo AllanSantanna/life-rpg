@@ -5,7 +5,8 @@ import type { IconName } from '../../shared/components/Icon';
  * consulta o GitHub nem gera changelog no navegador.
  *
  * Para anunciar uma atualização, acrescente uma entrada ao FINAL da lista com
- * um `id` novo no formato `AAAA-MM-DD` (data em que a entrada foi preparada).
+ * um `id` novo no formato `AAAA-MM-DD` (data em que a entrada foi preparada)
+ * e a `version` SemVer da publicação, igual à de `package.json`.
  * O identificador cresce com o tempo: a janela abre quando a última entrada é
  * mais recente que a já apresentada. Atualizações sem novidades relevantes não
  * recebem entrada. Detalhes em `README.md` desta pasta.
@@ -22,13 +23,35 @@ export interface ReleaseGroup {
   items: readonly ReleaseItem[];
 }
 export interface Release {
-  /** `AAAA-MM-DD`; nunca um hash de commit nem um número técnico. */
+  /**
+   * `AAAA-MM-DD`; nunca um hash de commit nem um número técnico. Continua
+   * sendo a chave interna que registra as novidades já apresentadas.
+   */
   id: string;
+  /**
+   * Versão SemVer (`MAJOR.MINOR.PATCH`) da publicação, visível ao usuário e
+   * igual à `version` do `package.json` na publicação mais recente.
+   */
+  version: string;
   groups: readonly ReleaseGroup[];
 }
 
 export const RELEASE_ID_PATTERN =
   /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+/** SemVer 2.0.0 sem pré-lançamento nem metadados: `MAJOR.MINOR.PATCH`. */
+export const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+/** Compara duas versões SemVer (negativo, zero ou positivo). */
+export function compareVersions(a: string, b: string): number {
+  const left = a.split('.').map(Number),
+    right = b.split('.').map(Number);
+  for (let index = 0; index < 3; index++) {
+    const diff = (left[index] ?? 0) - (right[index] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
 
 export const releases: readonly Release[] = [
   {
@@ -36,6 +59,7 @@ export const releases: readonly Release[] = [
     // carteira única, recorrências e orçamento, ajuda contextual, pizza de
     // distribuição, custo × valor, Ações rápidas e comando por voz.
     id: '2026-11-26',
+    version: '1.0.0',
     groups: [
       {
         title: 'Registros',
@@ -96,6 +120,7 @@ export const releases: readonly Release[] = [
     // Meu Progresso nos treinos, categorias por seletor, despesas essenciais,
     // gráficos do mês e edição no próprio histórico.
     id: '2026-11-30',
+    version: '1.1.0',
     groups: [
       {
         title: 'Configurações',
@@ -169,6 +194,7 @@ export const releases: readonly Release[] = [
     // capítulos, leituras anteriores, Lendo agora e linha do tempo),
     // privacidade dos valores em Finanças e comandos por voz mais precisos.
     id: '2026-12-02',
+    version: '1.2.0',
     groups: [
       {
         title: 'Seu jogo',
@@ -255,8 +281,8 @@ const months = [
   'novembro',
   'dezembro',
 ];
-/** Rótulo visível da atualização (ex.: “Atualização de novembro de 2026”). */
+/** Rótulo visível da atualização (ex.: “Versão 1.0.0 · novembro de 2026”). */
 export function releaseLabel(release: Release): string {
   const [year, month] = release.id.split('-');
-  return `Atualização de ${months[Number(month) - 1]} de ${year}`;
+  return `Versão ${release.version} · ${months[Number(month) - 1]} de ${year}`;
 }

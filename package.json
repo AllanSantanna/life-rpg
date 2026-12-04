@@ -1,7 +1,7 @@
 {
   "name": "life-rpg",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.2.0",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -11,6 +11,7 @@
     "npm": ">=10"
   },
   "scripts": {
+    "predev": "node scripts/check-dev-freshness.mjs",
     "dev": "concurrently -k -n web,api \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "npm run dev -w @life-rpg/web",
     "dev:api": "npm run dev -w @life-rpg/api",
@@ -27,7 +28,7 @@
     "audit:backup": "node scripts/audit-backup.mjs",
     "audit:pages": "node scripts/audit-pages.mjs",
     "audit:achievement-assets": "node scripts/check-achievement-assets.mjs",
-    "test:standards": "node scripts/standards.test.mjs && node scripts/release-notes.test.mjs",
+    "test:standards": "node scripts/standards.test.mjs && node scripts/release-notes.test.mjs && node scripts/dev-freshness.test.mjs",
     "release-notes:check": "node scripts/check-release-notes.mjs",
     "test": "npm run test:standards && npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",

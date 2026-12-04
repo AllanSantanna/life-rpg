@@ -76,8 +76,9 @@ Classifique cada mudança:
 Siga o formato do [README do módulo](../../apps/web/src/app/whats-new/README.md#como-anunciar-uma-nova-atualização):
 
 1. Acrescente **uma** entrada ao final de `releases`, com `id` novo
-   `AAAA-MM-DD` (data da preparação, maior que a última). Nunca altere `id` nem
-   conteúdo de entradas já publicadas.
+   `AAAA-MM-DD` (data da preparação, maior que a última) e `version` igual à
+   nova versão SemVer (ver [Versionamento](#versionamento-semver)). Nunca
+   altere `id`, `version` nem conteúdo de entradas já publicadas.
 2. Agrupe as mudanças por área (`groups`), juntando funcionalidades
    relacionadas em um item. Prefira de 2 a 6 itens no total.
 3. Cada item tem `id` único em todo o catálogo, título de até 32 caracteres,
@@ -102,6 +103,39 @@ branches, commits ou Pull Requests integrados.
 - A entrada descreve só o que mudou desde a última versão publicada.
 - `releases.test.tsx` falha com `id` de item ou título repetido no catálogo.
 - Não crie entrada porque documentação, testes ou este guia mudaram.
+
+## Versionamento (SemVer)
+
+Desde a versão 1.2.0, toda publicação do Life RPG recebe um número
+[SemVer](https://semver.org/lang/pt-BR/) `MAJOR.MINOR.PATCH`. As publicações
+anteriores foram numeradas retroativamente: `2026-11-26` = 1.0.0,
+`2026-11-30` = 1.1.0 e `2026-12-02` = 1.2.0.
+
+| Incremento | Quando usar                                                                                                                                            | Exemplo       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| MAJOR      | Mudança incompatível percebida pelo usuário: dados que uma versão anterior não lê de volta sem conversão manual, remoção de funcionalidade ou de pilar | 1.2.0 → 2.0.0 |
+| MINOR      | Funcionalidade nova ou ampliada, compatível com os registros existentes                                                                                | 1.2.0 → 1.3.0 |
+| PATCH      | Só correções ou melhorias internas, sem funcionalidade nova                                                                                            | 1.2.0 → 1.2.1 |
+
+A versão do app é independente de `PLAYER_STORAGE_VERSION` (formato dos
+registros): uma nova versão de armazenamento com migração automática não exige
+MAJOR por si só.
+
+Na preparação de cada publicação:
+
+1. Defina o incremento a partir das mudanças comparadas no passo 2.
+2. Atualize `version` em `package.json` e `apps/web/package.json` (os dois
+   iguais) e execute `npm install --package-lock-only` para o
+   `package-lock.json` acompanhar.
+3. Com novidades, a entrada do catálogo usa a mesma `version`. Publicações só
+   técnicas (PATCH) sobem a versão sem entrada nova.
+4. Depois da integração na `main`, e com autorização, crie a tag anotada
+   `vMAJOR.MINOR.PATCH` no commit publicado
+   (`git tag -a v1.3.0 -m "Life RPG 1.3.0"`) e envie só a tag
+   (`git push origin v1.3.0`).
+
+`releases.test.tsx` exige SemVer válido, versões estritamente crescentes no
+catálogo e `package.json` nunca atrás da última entrada.
 
 ## 5. Publicações exclusivamente técnicas
 
