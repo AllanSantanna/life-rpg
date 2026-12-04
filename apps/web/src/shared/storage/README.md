@@ -124,7 +124,7 @@ da versão nova. Não há backend nem sincronização entre dispositivos. Veja o
 
 1. Abra no mesmo endereço usado anteriormente. O progresso deve refletir apenas
    seus registros e missões confirmadas, mantendo o perfil e os quatro pilares.
-2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 10 e a revisão. A chave legada deve permanecer igual. Recarregue:
+2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 11 e a revisão. A chave legada deve permanecer igual. Recarregue:
    XP/nível devem permanecer iguais, sem novo crédito ou migração.
 3. Em uma origem/navegador sem dados, confira nível 1/0 XP, Radar zero e conquistas
    bloqueadas. Registre um treino: 150 XP. Sua quest automática de treino não duplica esse prêmio.
@@ -173,7 +173,7 @@ envelope original.
 `records.advancedWorkouts` é opcional, com contrato interno `version: 1`.
 Guarda a preferência, exercícios personalizados, fichas e snapshots de sessões
 com séries, cargas, repetições, RIR e observações. A ausência do campo representa
-modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v10 hoje),
+modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v11 hoje),
 sem migração ou gravação na montagem. Desativar o modo preserva o conteúdo.
 Recordes, volumes e evolução são projeções; não existe crédito de XP avançado.
 A conclusão pode atualizar atomicamente o registro diário existente por data.
@@ -209,3 +209,18 @@ opcionais): é só registro, sem efeito em XP, Radar, classe ou conquistas. A v9
 dados e troca o envelope; a abertura não regrava e a primeira ação grava a v10.
 Uma versão anterior do app vê a v10 como desconhecida e não grava por cima das
 sessões, capas e anotações.
+
+## Corrida e migração v10 → v11
+
+A v11 acrescenta `records.cardioSessions`, opcional, com as corridas da seção
+própria de Treinos: `id`, `date`, `modality` (hoje só `running`),
+`distanceMeters` e `durationSeconds` (inteiros positivos; até 1.000 km e
+99 h 59 min 59 s), `kind` opcional (`easy`, `long`, `intervals`, `tempo`,
+`race` ou `other`), `effort` opcional (inteiro de 1 a 10) e `notes` opcional
+(até 2.000 caracteres, sem texto vazio). Ritmo e velocidade são calculados,
+nunca gravados. Gravar uma corrida marca o dia como treinado no mesmo comando,
+como concluir uma sessão de musculação; excluir a corrida não desmarca o dia.
+O XP continua sendo 1 por dia treinado. A v10 é válida sem alteração: a
+migração apenas valida os dados e troca o envelope; a abertura não regrava e a
+primeira ação grava a v11. Uma versão anterior do app vê a v11 como
+desconhecida e não grava por cima das corridas.

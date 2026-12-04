@@ -36,6 +36,16 @@ import {
   studyKinds,
 } from '../knowledge/types';
 import { isDate } from './dates';
+import {
+  cardioModalities,
+  RUN_DISTANCE_MAX_METERS,
+  RUN_DURATION_MAX_SECONDS,
+  RUN_EFFORT_MAX,
+  RUN_EFFORT_MIN,
+  RUN_SPEED_MAX_KMH,
+  runKinds,
+} from '../workouts/running/types';
+import { speedKmh } from '../workouts/running/calculations';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -572,6 +582,28 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
         text(item.subject) &&
         cents(item.minutes) &&
         item.minutes <= STUDY_MINUTES_MAX &&
+        optionalNotes(item.notes),
+    )
+  )
+    return false;
+  if (
+    value.cardioSessions !== undefined &&
+    !list(
+      value.cardioSessions,
+      (item) =>
+        text(item.id) &&
+        isDate(item.date) &&
+        cardioModalities.some((modality) => modality === item.modality) &&
+        cents(item.distanceMeters) &&
+        item.distanceMeters <= RUN_DISTANCE_MAX_METERS &&
+        cents(item.durationSeconds) &&
+        item.durationSeconds <= RUN_DURATION_MAX_SECONDS &&
+        (item.kind === undefined ||
+          runKinds.some((kind) => kind === item.kind)) &&
+        (item.effort === undefined ||
+          (Number.isSafeInteger(item.effort) &&
+            Number(item.effort) >= RUN_EFFORT_MIN &&
+            Number(item.effort) <= RUN_EFFORT_MAX)) &&
         optionalNotes(item.notes),
     )
   )
@@ -1318,6 +1350,45 @@ export function applyRecordCommand(
       next = {
         ...records,
         pastReads: (records.pastReads ?? []).filter(
+          (item) => item.id !== command.id,
+        ),
+      };
+      break;
+    case 'saveCardioSession': {
+      const speed = speedKmh(command.value);
+      // A validação dos registros recusa valores fora do formato; aqui ficam
+      // só as mensagens claras para o formulário.
+      assert(
+        command.value.distanceMeters > 0 && command.value.durationSeconds > 0,
+        'Informe a distância e o tempo da corrida.',
+      );
+      assert(
+        speed !== null && speed <= RUN_SPEED_MAX_KMH,
+        `Confira distância e tempo: a velocidade passaria de ${RUN_SPEED_MAX_KMH} km/h.`,
+      );
+      next = {
+        ...records,
+        cardioSessions: upsert(
+          records.cardioSessions ?? [],
+          command.value,
+          'id',
+        ),
+        workouts: upsert(
+          records.workouts,
+          { date: command.value.date, trained: true },
+          'date',
+        ),
+      };
+      break;
+    }
+    case 'deleteCardioSession':
+      assert(
+        (records.cardioSessions ?? []).some((item) => item.id === command.id),
+        'Corrida não encontrada.',
+      );
+      next = {
+        ...records,
+        cardioSessions: (records.cardioSessions ?? []).filter(
           (item) => item.id !== command.id,
         ),
       };

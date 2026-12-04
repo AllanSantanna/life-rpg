@@ -23,6 +23,7 @@ import type {
   ReadingEntry,
   StudySession,
 } from '../knowledge/types';
+import type { CardioSession } from '../workouts/running/types';
 export interface LifeRecords {
   advancedWorkouts?: AdvancedWorkoutState;
   finance?: FinanceLedger;
@@ -38,6 +39,8 @@ export interface LifeRecords {
   studySessions?: StudySession[];
   /** Livros lidos em anos anteriores (só registro, sem XP), v10. */
   pastReads?: PastRead[];
+  /** Sessões de cardio (corrida), v11. Ausente = nenhuma. */
+  cardioSessions?: CardioSession[];
 }
 export type RecordCommand =
   | { type: 'advancedWorkout'; command: AdvancedWorkoutCommand }
@@ -104,7 +107,10 @@ export type RecordCommand =
   | { type: 'deleteStudySession'; id: string }
   /** Importa de uma vez livros lidos em anos anteriores (atômico). */
   | { type: 'importPastReads'; values: PastRead[] }
-  | { type: 'deletePastRead'; id: string };
+  | { type: 'deletePastRead'; id: string }
+  /** Grava uma corrida e marca o dia como treinado (atômico). */
+  | { type: 'saveCardioSession'; value: CardioSession }
+  | { type: 'deleteCardioSession'; id: string };
 /** Resultado da gravação local do estado atual (ver `usePlayerState`). */
 export type SaveOutcome = 'saved' | 'failed' | 'conflict';
 export interface RecordPageProps {

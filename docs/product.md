@@ -18,7 +18,7 @@ Missions organiza as ações do jogador; gamification determina sua progressão.
 
 ## MVP futuro proposto
 
-Este recorte orienta planejamento; não representa funcionalidades entregues nesta estrutura inicial. **Histórico:** a lista abaixo é a proposta original. Hoje não há autenticação nem missões; o XP é projetado dos registros reais dos quatro pilares e das Quests, e o estado local usa o envelope v10 (ver [persistência](../apps/web/src/shared/storage/README.md)).
+Este recorte orienta planejamento; não representa funcionalidades entregues nesta estrutura inicial. **Histórico:** a lista abaixo é a proposta original. Hoje não há autenticação nem missões; o XP é projetado dos registros reais dos quatro pilares e das Quests, e o estado local usa o envelope v11 (ver [persistência](../apps/web/src/shared/storage/README.md)).
 
 - Autenticação e perfil básico.
 - Criação, listagem e conclusão manual de missões.
@@ -57,7 +57,7 @@ Contas locais, transferências, avaliações e gráficos estão descritos no
 
 ## Sprint 1 — Dashboard do Jogador
 
-_Registro histórico: missões diárias e dados de demonstração foram removidos depois; o armazenamento atual é a v10._
+_Registro histórico: missões diárias e dados de demonstração foram removidos depois; o armazenamento atual é a v11._
 
 Interface responsiva com identidade dark/vermelho, avatar em iniciais, nível e XP; atributos Força, Disciplina, Conhecimento e Riqueza; cartões de Finanças, Treinos, Descanso e Conhecimento; missões diárias e medalhas de conquistas. Navegação local entre Início, Missões, Estatísticas e Perfil.
 
@@ -67,7 +67,7 @@ A regra de demonstração considera 2.000 XP por nível; não define a progress�
 
 ## Evolução real e armazenamento v3
 
-_Registro histórico da v3; a versão atual do envelope é a v10._
+_Registro histórico da v3; a versão atual do envelope é a v11._
 
 A origem do jogador é nível 1/0 XP com limiar preservado de 2.000 XP. As projeções
 usam registros reais e confirmações datadas em `missionEvents`. Atributos e

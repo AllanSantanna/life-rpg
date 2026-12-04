@@ -1,0 +1,218 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createInitialPlayerState,
+  isPlayerState,
+  migratePlayerState,
+} from '../../../app/playerState';
+import { applyRecordCommand, isLifeRecords } from '../../records/commands';
+import { assertPillarCommand } from '../../records/pillarModules';
+import { recordReward } from '../../records/progression';
+import {
+  emptyRecords,
+  type LifeRecords,
+  type RecordCommand,
+} from '../../records/types';
+import {
+  distanceInputText,
+  formatClock,
+  formatDistance,
+  formatPace,
+  formatSpeed,
+  paceSecondsPerKm,
+  parseDistanceKm,
+  runHistory,
+  speedKmh,
+  weeklyRunSummary,
+} from './calculations';
+import type { CardioSession } from './types';
+
+const today = '2026-12-04';
+const apply = (records: LifeRecords, command: RecordCommand) =>
+  applyRecordCommand(records, command, today);
+const run = (
+  id: string,
+  overrides: Partial<CardioSession> = {},
+): CardioSession => ({
+  id,
+  date: today,
+  modality: 'running',
+  distanceMeters: 5200,
+  durationSeconds: 1710,
+  ...overrides,
+});
+const save = (value: CardioSession): RecordCommand => ({
+  type: 'saveCardioSession',
+  value,
+});
+
+describe('Corrida: cálculos', () => {
+  it('calcula ritmo e velocidade a partir de distância e tempo', () => {
+    const session = run('r');
+    expect(paceSecondsPerKm(session)).toBeCloseTo(328.85, 1);
+    expect(formatPace(paceSecondsPerKm(session))).toBe('5:29 /km');
+    expect(formatSpeed(speedKmh(session))).toBe('10,9 km/h');
+    expect(paceSecondsPerKm({ distanceMeters: 0, durationSeconds: 60 })).toBe(
+      null,
+    );
+    expect(formatPace(null)).toBe('');
+    expect(formatPace(3725)).toBe('1:02:05 /km');
+  });
+
+  it('formata distância e tempo no padrão brasileiro', () => {
+    expect(formatDistance(5200)).toBe('5,2 km');
+    expect(formatDistance(10000)).toBe('10 km');
+    expect(formatDistance(21097)).toBe('21,1 km');
+    expect(formatClock(1710)).toBe('28:30');
+    expect(formatClock(3912)).toBe('1:05:12');
+    expect(distanceInputText(5250)).toBe('5,25');
+  });
+
+  it('interpreta a distância digitada com vírgula ou ponto', () => {
+    expect(parseDistanceKm('5')).toBe(5000);
+    expect(parseDistanceKm('5,2')).toBe(5200);
+    expect(parseDistanceKm(' 10.55 ')).toBe(10550);
+    expect(parseDistanceKm('0,001')).toBe(1);
+    for (const invalid of ['', '0', '0,0', 'abc', '5,2345', '-3', '5 km'])
+      expect(parseDistanceKm(invalid)).toBeNull();
+  });
+
+  it('resume os últimos 7 dias com ritmo médio ponderado pela distância', () => {
+    const sessions = [
+      run('a', {
+        date: '2026-12-04',
+        distanceMeters: 5000,
+        durationSeconds: 1500,
+      }),
+      run('b', {
+        date: '2026-11-28',
+        distanceMeters: 10000,
+        durationSeconds: 3600,
+      }),
+      run('c', {
+        date: '2026-11-27',
+        distanceMeters: 8000,
+        durationSeconds: 2400,
+      }),
+    ];
+    const summary = weeklyRunSummary(sessions, today);
+    expect(summary).toMatchObject({
+      count: 2,
+      distanceMeters: 15000,
+      durationSeconds: 5100,
+    });
+    expect(summary.paceSecondsPerKm).toBe(340);
+    expect(weeklyRunSummary([], today).paceSecondsPerKm).toBeNull();
+  });
+
+  it('ordena o histórico da mais recente para a mais antiga', () => {
+    const sessions = [
+      run('a', { date: '2026-12-01' }),
+      run('b', { date: '2026-12-04' }),
+      run('c', { date: '2026-12-04' }),
+    ];
+    expect(runHistory(sessions).map((item) => item.id)).toEqual([
+      'c',
+      'b',
+      'a',
+    ]);
+  });
+});
+
+describe('Corrida: registros', () => {
+  it('grava a corrida e marca o dia como treinado no mesmo comando', () => {
+    const records = apply(emptyRecords(), save(run('r1')));
+    expect(records.cardioSessions).toEqual([run('r1')]);
+    expect(records.workouts).toEqual([{ date: today, trained: true }]);
+    expect(isLifeRecords(records)).toBe(true);
+  });
+
+  it('substitui um "Não treinei" do dia pela corrida', () => {
+    const marked = apply(emptyRecords(), {
+      type: 'saveWorkout',
+      value: { date: today, trained: false },
+    });
+    expect(apply(marked, save(run('r1'))).workouts).toEqual([
+      { date: today, trained: true },
+    ]);
+  });
+
+  it('mantém o XP de 1 dia treinado, sem somar por corrida', () => {
+    const one = apply(emptyRecords(), save(run('r1')));
+    const two = apply(
+      one,
+      save(run('r2', { distanceMeters: 21000, durationSeconds: 7200 })),
+    );
+    expect(recordReward(two, [], today)).toBe(recordReward(one, [], today));
+  });
+
+  it('edita pelo id e exclui sem desmarcar o dia', () => {
+    const records = apply(emptyRecords(), save(run('r1')));
+    const edited = apply(
+      records,
+      save(run('r1', { distanceMeters: 6000, kind: 'long', effort: 7 })),
+    );
+    expect(edited.cardioSessions).toEqual([
+      run('r1', { distanceMeters: 6000, kind: 'long', effort: 7 }),
+    ]);
+    const removed = apply(edited, { type: 'deleteCardioSession', id: 'r1' });
+    expect(removed.cardioSessions).toEqual([]);
+    expect(removed.workouts).toEqual([{ date: today, trained: true }]);
+    expect(() =>
+      apply(removed, { type: 'deleteCardioSession', id: 'r1' }),
+    ).toThrow('Corrida não encontrada.');
+  });
+
+  it('recusa datas futuras, tempo inválido e velocidades impossíveis', () => {
+    expect(() =>
+      apply(emptyRecords(), save(run('r', { date: '2026-12-05' }))),
+    ).toThrow('Informe uma data válida até hoje.');
+    expect(() =>
+      apply(emptyRecords(), save(run('r', { durationSeconds: 0 }))),
+    ).toThrow('Informe a distância e o tempo da corrida.');
+    expect(() =>
+      apply(
+        emptyRecords(),
+        save(run('r', { distanceMeters: 42000, durationSeconds: 600 })),
+      ),
+    ).toThrow('Confira distância e tempo');
+  });
+
+  it('a validação recusa valores fora do formato salvo', () => {
+    const base = apply(emptyRecords(), save(run('r1')));
+    const broken = (patch: Record<string, unknown>) => ({
+      ...base,
+      cardioSessions: [{ ...run('r1'), ...patch }],
+    });
+    expect(isLifeRecords(broken({ modality: 'cycling' }))).toBe(false);
+    expect(isLifeRecords(broken({ distanceMeters: 5.5 }))).toBe(false);
+    expect(isLifeRecords(broken({ durationSeconds: -1 }))).toBe(false);
+    expect(isLifeRecords(broken({ kind: 'sprint' }))).toBe(false);
+    expect(isLifeRecords(broken({ effort: 11 }))).toBe(false);
+    expect(isLifeRecords(broken({ effort: 3 }))).toBe(true);
+    expect(isLifeRecords(broken({ notes: '' }))).toBe(false);
+  });
+
+  it('pertence ao pilar Treinos e respeita a desativação do pilar', () => {
+    expect(() =>
+      assertPillarCommand({ disabledPillars: ['Treinos'] }, save(run('r1'))),
+    ).toThrow();
+    expect(() =>
+      assertPillarCommand({ disabledPillars: [] }, save(run('r1'))),
+    ).not.toThrow();
+  });
+});
+
+describe('Armazenamento v11', () => {
+  it('migra a v10 sem alterar os dados e aceita corridas', () => {
+    const v10 = createInitialPlayerState();
+    v10.records = apply(emptyRecords(), {
+      type: 'saveWorkout',
+      value: { date: today, trained: true },
+    });
+    expect(migratePlayerState(10, structuredClone(v10))).toEqual(v10);
+    expect(migratePlayerState(10, { quebrado: true })).toBeNull();
+    expect(
+      isPlayerState({ ...v10, records: apply(v10.records, save(run('r1'))) }),
+    ).toBe(true);
+  });
+});

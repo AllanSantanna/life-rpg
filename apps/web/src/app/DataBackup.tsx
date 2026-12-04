@@ -84,6 +84,7 @@ function previewRows(preview: BackupPreview): [string, string][] {
       [
         plural(c.workouts, 'dia registrado', 'dias registrados'),
         plural(c.workoutSessions, 'sessão', 'sessões'),
+        plural(c.cardioSessions, 'corrida', 'corridas'),
         plural(c.workoutPlans, 'ficha', 'fichas'),
         plural(
           c.workoutExercises,
