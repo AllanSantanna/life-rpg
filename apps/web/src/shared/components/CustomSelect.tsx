@@ -73,6 +73,11 @@ export function CustomSelect<Value extends string>({
     typed.current = { text: '', time: 0 };
   }, []);
   const [active, setActive] = useState(-1);
+  /**
+   * Dentro de um `<dialog>` modal (top layer), a lista precisa ser montada no
+   * próprio diálogo; no `document.body` ela ficaria atrás do modal.
+   */
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const {
     anchor: trigger,
     panel: popup,
@@ -98,6 +103,9 @@ export function CustomSelect<Value extends string>({
   }
   function show(index?: number) {
     if (unavailable) return;
+    setPortalTarget(
+      trigger.current?.closest<HTMLElement>('dialog[open]') ?? document.body,
+    );
     showPopover();
     const selectedIndex = options.findIndex(
       (option) => option.value === value && !option.disabled,
@@ -281,7 +289,7 @@ export function CustomSelect<Value extends string>({
               </div>
             ))}
           </div>,
-          document.body,
+          portalTarget ?? document.body,
         )}
     </span>
   );

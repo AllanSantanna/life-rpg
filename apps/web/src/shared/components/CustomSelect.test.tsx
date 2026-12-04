@@ -59,6 +59,17 @@ function activeName() {
   )?.textContent;
 }
 describe('Seleção customizada acessível', () => {
+  it('monta a lista dentro do diálogo modal aberto para não ficar atrás dele', () => {
+    render(
+      <dialog open>
+        <CustomSelect label="Área" options={options} />
+      </dialog>,
+    );
+    fireEvent.click(screen.getByRole('combobox', { name: 'Área' }));
+    const list = screen.getByRole('listbox', { name: 'Área' });
+    expect(list.closest('dialog')).not.toBeNull();
+  });
+
   it('preserva escolhas não controladas, padrões e fallback quando opções são removidas', () => {
     const changed = vi.fn();
     const content = (
