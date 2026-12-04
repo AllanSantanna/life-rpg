@@ -153,7 +153,12 @@ describe('musculação opcional na aplicação real', () => {
       screen.queryByRole('tablist', { name: 'Musculação' }),
     ).not.toBeInTheDocument();
     toggle();
-    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    // Só as abas da musculação (a página também tem Musculação | Corrida).
+    expect(
+      within(screen.getByRole('tablist', { name: 'Musculação' })).getAllByRole(
+        'tab',
+      ),
+    ).toHaveLength(5);
     expect(
       screen.getByRole('form', { name: 'Treinou hoje?' }),
     ).toBeInTheDocument();
@@ -169,7 +174,9 @@ describe('musculação opcional na aplicação real', () => {
     expect(screen.getByRole('switch', { name: 'Modo Avançado' })).toBeChecked();
     toggle();
     expect(advanced().enabled).toBe(false);
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('tablist', { name: 'Musculação' }),
+    ).not.toBeInTheDocument();
     nav('Início');
     expect(
       screen.getByRole('progressbar', { name: 'Experiência do jogador' }),
@@ -278,7 +285,9 @@ describe('musculação opcional na aplicação real', () => {
     expect(advanced().sessions).toEqual(sessions);
     app.unmount();
     open();
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('tablist', { name: 'Musculação' }),
+    ).not.toBeInTheDocument();
     toggle();
     tab('Histórico');
     fireEvent.click(screen.getByText('Exercícios, séries e RIR'));

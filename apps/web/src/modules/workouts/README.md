@@ -1,9 +1,30 @@
-# Treinos simples e musculação opcional
+# Treinos: registro diário, Musculação e Corrida
 
 A página mantém o registro diário **Treinou hoje? Sim/Não**, o calendário e as
 estatísticas de frequência. A chave **Modo Avançado — Acompanhamento detalhado de
 musculação** começa desativada e salva a preferência automaticamente. Desativá-la
 oculta as ferramentas e conserva todos os dados.
+
+## Modalidades
+
+As modalidades ficam em abas oficiais (`Tabs`, bloco `workout-modality`):
+**Musculação** (a chave do Modo Avançado e as ferramentas abaixo) e
+**Corrida** ([running/](running/)). O registro diário e o calendário ficam
+abaixo das abas e valem para todas. A aba inicial é a modalidade registrada
+mais recentemente (`initialModality`); sem corridas, abre em Musculação.
+
+**Corrida:** resumo dos últimos 7 dias (distância, número de corridas, tempo e
+ritmo médio ponderado pela distância), “Registrar corrida” numa janela
+(`FormDialog`) e histórico com Editar e Excluir (`ActionMenu` e
+`ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até
+três casas) e tempo (`CustomTimePicker` com `withSeconds`, digitação `mm:ss`);
+tipo, esforço percebido (1 a 10, `NumberStepper`) e observações são opcionais.
+Ritmo e velocidade aparecem enquanto a pessoa preenche e nunca são gravados.
+Gravar uma corrida marca o dia como treinado no mesmo comando; excluir não
+desmarca. Velocidades acima de 50 km/h são recusadas como provável erro de
+digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
+`records.cardioSessions` (armazenamento v11, ver
+[persistência](../../shared/storage/README.md)).
 
 ## Organização
 

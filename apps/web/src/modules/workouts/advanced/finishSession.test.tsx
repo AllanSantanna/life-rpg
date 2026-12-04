@@ -286,6 +286,8 @@ describe('finalização no aplicativo', () => {
     expect(stored().records.workouts).toEqual([{ date: today, trained: true }]);
     fireEvent.click(within(done).getByRole('button', { name: 'Entendi' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Histórico' }));
-    expect(screen.getByRole('tabpanel').textContent).toContain('Treino A');
+    expect(
+      screen.getByRole('tabpanel', { name: 'Histórico' }).textContent,
+    ).toContain('Treino A');
   });
 });

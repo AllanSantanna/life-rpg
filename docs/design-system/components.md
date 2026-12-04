@@ -110,7 +110,8 @@ novas, ou ao mexer num desses campos, use `NumberStepper`.
   escolhe o bloco de estilos (`{className}__list`, `__actions`, `__panel`).
   `actions` opcional coloca controles que não são abas ao lado da lista, fora
   do `tablist` (ex.: o botão de privacidade de Finanças). Usado em
-  Finanças (`FinanceTabs`) e na “Biblioteca e histórico” de Conhecimento.
+  Finanças (`FinanceTabs`), na “Biblioteca e histórico” de Conhecimento e nas
+  modalidades de Treinos (Musculação | Corrida, bloco `workout-modality`).
   Reutilize em vez de criar abas locais.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
   **oficial** de seção recolhível, usado em Finanças e no Mapa muscular. Botão com

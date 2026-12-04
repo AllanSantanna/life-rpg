@@ -1432,7 +1432,8 @@
     align-items: center;
     gap: var(--space-2);
   }
-  .knowledge-notes {
+  .knowledge-notes,
+  .run-notes {
     width: 100%;
     min-width: 0;
     min-height: 88px;
@@ -1444,7 +1445,8 @@
     font-size: 14px;
     resize: vertical;
   }
-  .knowledge-notes:focus {
+  .knowledge-notes:focus,
+  .run-notes:focus {
     border-color: var(--area-color, var(--color-primary));
   }
   /* Título com sugestões: lista logo abaixo do campo, no fluxo da página. */
@@ -4494,6 +4496,32 @@ input.custom-date-picker__validation {
   }
 }
 
+/* Modalidades de Treinos (Musculação | Corrida): abas oficiais, como em
+   Finanças; o painel empilha o conteúdo da modalidade com o espaçamento da
+   página. */
+.workout-modality,
+.workout-modality__panel,
+.running-section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.workout-modality__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 480px;
+}
+.running-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.run-form__pace {
+  color: var(--color-workouts);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Musculação opcional: mantém o formulário diário independente. */
 .strength-mode {
   padding: 18px 22px;
@@ -4968,7 +4996,7 @@ input.custom-date-picker__validation {
 .advanced-training-page {
   gap: 18px;
 }
-.advanced-training-page > .strength-mode {
+.advanced-training-page .strength-mode {
   border-color: #6e292b;
   background: linear-gradient(110deg, #1d1919, #111);
 }

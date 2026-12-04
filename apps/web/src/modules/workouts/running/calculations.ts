@@ -1,4 +1,4 @@
-import { shiftDate } from '../../records/dates';
+import { displayDate, shiftDate } from '../../records/dates';
 import type { CardioSession } from './types';
 
 /** Ritmo em segundos por quilômetro; `null` sem distância. */
@@ -120,4 +120,34 @@ export function runHistory(
         : b.item.date.localeCompare(a.item.date),
     )
     .map(({ item }) => item);
+}
+
+export type WorkoutModality = 'strength' | 'running';
+/**
+ * Aba inicial de Treinos: a modalidade registrada mais recentemente. Sem
+ * corridas, ou com musculação no mesmo dia ou depois, abre em Musculação,
+ * o comportamento anterior à seção de Corrida.
+ */
+export function initialModality(
+  runs: readonly CardioSession[],
+  strengthDates: readonly string[],
+): WorkoutModality {
+  const lastRun = runs.reduce(
+    (latest, item) => (item.date > latest ? item.date : latest),
+    '',
+  );
+  if (!lastRun) return 'strength';
+  const lastStrength = strengthDates.reduce(
+    (latest, date) => (date > latest ? date : latest),
+    '',
+  );
+  return lastRun > lastStrength ? 'running' : 'strength';
+}
+
+/** Corridas exibidas por vez no histórico; “Mostrar mais” acrescenta o mesmo tanto. */
+export const RUN_HISTORY_PAGE = 10;
+
+/** Resumo de uma corrida para leitores de tela e confirmações. */
+export function describeRun(session: CardioSession) {
+  return `corrida de ${formatDistance(session.distanceMeters)} em ${displayDate(session.date)}`;
 }
