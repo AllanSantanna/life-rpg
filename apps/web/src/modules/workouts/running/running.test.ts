@@ -13,6 +13,7 @@ import {
   type RecordCommand,
 } from '../../records/types';
 import {
+  distanceBars,
   distanceInputText,
   formatClock,
   formatDistance,
@@ -21,7 +22,10 @@ import {
   paceSecondsPerKm,
   parseDistanceKm,
   runHistory,
+  runRecords,
+  runsInPeriod,
   speedKmh,
+  weekStart,
   weeklyRunSummary,
 } from './calculations';
 import type { CardioSession } from './types';
@@ -115,6 +119,65 @@ describe('Corrida: cálculos', () => {
       'b',
       'a',
     ]);
+  });
+});
+
+describe('Corrida: evolução e recordes', () => {
+  it('começa a semana na segunda-feira', () => {
+    expect(weekStart('2026-12-04')).toBe('2026-11-30'); // sexta
+    expect(weekStart('2026-11-30')).toBe('2026-11-30'); // segunda
+    expect(weekStart('2026-12-06')).toBe('2026-11-30'); // domingo
+  });
+
+  it('filtra o período em ordem cronológica e soma barras com zeros', () => {
+    const sessions = [
+      run('b', { date: '2026-12-03', distanceMeters: 3000 }),
+      run('a', { date: '2026-11-20', distanceMeters: 5000 }),
+      run('fora', { date: '2026-10-01' }),
+    ];
+    const period = runsInPeriod(sessions, today, 30);
+    expect(period.map((item) => item.id)).toEqual(['a', 'b']);
+    const weeks = distanceBars(period, today, 30, 'week');
+    expect(weeks[0]!.start).toBe('2026-11-02');
+    expect(weeks.at(-1)).toEqual({
+      start: '2026-11-30',
+      distanceMeters: 3000,
+      count: 1,
+    });
+    expect(weeks.find((bar) => bar.start === '2026-11-16')).toMatchObject({
+      distanceMeters: 5000,
+    });
+    expect(weeks.filter((bar) => bar.count === 0)).toHaveLength(3);
+    const daysBars = distanceBars(period, today, 7, 'day');
+    expect(daysBars).toHaveLength(7);
+    expect(daysBars.find((bar) => bar.start === '2026-12-03')).toMatchObject({
+      distanceMeters: 3000,
+    });
+  });
+
+  it('recordes: empate fica com a corrida mais antiga', () => {
+    const records = runRecords([
+      run('nova', {
+        date: '2026-12-02',
+        distanceMeters: 5000,
+        durationSeconds: 1500,
+      }),
+      run('antiga', {
+        date: '2026-11-02',
+        distanceMeters: 5000,
+        durationSeconds: 1500,
+      }),
+    ]);
+    expect(records.find((item) => item.id === 'fastest')?.session?.id).toBe(
+      'antiga',
+    );
+    expect(records.find((item) => item.id === 'longest')?.session?.id).toBe(
+      'antiga',
+    );
+    expect(records.find((item) => item.id === 'pace-10000')).toMatchObject({
+      value: '',
+      missing: 'Ainda sem corrida de 10 km ou mais.',
+    });
   });
 });
 

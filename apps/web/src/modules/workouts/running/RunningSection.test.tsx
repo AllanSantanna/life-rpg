@@ -33,6 +33,11 @@ const saved = (): PlayerState =>
   JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY)!).data;
 const runTab = () => screen.getByRole('tab', { name: /^Corrida/ });
 const runForm = () => screen.getByRole('form', { name: 'Registrar corrida' });
+/** O histórico só aparece quando a aba é escolhida. */
+function history() {
+  fireEvent.click(screen.getByRole('tab', { name: /^Histórico/ }));
+  return screen.getByRole('tabpanel', { name: /^Histórico/ });
+}
 const run = (
   id: string,
   patch: Partial<CardioSession> = {},
@@ -67,9 +72,17 @@ describe('Treinos: seção de Corrida', () => {
     expect(
       screen.getByRole('region', { name: 'Calendário de treinos' }),
     ).toBeVisible();
+    // Abre em Evolução; o histórico fica fechado até a aba ser escolhida.
+    expect(screen.getByRole('tab', { name: 'Evolução' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(
-      screen.getByText('Registre sua primeira corrida para ver o histórico.'),
-    ).toBeVisible();
+      screen.queryByText('Registre sua primeira corrida para ver o histórico.'),
+    ).toBeNull();
+    expect(history()).toHaveTextContent(
+      'Registre sua primeira corrida para ver o histórico.',
+    );
   });
 
   it('registra uma corrida com ritmo calculado e marca o dia como treinado', () => {
@@ -116,11 +129,9 @@ describe('Treinos: seção de Corrida', () => {
     expect(
       screen.queryByRole('form', { name: 'Registrar corrida' }),
     ).toBeNull();
-    const history = screen.getByRole('region', {
-      name: 'Histórico de corridas',
-    });
-    expect(history).toHaveTextContent('5,2 km · 28:30');
-    expect(history).toHaveTextContent('5:29 /km · Longão');
+    const list = history();
+    expect(list).toHaveTextContent('5,2 km · 28:30');
+    expect(list).toHaveTextContent('5:29 /km · Longão');
     expect(runTab()).toHaveTextContent('Corrida (1)');
     // O calendário mostra o dia como treinado.
     expect(
@@ -145,8 +156,6 @@ describe('Treinos: seção de Corrida', () => {
 
   it('corrige e exclui uma corrida pelo menu de ações', () => {
     open(withRuns([run('r1', { notes: 'Parque.' })]));
-    const history = () =>
-      screen.getByRole('region', { name: 'Histórico de corridas' });
     const label = 'corrida de 5,2 km em 13/11/2026';
     fireEvent.click(
       within(history()).getByRole('button', { name: `Ações da ${label}` }),
@@ -177,8 +186,120 @@ describe('Treinos: seção de Corrida', () => {
       within(history()).getByRole('button', { name: 'Confirmar exclusão' }),
     );
     expect(saved().records.cardioSessions).toEqual([]);
+    expect(history()).toHaveTextContent(
+      'Registre sua primeira corrida para ver o histórico.',
+    );
+  });
+
+  it('Evolução mostra distância por semana e ritmo por corrida no período', () => {
+    open(
+      withRuns([
+        run('a', {
+          date: '2026-11-03',
+          distanceMeters: 5000,
+          durationSeconds: 1800,
+        }),
+        run('b', {
+          date: '2026-11-10',
+          distanceMeters: 10000,
+          durationSeconds: 3300,
+        }),
+        run('c', {
+          date: '2026-11-12',
+          distanceMeters: 5000,
+          durationSeconds: 1500,
+        }),
+        run('antiga', {
+          date: '2026-09-01',
+          distanceMeters: 8000,
+          durationSeconds: 2400,
+        }),
+      ]),
+    );
+    const panel = screen.getByRole('tabpanel', { name: 'Evolução' });
+    // Padrão: 1M (30 dias); a corrida de setembro fica fora.
+    expect(panel).toHaveTextContent(
+      'Últimos 30 dias, incluindo hoje: 20 km em 3 corridas · ritmo médio 5:30 /km.',
+    );
+    const bars = within(panel).getByRole('list', {
+      name: 'Distância por semana',
+    });
+    // Semanas iniciadas na segunda-feira, com zero nas semanas sem corrida.
     expect(
-      screen.getByText('Registre sua primeira corrida para ver o histórico.'),
+      within(bars).getByRole('listitem', {
+        name: 'Semana de 09/11/2026: 15 km, 2 corridas',
+      }),
     ).toBeVisible();
+    expect(
+      within(bars).getByRole('listitem', {
+        name: 'Semana de 02/11/2026: 5 km, 1 corrida',
+      }),
+    ).toBeVisible();
+    expect(
+      within(bars).getByRole('listitem', {
+        name: 'Semana de 26/10/2026: 0 km',
+      }),
+    ).toBeVisible();
+    fireEvent.focus(within(bars).getByRole('listitem', { name: /09\/11/ }));
+    expect(within(panel).getByRole('tooltip')).toHaveTextContent('15 km');
+    const pace = within(panel).getByRole('group', {
+      name: /^Ritmo por corrida/,
+    });
+    expect(
+      within(pace).getByRole('button', {
+        name: '12/11/2026 · 5 km: 5:00 min/km',
+      }),
+    ).toBeInTheDocument();
+    // 7D agrupa por dia.
+    fireEvent.click(within(panel).getByRole('button', { name: 'Semanal' }));
+    expect(
+      within(panel).getByRole('list', { name: 'Distância por dia' }),
+    ).toBeVisible();
+    // Um ano inclui a corrida de setembro.
+    fireEvent.click(within(panel).getByRole('button', { name: 'Anual' }));
+    expect(panel).toHaveTextContent('28 km em 4 corridas');
+  });
+
+  it('Recordes mostra marcas de todo o histórico e o que ainda falta', () => {
+    open(
+      withRuns([
+        run('a', {
+          date: '2026-11-01',
+          distanceMeters: 5000,
+          durationSeconds: 1500,
+        }),
+        run('b', {
+          date: '2026-11-05',
+          distanceMeters: 12000,
+          durationSeconds: 3960,
+        }),
+        run('curta', {
+          date: '2026-11-06',
+          distanceMeters: 500,
+          durationSeconds: 100,
+        }),
+      ]),
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Recordes' }));
+    const panel = screen.getByRole('tabpanel', { name: 'Recordes' });
+    const row = (label: string) =>
+      within(panel).getByText(label, { selector: 'strong' }).closest('li')!;
+    expect(row('Corrida mais longa')).toHaveTextContent(
+      '12 km · 12 km em 05/11/2026',
+    );
+    expect(row('Mais tempo correndo')).toHaveTextContent('1:06:00');
+    // Trechos abaixo de 1 km não contam para o melhor ritmo.
+    expect(row('Melhor ritmo')).toHaveTextContent(
+      '5:00 /km · 5 km em 01/11/2026',
+    );
+    expect(row('Melhor ritmo em 10 km ou mais')).toHaveTextContent('5:30 /km');
+    expect(
+      row('Melhor ritmo em 21,1 km (meia maratona) ou mais'),
+    ).toHaveTextContent('Ainda sem corrida de 21,1 km ou mais.');
+    // 01/11/2026 é domingo: fica na semana anterior (semanas começam na segunda).
+    expect(row('Maior semana')).toHaveTextContent(
+      '12,5 km · semana de 02/11/2026',
+    );
+    expect(row('Total acumulado')).toHaveTextContent('17,5 km em 3 corridas');
   });
 });

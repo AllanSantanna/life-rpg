@@ -210,6 +210,7 @@ largura, teclado, toque e contraste no celular.
 | Cotação de ativos         | [MarketCharts](../../apps/web/src/modules/finances/MarketCharts.tsx): `PriceSparkline` no cartão e `MarketChart` com classes do `FinancialChart`                                   |
 | Radar                     | [EvolutionRadar](../../apps/web/src/modules/evolution/EvolutionRadar.tsx), SVG e valores acessíveis                                                                                |
 | Evolução/volume de treino | [ProgressChart](../../apps/web/src/modules/workouts/advanced/ProgressChart.tsx) e [VolumeChart](../../apps/web/src/modules/workouts/advanced/VolumeChart.tsx)                      |
+| Evolução da corrida       | `ProgressChart` com `fitToData`, `lowerIsBetter` e `format` (ritmo) e barras no visual `.volume-chart` ([RunCharts](../../apps/web/src/modules/workouts/running/RunCharts.tsx))    |
 
 Não existe tabela compartilhada. Para novos dados tabulares, preserve semântica
 de cabeçalhos, leitura e rolagem; não transforme a grade de séries em padrão

@@ -151,3 +151,182 @@ export const RUN_HISTORY_PAGE = 10;
 export function describeRun(session: CardioSession) {
   return `corrida de ${formatDistance(session.distanceMeters)} em ${displayDate(session.date)}`;
 }
+
+/** Corridas de um período que termina hoje (`days` dias, incluindo hoje). */
+export function runsInPeriod(
+  sessions: readonly CardioSession[],
+  today: string,
+  days: number,
+): CardioSession[] {
+  const from = shiftDate(today, -(days - 1));
+  return runHistory(sessions)
+    .filter((item) => item.date >= from && item.date <= today)
+    .reverse();
+}
+
+/** Segunda-feira da semana de uma data civil. */
+export function weekStart(date: string): string {
+  const weekday = new Date(`${date}T12:00:00`).getDay();
+  return shiftDate(date, -((weekday + 6) % 7));
+}
+
+export interface DistanceBar {
+  /** Data inicial do agrupamento (o dia ou a segunda-feira da semana). */
+  start: string;
+  distanceMeters: number;
+  count: number;
+}
+/**
+ * Distância somada por dia (`day`) ou por semana iniciada na segunda-feira
+ * (`week`), em ordem cronológica. Semanas sem corrida aparecem com zero,
+ * para o gráfico mostrar as pausas.
+ */
+export function distanceBars(
+  runs: readonly CardioSession[],
+  today: string,
+  days: number,
+  bucket: 'day' | 'week',
+): DistanceBar[] {
+  const first = shiftDate(today, -(days - 1));
+  const keyOf = (date: string) => (bucket === 'day' ? date : weekStart(date));
+  const bars = new Map<string, DistanceBar>();
+  const step = bucket === 'day' ? 1 : 7;
+  for (let key = keyOf(first); key <= today; key = shiftDate(key, step))
+    bars.set(key, { start: key, distanceMeters: 0, count: 0 });
+  for (const item of runs) {
+    if (item.date < first || item.date > today) continue;
+    const bar = bars.get(keyOf(item.date));
+    if (!bar) continue;
+    bar.distanceMeters += item.distanceMeters;
+    bar.count += 1;
+  }
+  return [...bars.values()];
+}
+
+/** Marcas de distância dos recordes de ritmo (corridas desta distância ou mais). */
+export const RUN_RECORD_DISTANCES = [
+  { meters: 5000, label: '5 km' },
+  { meters: 10000, label: '10 km' },
+  { meters: 21097, label: '21,1 km (meia maratona)' },
+  { meters: 42195, label: '42,2 km (maratona)' },
+] as const;
+/** Ritmo geral só conta a partir de 1 km, para trechos curtos não distorcerem. */
+export const RUN_PACE_MIN_METERS = 1000;
+
+export interface RunRecord {
+  id: string;
+  label: string;
+  /** Valor principal já formatado. */
+  value: string;
+  /** Corrida de origem; ausente nos totais e na maior semana. */
+  session?: CardioSession;
+  /** Explicação quando ainda não há corrida que se qualifique. */
+  missing?: string;
+}
+
+/** O primeiro (mais antigo) vence o empate: o recorde é de quem chegou antes. */
+function best(
+  sessions: readonly CardioSession[],
+  score: (item: CardioSession) => number,
+) {
+  return [...sessions]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .reduce<CardioSession | undefined>(
+      (current, item) =>
+        !current || score(item) > score(current) ? item : current,
+      undefined,
+    );
+}
+
+/**
+ * Recordes pessoais de todo o histórico. Como cada registro guarda só o total
+ * da corrida (sem parciais), o recorde de 5 km é o melhor ritmo entre as
+ * corridas de 5 km ou mais, e assim por diante.
+ */
+export function runRecords(sessions: readonly CardioSession[]): RunRecord[] {
+  const runs = sessions.filter((item) => item.modality === 'running');
+  const pace = (item: CardioSession) => -(paceSecondsPerKm(item) ?? Infinity);
+  const longest = best(runs, (item) => item.distanceMeters);
+  const longestTime = best(runs, (item) => item.durationSeconds);
+  const fastest = best(
+    runs.filter((item) => item.distanceMeters >= RUN_PACE_MIN_METERS),
+    pace,
+  );
+  const weeks = new Map<string, number>();
+  for (const item of runs) {
+    const key = weekStart(item.date);
+    weeks.set(key, (weeks.get(key) ?? 0) + item.distanceMeters);
+  }
+  const topWeek = [...weeks].sort(
+    ([a, x], [b, y]) => y - x || a.localeCompare(b),
+  )[0];
+  const total = runs.reduce((sum, item) => sum + item.distanceMeters, 0);
+  const records: RunRecord[] = [
+    longest
+      ? {
+          id: 'longest',
+          label: 'Corrida mais longa',
+          value: formatDistance(longest.distanceMeters),
+          session: longest,
+        }
+      : { id: 'longest', label: 'Corrida mais longa', value: '', missing: '' },
+    longestTime
+      ? {
+          id: 'longest-time',
+          label: 'Mais tempo correndo',
+          value: formatClock(longestTime.durationSeconds),
+          session: longestTime,
+        }
+      : {
+          id: 'longest-time',
+          label: 'Mais tempo correndo',
+          value: '',
+          missing: '',
+        },
+    fastest
+      ? {
+          id: 'fastest',
+          label: 'Melhor ritmo',
+          value: formatPace(paceSecondsPerKm(fastest)),
+          session: fastest,
+        }
+      : {
+          id: 'fastest',
+          label: 'Melhor ritmo',
+          value: '',
+          missing: 'Conta a partir de 1 km.',
+        },
+    ...RUN_RECORD_DISTANCES.map(({ meters, label }) => {
+      const record = best(
+        runs.filter((item) => item.distanceMeters >= meters),
+        pace,
+      );
+      return record
+        ? {
+            id: `pace-${meters}`,
+            label: `Melhor ritmo em ${label} ou mais`,
+            value: formatPace(paceSecondsPerKm(record)),
+            session: record,
+          }
+        : {
+            id: `pace-${meters}`,
+            label: `Melhor ritmo em ${label} ou mais`,
+            value: '',
+            missing: `Ainda sem corrida de ${label.split(' (')[0]} ou mais.`,
+          };
+    }),
+    topWeek
+      ? {
+          id: 'top-week',
+          label: 'Maior semana',
+          value: `${formatDistance(topWeek[1])} · semana de ${displayDate(topWeek[0])}`,
+        }
+      : { id: 'top-week', label: 'Maior semana', value: '', missing: '' },
+    {
+      id: 'total',
+      label: 'Total acumulado',
+      value: `${formatDistance(total)} em ${runs.length} ${runs.length === 1 ? 'corrida' : 'corridas'}`,
+    },
+  ];
+  return records;
+}

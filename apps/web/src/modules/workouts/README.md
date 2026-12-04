@@ -15,16 +15,29 @@ mais recentemente (`initialModality`); sem corridas, abre em Musculação.
 
 **Corrida:** resumo dos últimos 7 dias (distância, número de corridas, tempo e
 ritmo médio ponderado pela distância), “Registrar corrida” numa janela
-(`FormDialog`) e histórico com Editar e Excluir (`ActionMenu` e
-`ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até
-três casas) e tempo (`CustomTimePicker` com `withSeconds`, digitação `mm:ss`);
-tipo, esforço percebido (1 a 10, `NumberStepper`) e observações são opcionais.
-Ritmo e velocidade aparecem enquanto a pessoa preenche e nunca são gravados.
-Gravar uma corrida marca o dia como treinado no mesmo comando; excluir não
-desmarca. Velocidades acima de 50 km/h são recusadas como provável erro de
-digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
-`records.cardioSessions` (armazenamento v11, ver
-[persistência](../../shared/storage/README.md)).
+(`FormDialog`) e três abas (`Tabs`, bloco `running-tabs`), abrindo em
+Evolução:
+
+- **Evolução:** período de Meu Progresso (`PeriodControl`, padrão 1M), totais
+  do período, **Distância por semana** (semanas iniciadas na segunda-feira, com
+  zero nas semanas sem corrida; em 7D, por dia), no visual de barras do volume,
+  e **Ritmo por corrida** (`ProgressChart` com eixo ajustado aos valores e
+  ritmo menor no alto). Distância e ritmo ficam em gráficos separados, sem
+  dois eixos.
+- **Recordes:** todo o histórico: corrida mais longa, mais tempo correndo,
+  melhor ritmo (a partir de 1 km), melhor ritmo em 5 km, 10 km, meia e
+  maratona ou mais, maior semana e total. Sem parciais, o recorde de 5 km é o
+  melhor ritmo entre corridas de 5 km ou mais; em empate, vale a mais antiga.
+- **Histórico:** só aparece quando a aba é escolhida; Editar e Excluir
+  (`ActionMenu` e `ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até
+  três casas) e tempo (`CustomTimePicker` com `withSeconds`, digitação `mm:ss`);
+  tipo, esforço percebido (1 a 10, `NumberStepper`) e observações são opcionais.
+  Ritmo e velocidade aparecem enquanto a pessoa preenche e nunca são gravados.
+  Gravar uma corrida marca o dia como treinado no mesmo comando; excluir não
+  desmarca. Velocidades acima de 50 km/h são recusadas como provável erro de
+  digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
+  `records.cardioSessions` (armazenamento v11, ver
+  [persistência](../../shared/storage/README.md)).
 
 ## Organização
 

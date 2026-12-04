@@ -4512,6 +4512,25 @@ input.custom-date-picker__validation {
   gap: var(--space-2);
   max-width: 480px;
 }
+/* Abas da Corrida (Evolução | Recordes | Histórico): mesmo padrão das abas
+   de modalidade, com três colunas. */
+.running-tabs,
+.running-tabs__panel,
+.running-evolution {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.running-tabs__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 560px;
+}
+.run-records__value {
+  color: var(--color-workouts);
+  font-variant-numeric: tabular-nums;
+}
 .running-section__actions {
   display: flex;
   flex-wrap: wrap;
