@@ -29,6 +29,15 @@ function open(state?: PlayerState) {
   window.history.replaceState(null, '', '/treinos');
   return render(<App />);
 }
+/** Escolhe um arquivo CSV no campo oculto da importação do Strava. */
+function choose(
+  input: HTMLInputElement,
+  text: string,
+  name = 'activities.csv',
+) {
+  const file = new File([text], name, { type: 'text/csv' });
+  fireEvent.change(input, { target: { files: [file] } });
+}
 const saved = (): PlayerState =>
   JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY)!).data;
 const runTab = () => screen.getByRole('tab', { name: /^Corrida/ });
@@ -341,7 +350,7 @@ describe('Treinos: seção de Corrida', () => {
     );
   });
 
-  it('Importar do Strava abre uma janela com o passo a passo no “?”, sem gravar', () => {
+  it('Importar do Strava abre uma janela com o passo a passo no “?”, sem gravar', async () => {
     open(withRuns([run('a')]));
     fireEvent.click(runTab());
     const before = localStorage.getItem(PLAYER_STORAGE_KEY);
@@ -369,20 +378,83 @@ describe('Treinos: seção de Corrida', () => {
     expect(help).toHaveTextContent('Só corridas de rua são importadas.');
     fireEvent.click(within(help).getByRole('button', { name: 'Fechar ajuda' }));
 
-    const file = new File(['Activity ID\n'], 'activities.csv', {
-      type: 'text/csv',
-    });
     const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
     expect(input).toHaveAttribute('accept', '.csv,text/csv');
-    fireEvent.change(input, { target: { files: [file] } });
-    expect(within(dialog).getByRole('status')).toHaveTextContent(
-      'Arquivo escolhido: activities.csv. A leitura das corridas ainda está em desenvolvimento; nada foi gravado.',
+    choose(input, 'nome,valor\na,1', 'outro.csv');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Este arquivo não parece ser o activities.csv do Strava. Escolha o arquivo activities.csv da pasta exportada. Nada foi gravado.',
     );
     expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBe(before);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
     expect(
       screen.queryByRole('dialog', { name: 'Importar do Strava' }),
     ).toBeNull();
+  });
+
+  it('Importar do Strava mostra a prévia e grava só as corridas de rua novas', async () => {
+    open(withRuns([run('a', { date: '2026-11-01', stravaId: '100' })]));
+    fireEvent.click(runTab());
+    fireEvent.click(screen.getByRole('button', { name: 'Importar do Strava' }));
+    const dialog = screen.getByRole('dialog', { name: 'Importar do Strava' });
+    const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
+    // Valores sintéticos, com a estrutura do cabeçalho em português.
+    const header =
+      'ID da atividade,Data da atividade,Nome da atividade,Tipo de atividade,Tempo decorrido,Distância,Tempo decorrido,Tempo de movimentação,Distância,Elevação mínima,Elevação máxima';
+    choose(
+      input,
+      [
+        header,
+        '100,"1 de nov. de 2026, 07:00:00",Já importada,Corrida,1900,"5,20",1900,1800.0,5200.0,10.0,20.0',
+        '101,"10 de nov. de 2026, 07:00:00",Rua,Corrida,1900,"5,00",1900,1800.0,5000.4,10.0,20.0',
+        '102,"12 de nov. de 2026, 07:00:00",Rua,Corrida,3700,"10,00",3700,3600.0,10000.0,8.0,30.0',
+        '103,"12 de nov. de 2026, 08:00:00",Academia,Treino,3600,"0,00",3600,3600.0,0.0,,',
+        '104,"12 de nov. de 2026, 09:00:00",Esteira,Corrida,1200,"3,00",1200,1200.0,3000.0,0.0,0.0',
+      ].join('\n'),
+    );
+    const preview = await within(dialog).findByRole('group', {
+      name: 'Prévia da importação',
+    });
+    expect(preview).toHaveTextContent('activities.csv');
+    expect(preview).toHaveTextContent('Corridas de rua2 novas');
+    expect(preview).toHaveTextContent('Distância15 km');
+    expect(preview).toHaveTextContent('Período10/11/2026 a 12/11/2026');
+    expect(preview).toHaveTextContent(
+      'Ficam de fora1 corrida na esteira · 1 outra atividade (Treino) · 1 já importada',
+    );
+    expect(saved().records.cardioSessions).toHaveLength(1);
+
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Importar 2 corridas' }),
+    );
+    expect(within(dialog).getByRole('status')).toHaveTextContent(
+      '2 corridas de rua importadas. Os dias foram marcados como treinados.',
+    );
+    const records = saved().records;
+    expect(records.cardioSessions?.slice(1)).toEqual([
+      run('strava-101', {
+        date: '2026-11-10',
+        distanceMeters: 5000,
+        durationSeconds: 1800,
+        stravaId: '101',
+      }),
+      run('strava-102', {
+        date: '2026-11-12',
+        distanceMeters: 10000,
+        durationSeconds: 3600,
+        stravaId: '102',
+      }),
+    ]);
+    expect(records.workouts).toEqual(
+      expect.arrayContaining([
+        { date: '2026-11-10', trained: true },
+        { date: '2026-11-12', trained: true },
+      ]),
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Concluir' }));
+    expect(
+      screen.queryByRole('dialog', { name: 'Importar do Strava' }),
+    ).toBeNull();
+    expect(runTab()).toHaveAccessibleName('Corrida (3)');
   });
 
   it('segue as abas com ícone da Musculação avançada, com teclado', () => {

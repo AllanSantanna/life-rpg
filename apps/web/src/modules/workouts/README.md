@@ -51,16 +51,27 @@ abrindo em Evolução:
 
 ## Importar do Strava
 
-**Em desenvolvimento.** Botão secundário (`.filter-button`, com a largura do
-`ActionButton`) ao lado de “Registrar corrida”; no celular, a ação principal
-fica em cima. Abre uma janela ([StravaImport](running/StravaImport.tsx)) com o
-passo a passo para exportar o arquivo da conta no “?” (`ContextHelp`, montado
-dentro da janela) e a escolha do `activities.csv`. Sem API do Strava: o arquivo
-é lido só no navegador e serão importadas apenas corridas de rua (esteira,
-trilha, musculação e outras atividades ficam de fora); rotas, localização e
-frequência cardíaca não são guardadas. Por enquanto, escolher o arquivo não
-grava nada: a leitura aguarda a conferência das colunas de um arquivo real,
-a escolha entre tempo em movimento ou total e a forma de evitar duplicatas.
+Botão secundário (`.filter-button`, com a largura do `ActionButton`) ao lado de
+“Registrar corrida”; no celular, a ação principal fica em cima. Abre uma janela
+([StravaImport](running/StravaImport.tsx)) com o passo a passo para exportar o
+arquivo da conta no “?” (`ContextHelp`, montado dentro da janela) e a escolha do
+`activities.csv`. Sem API do Strava: o arquivo é lido só no navegador
+([stravaCsv](running/stravaCsv.ts), cabeçalho em português ou inglês, até 20 MB).
+
+- **Seleção:** só o tipo “Corrida” com elevação registrada (sinal de GPS). Sem
+  elevação é esteira; trilha, corrida virtual, treino, caminhada e pedalada
+  ficam de fora.
+- **Valores:** distância em metros (a segunda coluna “Distância”, arredondada) e
+  tempo em movimento (o decorrido só quando falta). A data é a escrita no
+  arquivo, sem horário nem conversão de fuso.
+- **Prévia:** corridas novas, distância total, período e o que ficou de fora
+  (esteira, outras atividades por tipo, já importadas, sem dados válidos).
+  Nada é gravado antes da confirmação.
+- **Gravação:** `importCardioSessions` grava o lote e marca os dias como
+  treinados num único comando. Cada corrida guarda o `stravaId` (armazenamento
+  v12), que impede importar a mesma atividade de novo; corrigir a corrida
+  preserva o vínculo. Rotas, localização, frequência cardíaca e os demais campos
+  do arquivo não são guardados.
 
 ## Mapa cardiorrespiratório
 

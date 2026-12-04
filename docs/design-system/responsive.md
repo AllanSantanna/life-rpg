@@ -62,8 +62,8 @@ Musculação confere os cartões e as abas em 3 × 2 até 600 px, sem rótulo
 cortado. A Corrida cobre a aba inicial (Musculação no empate de datas),
 Evolução, Recordes (selo “Recente” e maratona bloqueada), os dois modos do
 Mapa cardiorrespiratório, Histórico, a janela de registro e a de Importar do
-Strava (ajuda dentro da tela e ação principal acima no celular), sem alterar o
-storage. O `CustomTimePicker` é
+Strava (ajuda dentro da tela, prévia de um CSV sintético sem rolagem lateral
+e ação principal acima no celular), sem alterar o storage. O `CustomTimePicker` é
 auditado na correção e na criação de sessões: posição dentro do viewport, camada
 superior (acima da navegação inferior), foco inicial na hora selecionada, toque,
 Escape, digitação manual e gravação na mesma sessão. Capturas de página inteira

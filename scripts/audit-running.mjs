@@ -1,12 +1,21 @@
 import { readSnapshot } from './audit-storage-helpers.mjs';
 
+/** CSV sintético: duas corridas de rua, uma na esteira e um treino. */
+const stravaCsv = [
+  'ID da atividade,Data da atividade,Nome da atividade,Tipo de atividade,Tempo decorrido,Distância,Tempo decorrido,Tempo de movimentação,Distância,Elevação mínima,Elevação máxima',
+  '901,"2 de nov. de 2026, 07:00:00",Rua,Corrida,1900,"5,00",1900,1800.0,5000.0,10.0,20.0',
+  '902,"9 de nov. de 2026, 07:00:00",Rua,Corrida,3700,"10,00",3700,3600.0,10000.0,8.0,30.0',
+  '903,"9 de nov. de 2026, 08:00:00",Academia,Treino,3600,"0,00",3600,3600.0,0.0,,',
+  '904,"10 de nov. de 2026, 07:00:00",Esteira,Corrida,1200,"3,00",1200,1200.0,3000.0,0.0,0.0',
+].join('\n');
+
 /**
  * Audita a Corrida em Treinos com o fixture preenchido (seis corridas até
  * 16/11/2026, a mesma data da última sessão de musculação, para que a aba
  * inicial continue sendo Musculação). Percorre Evolução, Recordes, os dois
  * modos do Mapa cardiorrespiratório, Histórico, a janela de registro e a de
- * Importar do Strava (com o passo a passo no “?”), sem alterar dados
- * persistidos.
+ * Importar do Strava (com o passo a passo no “?” e a prévia de um CSV
+ * sintético, cancelada antes de importar), sem alterar dados persistidos.
  */
 export async function auditRunning({ page, base, width, capture, check }) {
   const touch = width < 768;
@@ -122,6 +131,25 @@ export async function auditRunning({ page, base, width, capture, check }) {
     `Ajuda do Strava fora da tela: ${JSON.stringify(box)}`,
   );
   await press(help.getByRole('button', { name: 'Fechar ajuda', exact: true }));
+  // Prévia com um CSV sintético (estrutura do cabeçalho em português); a
+  // auditoria cancela antes de importar, então nada é gravado.
+  await strava.locator('input[type="file"]').setInputFiles({
+    name: 'activities.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(stravaCsv, 'utf8'),
+  });
+  const preview = strava.getByRole('group', { name: 'Prévia da importação' });
+  await preview.waitFor();
+  await capture(page, 'corrida-strava-previa', width);
+  const overflow = await strava.evaluate(
+    (dialog) => dialog.scrollWidth - dialog.clientWidth,
+  );
+  check(
+    overflow <= 1,
+    'corrida-strava-previa',
+    width,
+    `A prévia do Strava transborda ${overflow}px na horizontal.`,
+  );
   await press(strava.getByRole('button', { name: 'Cancelar', exact: true }));
   await strava.waitFor({ state: 'detached' });
 

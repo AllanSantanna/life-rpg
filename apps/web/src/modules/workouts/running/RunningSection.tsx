@@ -223,7 +223,12 @@ export function RunningSection({
           title="Importar do Strava"
           onClose={() => setImporting(false)}
         >
-          <StravaImport onClose={() => setImporting(false)} />
+          <StravaImport
+            sessions={sessions}
+            today={today}
+            run={run}
+            onClose={() => setImporting(false)}
+          />
         </FormDialog>
       )}
     </section>

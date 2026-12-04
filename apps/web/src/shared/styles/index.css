@@ -4452,23 +4452,37 @@ input.custom-date-picker__validation {
   margin-bottom: 0;
   overflow-wrap: anywhere;
 }
-.data-backup__preview {
+/* Prévia de arquivo antes de gravar (backup e importação do Strava). */
+.data-backup__preview,
+.strava-import__summary {
   flex-basis: 100%;
   display: grid;
   gap: var(--space-2);
   margin: 0;
 }
-.data-backup__preview > div {
+.data-backup__preview > div,
+.strava-import__summary > div {
   display: grid;
   grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
   gap: var(--space-3);
 }
-.data-backup__preview dt {
+.data-backup__preview dt,
+.strava-import__summary dt {
   color: var(--color-muted);
 }
-.data-backup__preview dd {
+.data-backup__preview dd,
+.strava-import__summary dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+/* Abaixo de 480 px, a coluna de 160 px deixaria valores como datas partidos
+   no meio: rótulo e valor empilham. */
+@media (max-width: 479px) {
+  .data-backup__preview > div,
+  .strava-import__summary > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
 }
 /* Mesmas dimensões de controle dos tokens; sem isso .record-primary fica sem
    padding fora de .strength-workspace. */
@@ -4540,6 +4554,20 @@ input.custom-date-picker__validation {
 }
 .strava-import__file {
   margin-top: var(--space-4);
+}
+.strava-import__preview {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.strava-import__preview h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.strava-import > .record-error,
+.strava-import > .record-feedback,
+.strava-import > [role='status'] {
+  margin-top: var(--space-3);
 }
 /* Mapa cardiorrespiratório: cabeçalho, modos e legenda do mapa muscular
    (.muscle-v2-*); cores das faixas por `.muscle-tone-*`; somente tokens. */
