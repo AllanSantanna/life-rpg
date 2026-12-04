@@ -205,10 +205,10 @@ export function distanceBars(
 
 /** Marcas de distância dos recordes de ritmo (corridas desta distância ou mais). */
 export const RUN_RECORD_DISTANCES = [
-  { meters: 5000, label: '5 km' },
-  { meters: 10000, label: '10 km' },
-  { meters: 21097, label: '21,1 km (meia maratona)' },
-  { meters: 42195, label: '42,2 km (maratona)' },
+  { meters: 5000, label: '5 km', short: '5 km' },
+  { meters: 10000, label: '10 km', short: '10 km' },
+  { meters: 21097, label: '21,1 km (meia maratona)', short: 'Meia maratona' },
+  { meters: 42195, label: '42,2 km (maratona)', short: 'Maratona' },
 ] as const;
 /** Ritmo geral só conta a partir de 1 km, para trechos curtos não distorcerem. */
 export const RUN_PACE_MIN_METERS = 1000;
@@ -218,6 +218,11 @@ export interface RunRecord {
   label: string;
   /** Valor principal já formatado. */
   value: string;
+  /** Complemento do valor sem corrida de origem (maior semana, total). */
+  detail?: string;
+  /** Marcas por distância: distância mínima e nome curto da marca. */
+  targetMeters?: number;
+  short?: string;
   /** Corrida de origem; ausente nos totais e na maior semana. */
   session?: CardioSession;
   /** Explicação quando ainda não há corrida que se qualifique. */
@@ -296,7 +301,7 @@ export function runRecords(sessions: readonly CardioSession[]): RunRecord[] {
           value: '',
           missing: 'Conta a partir de 1 km.',
         },
-    ...RUN_RECORD_DISTANCES.map(({ meters, label }) => {
+    ...RUN_RECORD_DISTANCES.map(({ meters, label, short }) => {
       const record = best(
         runs.filter((item) => item.distanceMeters >= meters),
         pace,
@@ -307,11 +312,15 @@ export function runRecords(sessions: readonly CardioSession[]): RunRecord[] {
             label: `Melhor ritmo em ${label} ou mais`,
             value: formatPace(paceSecondsPerKm(record)),
             session: record,
+            targetMeters: meters,
+            short,
           }
         : {
             id: `pace-${meters}`,
             label: `Melhor ritmo em ${label} ou mais`,
             value: '',
+            targetMeters: meters,
+            short,
             missing: `Ainda sem corrida de ${label.split(' (')[0]} ou mais.`,
           };
     }),
@@ -319,13 +328,15 @@ export function runRecords(sessions: readonly CardioSession[]): RunRecord[] {
       ? {
           id: 'top-week',
           label: 'Maior semana',
-          value: `${formatDistance(topWeek[1])} · semana de ${displayDate(topWeek[0])}`,
+          value: formatDistance(topWeek[1]),
+          detail: `semana de ${displayDate(topWeek[0])}`,
         }
       : { id: 'top-week', label: 'Maior semana', value: '', missing: '' },
     {
       id: 'total',
       label: 'Total acumulado',
-      value: `${formatDistance(total)} em ${runs.length} ${runs.length === 1 ? 'corrida' : 'corridas'}`,
+      value: formatDistance(total),
+      detail: `em ${runs.length} ${runs.length === 1 ? 'corrida' : 'corridas'}`,
     },
   ];
   return records;

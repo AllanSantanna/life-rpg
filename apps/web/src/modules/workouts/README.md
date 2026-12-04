@@ -26,10 +26,14 @@ abrindo em Evolução:
   e **Ritmo por corrida** (`ProgressChart` com eixo ajustado aos valores e
   ritmo menor no alto). Distância e ritmo ficam em gráficos separados, sem
   dois eixos.
-- **Recordes:** todo o histórico: corrida mais longa, mais tempo correndo,
-  melhor ritmo (a partir de 1 km), melhor ritmo em 5 km, 10 km, meia e
-  maratona ou mais, maior semana e total. Sem parciais, o recorde de 5 km é o
-  melhor ritmo entre corridas de 5 km ou mais; em empate, vale a mais antiga.
+- **Recordes:** todo o histórico, em cartões. **Destaques:** corrida mais
+  longa, melhor ritmo (a partir de 1 km) e total acumulado. **Marcas por
+  distância:** melhor ritmo em 5 km, 10 km, meia e maratona ou mais; a marca
+  ainda não alcançada aparece bloqueada, com `ProgressBar` da maior corrida
+  até a distância. **Outras marcas:** mais tempo correndo e maior semana. O
+  selo “Recente” marca recordes dos últimos 14 dias. Sem parciais, o recorde
+  de 5 km é o melhor ritmo entre corridas de 5 km ou mais; em empate, vale a
+  mais antiga.
 - **Mapa (cardiorrespiratório):** ver [Mapa cardiorrespiratório](#mapa-cardiorrespiratório).
 - **Histórico:** só aparece quando a aba é escolhida; Editar e Excluir
   (`ActionMenu` e `ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até

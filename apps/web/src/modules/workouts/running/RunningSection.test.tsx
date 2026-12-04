@@ -278,29 +278,66 @@ describe('Treinos: seção de Corrida', () => {
           distanceMeters: 500,
           durationSeconds: 100,
         }),
+        // Mais de 14 dias antes de hoje: recorde sem o selo "Recente".
+        run('antiga', {
+          date: '2026-09-01',
+          distanceMeters: 8000,
+          durationSeconds: 5000,
+        }),
       ]),
     );
+    fireEvent.click(runTab());
     fireEvent.click(screen.getByRole('tab', { name: 'Recordes' }));
     const panel = screen.getByRole('tabpanel', { name: 'Recordes' });
-    const row = (label: string) =>
-      within(panel).getByText(label, { selector: 'strong' }).closest('li')!;
-    expect(row('Corrida mais longa')).toHaveTextContent(
-      '12 km · 12 km em 05/11/2026',
-    );
-    expect(row('Mais tempo correndo')).toHaveTextContent('1:06:00');
+    const card = (list: HTMLElement, text: string) =>
+      within(list)
+        .getAllByRole('listitem')
+        .find((item) => item.textContent?.includes(text))!;
+
+    const highlights = within(panel).getByRole('list', { name: 'Destaques' });
+    const longest = card(highlights, 'Corrida mais longa');
+    expect(longest).toHaveTextContent('12 km');
+    expect(longest).toHaveTextContent('12 km em 1:06:00 · 05/11/2026');
+    expect(longest).toHaveTextContent('Recente');
     // Trechos abaixo de 1 km não contam para o melhor ritmo.
-    expect(row('Melhor ritmo')).toHaveTextContent(
-      '5:00 /km · 5 km em 01/11/2026',
+    expect(card(highlights, 'Melhor ritmo')).toHaveTextContent(
+      '5:00 /km5 km em 25:00 · 01/11/2026',
     );
-    expect(row('Melhor ritmo em 10 km ou mais')).toHaveTextContent('5:30 /km');
+    const total = card(highlights, 'Total acumulado');
+    expect(total).toHaveTextContent('25,5 km');
+    expect(total).toHaveTextContent('em 4 corridas');
+    expect(total).not.toHaveTextContent('Recente');
+
+    const marks = within(
+      within(panel).getByRole('region', { name: 'Marcas por distância' }),
+    ).getByRole('list');
+    expect(within(marks).getAllByRole('listitem')).toHaveLength(4);
+    expect(card(marks, 'Melhor ritmo em 5 km ou mais')).toHaveTextContent(
+      '5:00 /km',
+    );
+    expect(card(marks, 'Melhor ritmo em 10 km ou mais')).toHaveTextContent(
+      '5:30 /km12 km em 1:06:00 · 05/11/2026',
+    );
+    const half = card(marks, 'Melhor ritmo em 21,1 km (meia maratona) ou mais');
+    expect(half).toHaveTextContent('A conquistar');
+    expect(half).toHaveTextContent(
+      'Ainda sem corrida de 21,1 km ou mais. Sua maior: 12 km.',
+    );
     expect(
-      row('Melhor ritmo em 21,1 km (meia maratona) ou mais'),
-    ).toHaveTextContent('Ainda sem corrida de 21,1 km ou mais.');
+      within(half).getByRole('progressbar', {
+        name: 'Progresso até Meia maratona: sua maior corrida tem 12 km de 21,1 km',
+      }),
+    ).toHaveAttribute('aria-valuenow', '12000');
+
+    const others = within(panel).getByRole('list', { name: 'Outras marcas' });
+    const time = card(others, 'Mais tempo correndo');
+    expect(time).toHaveTextContent('1:23:20');
+    expect(time).toHaveTextContent('8 km em 1:23:20 · 01/09/2026');
+    expect(time).not.toHaveTextContent('Recente');
     // 01/11/2026 é domingo: fica na semana anterior (semanas começam na segunda).
-    expect(row('Maior semana')).toHaveTextContent(
-      '12,5 km · semana de 02/11/2026',
+    expect(card(others, 'Maior semana')).toHaveTextContent(
+      '12,5 kmsemana de 02/11/2026',
     );
-    expect(row('Total acumulado')).toHaveTextContent('17,5 km em 3 corridas');
   });
 
   it('segue as abas com ícone da Musculação avançada, com teclado', () => {

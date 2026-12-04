@@ -112,7 +112,7 @@ export function RunningSection({
             <RunEvolution sessions={sessions} today={today} />
           </div>
         )}
-        {tab === 'records' && <RunRecords sessions={sessions} />}
+        {tab === 'records' && <RunRecords sessions={sessions} today={today} />}
         {tab === 'map' && <CardioMap sessions={sessions} today={today} />}
         {tab === 'history' && (
           <>
