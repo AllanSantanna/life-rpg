@@ -35,17 +35,17 @@ export async function auditRunning({ page, base, width, capture, check }) {
   });
 
   await press(tabs.getByRole('tab', { name: 'Recordes', exact: true }));
-  await section.locator('.run-record').first().waitFor();
+  await section.locator('.record-card').first().waitFor();
   await capture(page, 'corrida-recordes', width);
   // Fixture: meia maratona feita (21,1 km) e maratona ainda bloqueada.
-  const locked = await section.locator('.run-record[data-locked]').count();
+  const locked = await section.locator('.record-card[data-locked]').count();
   check(
     locked === 1,
     'corrida-recordes-bloqueados',
     width,
     `Marcas bloqueadas: ${locked} (esperada só a maratona).`,
   );
-  const badges = await section.locator('.run-record__badge').count();
+  const badges = await section.locator('.record-card__badge').count();
   check(
     badges > 0,
     'corrida-recordes-recentes',

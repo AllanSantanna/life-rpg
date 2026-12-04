@@ -1,12 +1,14 @@
 import { useId, useState } from 'react';
-import { Icon, type IconName } from '../../../shared/components/Icon';
+import type { IconName } from '../../../shared/components/Icon';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { plural } from '../../../shared/lib/plural';
-import { displayDate, shiftDate } from '../../records/dates';
+import { displayDate } from '../../records/dates';
 import { Empty } from '../../records/RecordUI';
 import { PeriodControl } from '../advanced/Controls';
 import { periodDays, type TrainingPeriod } from '../advanced/calculations';
 import { ProgressChart } from '../advanced/ProgressChart';
+import { RecordCard } from '../RecordCard';
+import { isRecentRecord, RECENT_RECORD_DAYS } from '../recentRecords';
 import {
   distanceBars,
   formatClock,
@@ -140,9 +142,6 @@ export function RunEvolution({
   );
 }
 
-/** Recorde batido nos últimos 14 dias recebe o selo "Recente". */
-export const RUN_RECENT_RECORD_DAYS = 14;
-
 const highlightIcons: Record<string, IconName> = {
   longest: 'mountain',
   fastest: 'bolt',
@@ -151,89 +150,77 @@ const highlightIcons: Record<string, IconName> = {
   'top-week': 'calendar',
 };
 
-function RecordCard({
+const sessionMeta = (session: CardioSession) =>
+  `${formatDistance(session.distanceMeters)} em ${formatClock(session.durationSeconds)} · ${displayDate(session.date)}`;
+
+function HighlightCard({
   record,
-  recent,
+  today,
   primary = false,
 }: {
   record: RunRecord;
-  recent: boolean;
+  today: string;
   primary?: boolean;
 }) {
   const { session } = record;
   return (
-    <li className="run-record" data-primary={primary || undefined}>
-      <div className="run-record__head">
-        <span className="run-record__label">
-          <Icon name={highlightIcons[record.id] ?? 'trophy'} size={16} />
-          {record.label}
-        </span>
-        {recent && <span className="run-record__badge">Recente</span>}
-      </div>
-      {record.value ? (
-        <>
-          <strong className="run-record__value">{record.value}</strong>
-          <p className="run-record__meta">
-            {session
-              ? `${formatDistance(session.distanceMeters)} em ${formatClock(session.durationSeconds)} · ${displayDate(session.date)}`
-              : record.detail}
-          </p>
-        </>
-      ) : (
-        <p className="run-record__meta">{record.missing || 'Sem registro.'}</p>
-      )}
-    </li>
+    <RecordCard
+      title={record.label}
+      icon={highlightIcons[record.id] ?? 'trophy'}
+      primary={primary}
+      recent={isRecentRecord(session?.date, today)}
+      value={record.value || undefined}
+      meta={
+        record.value
+          ? session
+            ? sessionMeta(session)
+            : record.detail
+          : record.missing || 'Sem registro.'
+      }
+    />
   );
 }
 
 /** Marca por distância: conquistada ou bloqueada com progresso até ela. */
 function MarkCard({
   record,
-  recent,
+  today,
   longestMeters,
 }: {
   record: RunRecord;
-  recent: boolean;
+  today: string;
   longestMeters: number;
 }) {
   const { session } = record;
   const target = record.targetMeters ?? 0;
   return (
-    <li className="run-record" data-locked={!session || undefined}>
-      <div className="run-record__head">
-        <span className="run-record__chip">
-          <Icon name={session ? 'target' : 'lock'} size={14} />
-          {record.short}
-        </span>
-        {recent && <span className="run-record__badge">Recente</span>}
-      </div>
-      {session ? (
+    <RecordCard
+      chip
+      title={record.short}
+      icon={session ? 'target' : 'lock'}
+      locked={!session}
+      recent={isRecentRecord(session?.date, today)}
+      value={
         <>
-          <strong className="run-record__value">
-            <span className="sr-only">{record.label}: </span>
-            {record.value}
-          </strong>
-          <p className="run-record__meta">
-            {formatDistance(session.distanceMeters)} em{' '}
-            {formatClock(session.durationSeconds)} · {displayDate(session.date)}
-          </p>
+          <span className="sr-only">{record.label}: </span>
+          {session ? record.value : 'A conquistar'}
         </>
-      ) : (
-        <>
-          <strong className="run-record__value">
-            <span className="sr-only">{record.label}: </span>A conquistar
-          </strong>
+      }
+      progress={
+        !session && (
           <ProgressBar
             label={`Progresso até ${record.short}: sua maior corrida tem ${formatDistance(longestMeters)} de ${formatDistance(target)}`}
             value={Math.min(longestMeters, target)}
             max={target}
           />
-          <p className="run-record__meta">
-            {record.missing} Sua maior: {formatDistance(longestMeters)}.
-          </p>
-        </>
-      )}
-    </li>
+        )
+      }
+      meta={
+        session
+          ? sessionMeta(session)
+          : `${record.missing} Sua maior: ${formatDistance(longestMeters)}.`
+      }
+    />
   );
 }
 
@@ -253,54 +240,47 @@ export function RunRecords({
     return <Empty>Seus recordes aparecem depois da primeira corrida.</Empty>;
   const records = runRecords(sessions);
   const find = (key: string) => records.find((item) => item.id === key)!;
-  const from = shiftDate(today, -(RUN_RECENT_RECORD_DAYS - 1));
-  const recent = (record: RunRecord) =>
-    !!record.session &&
-    record.session.date >= from &&
-    record.session.date <= today;
   const longestMeters = find('longest').session?.distanceMeters ?? 0;
   return (
-    <div className="run-records">
-      <ul className="run-records__grid" aria-label="Destaques">
+    <div className="record-cards">
+      <ul className="record-cards__grid" aria-label="Destaques">
         {['longest', 'fastest', 'total'].map((key) => (
-          <RecordCard
-            key={key}
-            primary
-            record={find(key)}
-            recent={recent(find(key))}
-          />
+          <HighlightCard key={key} primary record={find(key)} today={today} />
         ))}
       </ul>
-      <section className="run-records__section" aria-labelledby={`${id}-marks`}>
+      <section
+        className="record-cards__section"
+        aria-labelledby={`${id}-marks`}
+      >
         <div>
           <h4 id={`${id}-marks`}>Marcas por distância</h4>
           <p className="record-hint">
             Melhor ritmo entre as corridas desta distância ou mais.
           </p>
         </div>
-        <ul className="run-records__grid">
+        <ul className="record-cards__grid">
           {records
             .filter((record) => record.targetMeters)
             .map((record) => (
               <MarkCard
                 key={record.id}
                 record={record}
-                recent={recent(record)}
+                today={today}
                 longestMeters={longestMeters}
               />
             ))}
         </ul>
       </section>
-      <ul className="run-records__grid" aria-label="Outras marcas">
+      <ul className="record-cards__grid" aria-label="Outras marcas">
         {['longest-time', 'top-week'].map((key) => (
-          <RecordCard key={key} record={find(key)} recent={recent(find(key))} />
+          <HighlightCard key={key} record={find(key)} today={today} />
         ))}
       </ul>
       <p className="record-hint">
         Os recordes de ritmo por distância usam o tempo total de cada corrida
         (por exemplo, uma corrida de 7 km conta para “5 km ou mais”), porque o
         registro não guarda parciais. Em empate, vale a corrida mais antiga.
-        “Recente” marca recordes dos últimos {RUN_RECENT_RECORD_DAYS} dias.
+        “Recente” marca recordes dos últimos {RECENT_RECORD_DAYS} dias.
       </p>
     </div>
   );

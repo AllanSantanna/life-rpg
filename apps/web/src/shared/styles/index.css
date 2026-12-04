@@ -4615,21 +4615,21 @@ input.custom-date-picker__validation {
     width: min(240px, 80%);
   }
 }
-/* Recordes da Corrida: cartões em grade; destaques com brilho vermelho,
-   marcas por distância conquistadas ou bloqueadas (borda tracejada e
-   progresso até a distância). */
-.run-records,
-.run-records__section {
+/* Cartões de recorde (RecordCard) da Corrida e da Musculação, em grade:
+   destaques com brilho vermelho; marcas ainda não alcançadas com borda
+   tracejada e progresso até elas. */
+.record-cards,
+.record-cards__section {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
 }
-.run-records__section h4 {
+.record-cards__section h4 {
   margin: 0 0 var(--space-1);
   font-size: 16px;
   font-weight: 600;
 }
-.run-records__grid {
+.record-cards__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: var(--space-3);
@@ -4637,7 +4637,7 @@ input.custom-date-picker__validation {
   padding: 0;
   list-style: none;
 }
-.run-record {
+.record-card {
   display: grid;
   align-content: start;
   gap: var(--space-2);
@@ -4651,7 +4651,7 @@ input.custom-date-picker__validation {
     var(--color-background)
   );
 }
-.run-record[data-primary='true'] {
+.record-card[data-primary='true'] {
   border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
   background:
     radial-gradient(
@@ -4661,11 +4661,11 @@ input.custom-date-picker__validation {
     ),
     color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
 }
-.run-record[data-locked='true'] {
+.record-card[data-locked='true'] {
   border-style: dashed;
   background: var(--color-background);
 }
-.run-record__head {
+.record-card__head {
   display: flex;
   flex-wrap: wrap;
   min-height: 26px;
@@ -4673,19 +4673,19 @@ input.custom-date-picker__validation {
   justify-content: space-between;
   gap: var(--space-2);
 }
-.run-record__label {
+.record-card__label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   color: var(--color-muted);
   font-size: 12px;
 }
-.run-record__label svg,
-.run-record__chip svg {
+.record-card__label svg,
+.record-card__chip svg {
   flex: 0 0 auto;
   color: var(--color-focus);
 }
-.run-record__chip {
+.record-card__chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -4696,14 +4696,14 @@ input.custom-date-picker__validation {
   font-size: 12px;
   font-weight: 600;
 }
-.run-record[data-locked='true'] .run-record__chip {
+.record-card[data-locked='true'] .record-card__chip {
   border-color: color-mix(in srgb, var(--color-foreground) 14%, transparent);
   color: var(--color-muted);
 }
-.run-record[data-locked='true'] .run-record__chip svg {
+.record-card[data-locked='true'] .record-card__chip svg {
   color: var(--color-muted);
 }
-.run-record__badge {
+.record-card__badge {
   padding: 2px var(--space-2);
   border: 1px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
   border-radius: 999px;
@@ -4712,22 +4712,22 @@ input.custom-date-picker__validation {
   font-size: 11px;
   font-weight: 600;
 }
-.run-record__value {
+.record-card__value {
   font-size: 26px;
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.run-record[data-primary='true'] .run-record__value {
+.record-card[data-primary='true'] .record-card__value {
   font-size: 32px;
 }
-.run-record[data-locked='true'] .run-record__value {
+.record-card[data-locked='true'] .record-card__value {
   color: var(--color-muted);
   font-size: 18px;
   font-weight: 600;
 }
-.run-record__meta {
+.record-card__meta {
   margin: 0;
   color: var(--color-muted);
   font-size: 12px;
