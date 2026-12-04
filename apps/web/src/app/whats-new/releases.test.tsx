@@ -1,11 +1,15 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Icon } from '../../shared/components/Icon';
+import rootPackage from '../../../../../package.json';
+import webPackage from '../../../package.json';
 import {
+  compareVersions,
   latestRelease,
   RELEASE_ID_PATTERN,
   releaseLabel,
   releases,
+  SEMVER_PATTERN,
   type Release,
 } from './releases';
 
@@ -23,6 +27,31 @@ describe('catálogo de Novidades da versão', () => {
     }
     expect([...ids].sort()).toEqual(ids);
     expect(latestRelease()?.id).toBe(ids[ids.length - 1]);
+  });
+
+  it('numera as publicações em SemVer, em ordem estritamente crescente', () => {
+    const versions = releases.map((release) => release.version);
+    for (const version of versions) expect(version).toMatch(SEMVER_PATTERN);
+    for (let index = 1; index < versions.length; index++)
+      expect(
+        compareVersions(versions[index]!, versions[index - 1]!),
+      ).toBeGreaterThan(0);
+    expect(versions.slice(0, 3)).toEqual(['1.0.0', '1.1.0', '1.2.0']);
+  });
+
+  it('mantém o package.json em SemVer, nunca atrás da última entrada', () => {
+    // Publicações só técnicas (PATCH sem novidades) sobem a versão sem entrada.
+    expect(rootPackage.version).toMatch(SEMVER_PATTERN);
+    expect(webPackage.version).toBe(rootPackage.version);
+    expect(
+      compareVersions(rootPackage.version, latestRelease()!.version),
+    ).toBeGreaterThanOrEqual(0);
+  });
+
+  it('compara versões numericamente, não como texto', () => {
+    expect(compareVersions('1.10.0', '1.9.3')).toBeGreaterThan(0);
+    expect(compareVersions('2.0.0', '10.0.0')).toBeLessThan(0);
+    expect(compareVersions('1.2.1', '1.2.1')).toBe(0);
   });
 
   it('não repete novidades: cada item tem id único em todo o catálogo', () => {
@@ -92,6 +121,7 @@ describe('catálogo de Novidades da versão', () => {
   it('aceita versões futuras acrescentadas ao final', () => {
     const next: Release = {
       id: '2027-01-15',
+      version: '1.3.0',
       groups: [
         {
           title: 'Treinos',
@@ -108,7 +138,7 @@ describe('catálogo de Novidades da versão', () => {
     };
     expect(latestRelease([...releases, next])).toBe(next);
     expect(latestRelease([])).toBeUndefined();
-    expect(releaseLabel(next)).toBe('Atualização de janeiro de 2027');
-    expect(releaseLabel(releases[0]!)).toBe('Atualização de novembro de 2026');
+    expect(releaseLabel(next)).toBe('Versão 1.3.0 · janeiro de 2027');
+    expect(releaseLabel(releases[0]!)).toBe('Versão 1.0.0 · novembro de 2026');
   });
 });

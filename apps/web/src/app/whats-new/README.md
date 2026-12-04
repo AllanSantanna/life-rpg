@@ -23,8 +23,10 @@ comparar versões e a verificação automática estão em
 
 1. Acrescente uma entrada **ao final** de `releases` em `releases.ts`.
 2. Use como `id` a data em que a entrada foi preparada, no formato `AAAA-MM-DD`
-   (maior que a anterior). O rótulo visível (“Atualização de novembro de
-   2026”) é derivado dele; nunca use hash de commit ou nome de branch.
+   (maior que a anterior), e como `version` a versão SemVer da publicação,
+   a mesma do `package.json`. O `id` continua sendo a chave que registra as
+   novidades já vistas; nunca use hash de commit ou nome de branch. O rótulo
+   visível (“Versão 1.2.0 · dezembro de 2026”) é derivado dos dois.
 3. Agrupe as novidades (`groups`) e escreva para usuários: título curto,
    descrição de até 140 caracteres e um ícone existente (`IconName`). Cada item
    tem `id` único em todo o catálogo, o que impede anunciar algo duas vezes.
