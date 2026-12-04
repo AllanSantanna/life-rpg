@@ -4521,6 +4521,16 @@ input.custom-date-picker__validation {
 }
 /* Mapa cardiorrespiratório: cabeçalho, modos e legenda do mapa muscular
    (.muscle-v2-*); cores das faixas por `.muscle-tone-*`; somente tokens. */
+/* “Recuperação aeróbica” é mais longo que os modos do Mapa muscular: os
+   botões podem encolher e quebrar a linha em vez de alargar a página. */
+.cardio-map .muscle-v2-modes,
+.cardio-map .muscle-v2-modes button {
+  min-width: 0;
+}
+.cardio-map .muscle-v2-modes button {
+  text-align: center;
+  line-height: 1.2;
+}
 .cardio-map__body {
   display: grid;
   grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
