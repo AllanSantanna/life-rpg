@@ -356,6 +356,10 @@ describe('Treinos: seção de Corrida', () => {
       'Mapa cardiorrespiratório',
       'Histórico (1)',
     ]);
+    // Quatro abas: uma linha só também no celular.
+    expect(tabs.style.getPropertyValue('--strength-tab-narrow-columns')).toBe(
+      '4',
+    );
     const evolution = within(tabs).getByRole('tab', { name: 'Evolução' });
     expect(evolution).toHaveAttribute('tabindex', '0');
     fireEvent.keyDown(evolution, { key: 'ArrowRight' });

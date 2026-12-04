@@ -12,6 +12,7 @@ import { SessionPanel } from './SessionPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { StatisticsPanels } from './StatisticsPanels';
 import { MyProgress } from './MyProgress';
+import { StrengthRecords } from './StrengthRecords';
 import type { AdvancedCommandHandler, AdvancedWorkoutState } from './types';
 import { WorkoutTabs, type WorkoutTab } from '../WorkoutTabs';
 const tabs = [
@@ -23,13 +24,14 @@ const tabs = [
     icon: 'play',
   },
   { id: 'history', label: 'Histórico', short: 'Histórico', icon: 'history' },
-  // Evolução, Recordes e Volume reunidos numa única aba.
+  // Evolução e Volume do período; Recordes (todo o histórico) logo depois.
   {
     id: 'progress',
     label: 'Meu Progresso',
     short: 'Progresso',
     icon: 'chart',
   },
+  { id: 'records', label: 'Recordes', short: 'Recordes', icon: 'trophy' },
   {
     id: 'muscles',
     label: 'Mapa muscular',
@@ -141,6 +143,9 @@ export function AdvancedWorkouts({
               <HistoryPanel state={state} onCommand={onCommand} onOpen={open} />
             )}
             {tab === 'progress' && <MyProgress state={state} today={today} />}
+            {tab === 'records' && (
+              <StrengthRecords state={state} today={today} />
+            )}
             {tab === 'muscles' && (
               <StatisticsPanels state={state} today={today} />
             )}

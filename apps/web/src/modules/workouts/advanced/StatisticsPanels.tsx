@@ -3,8 +3,8 @@ import type { TrainingPeriod } from './calculations';
 import { MuscleMap } from './MuscleMap';
 import type { AdvancedWorkoutState } from './types';
 /**
- * Aba Mapa muscular. Evolução, Recordes e Volume ficam em `MyProgress`
- * (Meu Progresso), com os mesmos cálculos.
+ * Aba Mapa muscular. Evolução e Volume ficam em `MyProgress` (Meu
+ * Progresso) e os Recordes em `StrengthRecords`, com os mesmos cálculos.
  */
 export function StatisticsPanels({
   state,

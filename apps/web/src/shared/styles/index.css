@@ -5234,7 +5234,8 @@ input.custom-date-picker__validation {
 }
 .strength-tabs {
   display: grid;
-  /* Quantidade de abas definida por WorkoutTabs (5 na Musculação). */
+  /* Quantidade de abas definida por WorkoutTabs (6 na Musculação, 4 na
+     Corrida). */
   grid-template-columns: repeat(var(--strength-tab-count, 5), minmax(0, 1fr));
   gap: 8px;
   overflow: visible;
@@ -5906,8 +5907,13 @@ input.custom-date-picker__validation {
     padding: 14px;
     border-radius: 13px;
   }
+  /* Seis abas ou mais viram duas linhas iguais (3 × 2): cada aba mantém
+     largura para o rótulo. Com menos abas, uma linha só. */
   .strength-tabs {
-    grid-template-columns: repeat(var(--strength-tab-count, 5), minmax(0, 1fr));
+    grid-template-columns: repeat(
+      var(--strength-tab-narrow-columns, var(--strength-tab-count, 5)),
+      minmax(0, 1fr)
+    );
     gap: 6px;
   }
   .strength-tabs button {

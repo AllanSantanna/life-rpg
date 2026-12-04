@@ -20,7 +20,6 @@ import { PeriodControl } from './Controls';
 import { ProgressChart } from './ProgressChart';
 import {
   compareProgress,
-  exerciseRecords,
   loadPoints,
   REP_RANGE_TOLERANCE,
   trainedExercises,
@@ -36,9 +35,10 @@ const reps = (n: number) => plural(n, 'repetição', 'repetições');
 const signed = (n: number) => (n > 0 ? `+${number(n)}` : `−${number(-n)}`);
 
 /**
- * Meu Progresso: Evolução, Recordes e Volume de treino numa única aba. Mostra
- * primeiro a informação principal; explicações ficam nos “?” (ContextHelp) e
- * indicadores avançados, em áreas recolhidas. Somente leitura das sessões.
+ * Meu Progresso: Evolução e Volume de treino do período escolhido (os
+ * Recordes, de todo o histórico, têm aba própria). Mostra primeiro a
+ * informação principal; explicações ficam nos “?” (ContextHelp) e indicadores
+ * avançados, em áreas recolhidas. Somente leitura das sessões.
  */
 export function MyProgress({
   state,
@@ -58,7 +58,6 @@ export function MyProgress({
         </p>
       </div>
       <EvolutionSection state={state} today={today} period={period} />
-      <RecordsSection state={state} today={today} />
       <VolumeSection state={state} today={today} period={period} />
     </div>
   );
@@ -315,106 +314,6 @@ function OtherIndicators({
         label={labels[metric]}
         unit={metric === 'volume' ? 'kg·rep' : metric === 'rir' ? 'RIR' : 'rep'}
       />
-    </Disclosure>
-  );
-}
-
-function RecordsSection({
-  state,
-  today,
-}: {
-  state: AdvancedWorkoutState;
-  today: string;
-}) {
-  const records = exerciseRecords(state.sessions, today);
-  // Recolhível (componente oficial), fechado por padrão: com muitos
-  // exercícios a lista ocuparia a tela inteira.
-  return (
-    <Disclosure
-      title="Recordes"
-      label="Recordes"
-      level={3}
-      count={records.length}
-      hint={{ open: 'Ocultar', closed: 'Mostrar' }}
-      className="progress-section progress-records-section"
-      help={
-        <ContextHelp title="Recordes">
-          <p>
-            Os recordes mostram suas melhores marcas registradas em cada
-            exercício. A maior carga corresponde ao maior peso utilizado,
-            enquanto outras métricas podem considerar também as repetições.
-          </p>
-          <p>
-            São séries reais (nada é estimado), do histórico completo, apenas
-            séries válidas de sessões concluídas. No empate, vale a data mais
-            antiga. Correções e exclusões recalculam os recordes, que não dão
-            XP.
-          </p>
-        </ContextHelp>
-      }
-    >
-      <p className="record-hint">Todo o histórico · maior carga registrada.</p>
-      {records.length ? (
-        <ul className="progress-records">
-          {records.map((r) => (
-            <li className="progress-record" key={r.exercise.id}>
-              <div className="progress-record__main">
-                <h4>{r.exercise.name}</h4>
-                <p>
-                  <small>{r.unloaded ? 'Sem carga' : 'Maior carga'}</small>
-                  <strong>
-                    {r.unloaded
-                      ? reps(r.load.reps)
-                      : `${number(r.load.weight)} kg`}
-                  </strong>
-                </p>
-              </div>
-              <p className="progress-record__meta">
-                {!r.unloaded && <span>{reps(r.load.reps)}</span>}
-                <time dateTime={r.load.date}>{displayDate(r.load.date)}</time>
-                {r.load.planName && <span>{r.load.planName}</span>}
-              </p>
-              <details className="progress-record__details">
-                <summary>Outras marcas</summary>
-                <dl>
-                  <div>
-                    <dt>Maior volume em uma série</dt>
-                    <dd>
-                      {r.records.setVolume
-                        ? `${number(r.records.setVolume.volume)} kg·rep · ${displayDate(r.records.setVolume.date)}`
-                        : '—'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Melhor sessão (volume)</dt>
-                    <dd>
-                      {r.records.bestSession
-                        ? `${number(r.records.bestSession.volume)} kg·rep · ${displayDate(r.records.bestSession.date)}`
-                        : '—'}
-                    </dd>
-                  </div>
-                </dl>
-                <h5>Mais repetições por carga</h5>
-                <ul>
-                  {r.records.byLoad.map((b) => (
-                    <li key={b.weight}>
-                      <span>
-                        {number(b.weight)} kg · <strong>{reps(b.reps)}</strong>
-                      </span>
-                      <time dateTime={b.date}>{displayDate(b.date)}</time>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="record-empty">
-          Seus recordes aparecerão após a primeira série válida em uma sessão
-          concluída.
-        </p>
-      )}
     </Disclosure>
   );
 }

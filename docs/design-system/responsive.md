@@ -18,8 +18,8 @@ O body tem largura mínima de 320 px. O conteúdo usa `min-width: 0`, grades
 | Colunas de registros abaixo de 768 px | Uma coluna                                                                                                  |
 | Campos de registro abaixo de 480 px   | Uma coluna                                                                                                  |
 | Seletor compacto de Quests até 640 px | Ocupa a linha inteira                                                                                       |
-| Treino avançado até 600 px            | Padding de 14 px; cinco abas em colunas, altura mínima de 65 px                                             |
-| Treino avançado em telas maiores      | Cinco abas em colunas iguais                                                                                |
+| Treino avançado até 600 px            | Padding de 14 px; seis abas em 3 × 2 (quatro da Corrida numa linha), altura mínima de 65 px                 |
+| Treino avançado em telas maiores      | Abas em uma linha, em colunas iguais                                                                        |
 | Gráfico de evolução de carga          | Rolagem local, SVG com largura mínima de 520 px                                                             |
 | Radar com menos de 400 px de largura  | Container query `radar`: rótulos e escala maiores no viewBox                                                |
 | Visão geral de Estatísticas           | Radar original em largura total e paisagem abaixo, em todas as larguras                                     |
@@ -57,10 +57,12 @@ depende de WebGL disponível; sua ausência é registrada no log.
 
 Abaixo de 768 px o contexto habilita `hasTouch`, e as interações marcadas como
 toque usam `tap()`; nas demais larguras, mouse e teclado. O Mapa muscular cobre
-seleção por toque/teclado, modos e preservação do storage. A Corrida cobre a aba
-inicial (Musculação no empate de datas), Evolução, Recordes (selo “Recente” e
-maratona bloqueada), os dois modos do Mapa cardiorrespiratório, Histórico e a
-janela de registro, sem alterar o storage. O `CustomTimePicker` é
+seleção por toque/teclado, modos e preservação do storage. A aba Recordes da
+Musculação confere os cartões e as abas em 3 × 2 até 600 px, sem rótulo
+cortado. A Corrida cobre a aba inicial (Musculação no empate de datas),
+Evolução, Recordes (selo “Recente” e maratona bloqueada), os dois modos do
+Mapa cardiorrespiratório, Histórico e a janela de registro, sem alterar o
+storage. O `CustomTimePicker` é
 auditado na correção e na criação de sessões: posição dentro do viewport, camada
 superior (acima da navegação inferior), foco inicial na hora selecionada, toque,
 Escape, digitação manual e gravação na mesma sessão. Capturas de página inteira

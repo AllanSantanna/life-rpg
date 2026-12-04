@@ -56,7 +56,14 @@ export function WorkoutTabs<T extends string>({
         role="tablist"
         aria-label={label}
         className="strength-tabs"
-        style={{ '--strength-tab-count': tabs.length } as CSSProperties}
+        style={
+          {
+            '--strength-tab-count': tabs.length,
+            // Até 600 px, seis abas ou mais ficam em duas linhas iguais.
+            '--strength-tab-narrow-columns':
+              tabs.length >= 6 ? Math.ceil(tabs.length / 2) : tabs.length,
+          } as CSSProperties
+        }
       >
         {tabs.map((t, index) => (
           <button

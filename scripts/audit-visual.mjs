@@ -9,7 +9,7 @@ import { auditStatistics } from './audit-statistics.mjs';
 import { auditMuscleMap } from './audit-muscle-map.mjs';
 import { auditTimePicker } from './audit-time-picker.mjs';
 import { auditSettings } from './audit-settings.mjs';
-import { auditProgress } from './audit-progress.mjs';
+import { auditProgress, auditStrengthRecords } from './audit-progress.mjs';
 import { auditRunning } from './audit-running.mjs';
 
 // Opcional: Playwright pertence ao ambiente de auditoria, não ao bundle do app.
@@ -775,12 +775,15 @@ try {
       for (const [name, label] of Object.entries({
         historico: 'Histórico',
         progresso: 'Meu Progresso',
+        recordes: 'Recordes',
         muscular: 'Mapa muscular',
       })) {
         await page.getByRole('tab', { name: label, exact: true }).click();
         await capture(page, `treinos-${name}`, width);
         if (name === 'progresso')
           await auditProgress({ page, width, capture, check });
+        if (name === 'recordes')
+          await auditStrengthRecords({ page, width, check });
         if (name === 'muscular')
           await auditMuscleMap({ page, width, capture, check });
       }

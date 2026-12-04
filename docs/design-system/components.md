@@ -203,6 +203,7 @@ largura, teclado, toque e contraste no celular.
 | Barra com valor acessível | [ProgressBar](../../apps/web/src/shared/components/ProgressBar.tsx)                                                                                                                |
 | Navegação principal       | [Navigation](../../apps/web/src/app/Navigation.tsx), botões com `aria-current`                                                                                                     |
 | Abas de treino            | [WorkoutTabs](../../apps/web/src/modules/workouts/WorkoutTabs.tsx): abas com ícone da Musculação avançada e da Corrida, `tablist/tab/tabpanel` e teclado                           |
+| Cartões de recorde        | [RecordCard](../../apps/web/src/modules/workouts/RecordCard.tsx): Recordes da Corrida e da Musculação; `primary`, `locked` e selo “Recente”                                        |
 | Listas e resumos          | `.record-list` e `Summary` com `dl/dt/dd`                                                                                                                                          |
 | Linhas de séries          | `SessionPanel`, grade CSS com grupos rotulados e cabeçalho visual; não é tabela HTML genérica                                                                                      |
 | Gráfico financeiro        | [FinancialChart](../../apps/web/src/modules/finances/FinancialChart.tsx), modelo separado em `chartModel.ts`                                                                       |

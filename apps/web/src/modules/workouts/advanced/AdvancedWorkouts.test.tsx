@@ -45,10 +45,9 @@ const toggle = () =>
   fireEvent.click(screen.getByRole('switch', { name: 'Modo Avançado' }));
 const tab = (name: string) =>
   fireEvent.click(screen.getByRole('tab', { name }));
-/** Recordes ficam recolhidos por padrão em Meu Progresso. */
+/** Aba Recordes da Musculação, em cartões. */
 function openRecords() {
-  const toggle = screen.getByRole('button', { name: 'Recordes' });
-  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole('tab', { name: 'Recordes' }));
   return within(screen.getByRole('region', { name: 'Recordes' }));
 }
 const button = (name: string) =>
@@ -121,7 +120,6 @@ describe('musculação opcional na aplicação real', () => {
       false,
     );
     expect(saved().records.workouts).toHaveLength(1);
-    tab('Meu Progresso');
     expect(
       openRecords().getByText(
         /Seus recordes aparecerão após a primeira série válida/,
@@ -158,7 +156,13 @@ describe('musculação opcional na aplicação real', () => {
       within(screen.getByRole('tablist', { name: 'Musculação' })).getAllByRole(
         'tab',
       ),
-    ).toHaveLength(5);
+    ).toHaveLength(6);
+    // Até 600 px, as seis abas ficam em duas linhas de três.
+    expect(
+      screen
+        .getByRole('tablist', { name: 'Musculação' })
+        .style.getPropertyValue('--strength-tab-narrow-columns'),
+    ).toBe('3');
     expect(
       screen.getByRole('form', { name: 'Treinou hoje?' }),
     ).toBeInTheDocument();
@@ -383,15 +387,15 @@ describe('musculação opcional na aplicação real', () => {
     const records = () => openRecords();
     const volume = () =>
       within(screen.getByRole('region', { name: 'Volume de treino' }));
-    tab('Meu Progresso');
-    expect(records().getByText('30 kg')).toBeInTheDocument();
+    // Destaque “Maior carga” e cartão do exercício.
+    expect(records().getAllByText('30 kg')).toHaveLength(2);
     tab('Histórico');
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Corrigir sessão' })[0]!,
     );
     change('Carga (kg) · exercício 1, série 2', '20');
+    expect(records().getAllByText('20 kg')).toHaveLength(2);
     tab('Meu Progresso');
-    expect(records().getByText('20 kg')).toBeInTheDocument();
     // Carga movimentada = volume válido de antes (aquecimento fora).
     expect(volume().getByText('200 kg')).toBeInTheDocument();
     expect(volume().getByText('1')).toBeInTheDocument();
@@ -425,8 +429,7 @@ describe('musculação opcional na aplicação real', () => {
       screen.getAllByRole('button', { name: 'Excluir sessão' })[0]!,
     );
     button('Confirmar exclusão');
-    tab('Meu Progresso');
-    expect(records().getByText('10 kg')).toBeInTheDocument();
+    expect(records().getAllByText('10 kg')).toHaveLength(2);
     expect(saved().records.workouts).toEqual(state.records.workouts);
   });
 
