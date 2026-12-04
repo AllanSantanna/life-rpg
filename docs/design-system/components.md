@@ -41,6 +41,7 @@ aparência. Esta tabela é obrigatória para qualquer formulário novo; o ESLint
 | Ano                                        | `CustomDatePicker mode="year"`                                                        | `input type="number"`, select de anos      |
 | Horário (hora do dia)                      | `CustomTimePicker` (modo `time`)                                                      | `input type="time"`, dois campos numéricos |
 | Duração ou tempo decorrido                 | `CustomTimePicker mode="duration"`; `maxHours` acima de 23 h (até 99)                 | `input type="number"` em minutos ou horas  |
+| Duração com segundos (tempo de corrida)    | `CustomTimePicker mode="duration" withSeconds` (valor `HH:mm:ss`; digitação `mm:ss`)  | Campos separados de minutos e segundos     |
 | Posição numa mídia (“Parei em 3 h 5 min”)  | `CustomTimePicker mode="duration"` (o app calcula a diferença)                        | Pedir que a pessoa calcule o tempo         |
 | Quantidade inteira (páginas, séries, dias) | `NumberStepper` (“−” campo “+”, teclado numérico, `min`/`max`)                        | `input type="number"` (setas nativas)      |
 | Quantidade decimal (carga, horas de sono)  | Texto com `inputMode="decimal"` (aceita vírgula)                                      | `input type="number"`                      |
@@ -49,8 +50,8 @@ aparência. Esta tabela é obrigatória para qualquer formulário novo; o ESLint
 | Texto longo                                | `textarea` com a classe do módulo (ex.: `.knowledge-notes`)                           | `input` para anotações                     |
 
 Se nenhum controle atender, **evolua o componente oficial** (novo `mode`,
-nova prop) e documente aqui, como foi feito com `mode="year"` e
-`mode="duration"`. Não crie um campo paralelo nem desative a regra para o
+nova prop) e documente aqui, como foi feito com `mode="year"`,
+`mode="duration"` e `withSeconds`. Não crie um campo paralelo nem desative a regra para o
 módulo. As horas de sono continuam decimais (`7,5`) por serem uma quantidade
 de horas, não um horário nem uma duração escolhida em colunas.
 

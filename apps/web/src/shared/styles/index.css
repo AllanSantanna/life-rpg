@@ -4198,6 +4198,9 @@ input.custom-date-picker__validation {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+.custom-time-picker__columns[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .custom-time-picker__column > span {
   display: block;
   margin-bottom: 4px;

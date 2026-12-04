@@ -90,3 +90,74 @@ export function formatDuration(value: string): string {
   if (!h) return `${m} min`;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+
+/** Segundos oferecidos na coluna do seletor de duração com segundos. */
+export const seconds = minutes;
+/** Duração com segundos "HH:mm:ss", horas de 00 até `maxHours` (no máximo 99). */
+export function isDurationSecondsValue(
+  value: unknown,
+  maxHours = DURATION_MAX_HOURS,
+): value is string {
+  return (
+    typeof value === 'string' &&
+    /^\d{2}:[0-5]\d:[0-5]\d$/.test(value) &&
+    Number(value.slice(0, 2)) <= maxHours
+  );
+}
+/** Máscara da duração com segundos: só dígitos e ":", no máximo "HH:mm:ss". */
+export function maskDurationSecondsText(text: string) {
+  return text.replace(/[^\d:]/g, '').slice(0, 8);
+}
+/**
+ * Interpreta a duração digitada com segundos. Duas partes são minutos e
+ * segundos, como no relógio de corrida ("28:30" = 28 min 30 s); três partes
+ * incluem as horas ("1:05:12"). Só dígitos: os dois últimos são segundos
+ * ("2830" = 28:30, "10512" = 1:05:12). `null` se inválida.
+ */
+export function parseDurationSecondsText(
+  text: string,
+  maxHours = DURATION_MAX_HOURS,
+): string | null {
+  const trimmed = text.trim();
+  let parts: string[] | null = null;
+  if (/^\d{1,2}(:\d{2}){1,2}$/.test(trimmed)) parts = trimmed.split(':');
+  else if (/^\d{3,6}$/.test(trimmed)) {
+    const digits = trimmed.padStart(6, '0');
+    parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 6)];
+  }
+  if (!parts) return null;
+  const [h, m, s] = parts.length === 3 ? parts : ['0', ...parts];
+  const value = `${h!.padStart(2, '0')}:${m!.padStart(2, '0')}:${s!}`;
+  return isDurationSecondsValue(value, maxHours) ? value : null;
+}
+/** Duração "HH:mm:ss" em segundos (00:28:30 → 1710); `null` se inválida. */
+export function durationSeconds(value: string): number | null {
+  if (!isDurationSecondsValue(value, 99)) return null;
+  return (
+    Number(value.slice(0, 2)) * 3600 +
+    Number(value.slice(3, 5)) * 60 +
+    Number(value.slice(6, 8))
+  );
+}
+/** Segundos como duração "HH:mm:ss", limitados a `maxHours` h 59 min 59 s. */
+export function secondsToDuration(
+  total: number,
+  maxHours = DURATION_MAX_HOURS,
+): string {
+  const clamped = Math.max(
+    0,
+    Math.min(maxHours * 3600 + 3599, Math.round(total)),
+  );
+  const pad = (unit: number) => String(unit).padStart(2, '0');
+  return `${pad(Math.floor(clamped / 3600))}:${pad(Math.floor(clamped / 60) % 60)}:${pad(clamped % 60)}`;
+}
+/** Duração "HH:mm:ss" por extenso curto: "45 s", "28 min 30 s", "1 h 5 min". */
+export function formatDurationSeconds(value: string): string {
+  const total = durationSeconds(value);
+  if (total === null) return '';
+  const h = Math.floor(total / 3600),
+    m = Math.floor(total / 60) % 60,
+    s = total % 60;
+  const parts = [h && `${h} h`, m && `${m} min`, s && `${s} s`].filter(Boolean);
+  return parts.length ? parts.join(' ') : '0 s';
+}
