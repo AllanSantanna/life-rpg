@@ -340,6 +340,50 @@ describe('Treinos: seção de Corrida', () => {
     );
   });
 
+  it('Importar do Strava abre uma janela com o passo a passo no “?”, sem gravar', () => {
+    open(withRuns([run('a')]));
+    fireEvent.click(runTab());
+    const before = localStorage.getItem(PLAYER_STORAGE_KEY);
+    fireEvent.click(screen.getByRole('button', { name: 'Importar do Strava' }));
+    const dialog = screen.getByRole('dialog', { name: 'Importar do Strava' });
+    expect(
+      within(dialog).getByRole('heading', { name: 'Importar do Strava' }),
+    ).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('O arquivo é lido só neste navegador.');
+    fireEvent.click(
+      within(dialog).getByRole('button', {
+        name: 'Passo a passo para exportar do Strava',
+      }),
+    );
+    const help = screen.getByRole('dialog', {
+      name: 'Como exportar do Strava',
+    });
+    // A ajuda abre dentro da janela, não atrás dela.
+    expect(dialog).toContainElement(help);
+    const steps = within(help).getAllByRole('listitem');
+    expect(steps).toHaveLength(5);
+    expect(steps[0]).toHaveTextContent('Configurações › Minha conta');
+    expect(steps[1]).toHaveTextContent('(não exclua a conta)');
+    expect(steps[3]).toHaveTextContent('activities.csv');
+    expect(help).toHaveTextContent('Só corridas de rua são importadas.');
+    fireEvent.click(within(help).getByRole('button', { name: 'Fechar ajuda' }));
+
+    const file = new File(['Activity ID\n'], 'activities.csv', {
+      type: 'text/csv',
+    });
+    const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
+    expect(input).toHaveAttribute('accept', '.csv,text/csv');
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(within(dialog).getByRole('status')).toHaveTextContent(
+      'Arquivo escolhido: activities.csv. A leitura das corridas ainda está em desenvolvimento; nada foi gravado.',
+    );
+    expect(localStorage.getItem(PLAYER_STORAGE_KEY)).toBe(before);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    expect(
+      screen.queryByRole('dialog', { name: 'Importar do Strava' }),
+    ).toBeNull();
+  });
+
   it('segue as abas com ícone da Musculação avançada, com teclado', () => {
     open(withRuns([run('a')]));
     fireEvent.click(runTab());

@@ -14,7 +14,9 @@ abaixo das abas e valem para todas. A aba inicial é a modalidade registrada
 mais recentemente (`initialModality`); sem corridas, abre em Musculação.
 
 **Corrida:** mesmo espaço visual da Musculação avançada (`.strength-workspace`):
-“Registrar corrida” no topo, numa janela (`FormDialog`), e quatro abas com
+“Registrar corrida” no topo, numa janela (`FormDialog`), ao lado de
+“Importar do Strava” (secundário, ver [Importar do Strava](#importar-do-strava)),
+e quatro abas com
 ícone ([WorkoutTabs](WorkoutTabs.tsx), compartilhado com a Musculação),
 abrindo em Evolução:
 
@@ -46,6 +48,19 @@ abrindo em Evolução:
   digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
   `records.cardioSessions` (armazenamento v11, ver
   [persistência](../../shared/storage/README.md)).
+
+## Importar do Strava
+
+**Em desenvolvimento.** Botão secundário (`.filter-button`, com a largura do
+`ActionButton`) ao lado de “Registrar corrida”; no celular, a ação principal
+fica em cima. Abre uma janela ([StravaImport](running/StravaImport.tsx)) com o
+passo a passo para exportar o arquivo da conta no “?” (`ContextHelp`, montado
+dentro da janela) e a escolha do `activities.csv`. Sem API do Strava: o arquivo
+é lido só no navegador e serão importadas apenas corridas de rua (esteira,
+trilha, musculação e outras atividades ficam de fora); rotas, localização e
+frequência cardíaca não são guardadas. Por enquanto, escolher o arquivo não
+grava nada: a leitura aguarda a conferência das colunas de um arquivo real,
+a escolha entre tempo em movimento ou total e a forma de evitar duplicatas.
 
 ## Mapa cardiorrespiratório
 

@@ -2523,12 +2523,16 @@
   outline-offset: 1px;
 }
 .context-help__body p,
-.context-help__body ul {
+.context-help__body :is(ul, ol) {
   margin: var(--space-2) 0 0;
 }
-.context-help__body ul {
+.context-help__body :is(ul, ol) {
   padding-left: var(--space-4);
   list-style: disc;
+}
+/* Passo a passo numerado (ex.: exportar do Strava). */
+.context-help__body ol {
+  list-style: decimal;
 }
 .context-help__body li + li {
   margin-top: var(--space-1);
@@ -4426,7 +4430,8 @@ input.custom-date-picker__validation {
   flex: 1;
 }
 /* Visualmente oculto, mas ainda acionável por .click() em navegadores móveis. */
-.data-backup__file {
+.data-backup__file,
+.strava-import__input {
   position: absolute;
   top: 0;
   left: 0;
@@ -4518,6 +4523,23 @@ input.custom-date-picker__validation {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
+}
+/* Barra da Corrida: “Importar do Strava” (secundário) com a largura do
+   “Registrar corrida”; quando não cabem lado a lado, a ação principal fica
+   em cima (wrap-reverse). */
+.strength-heading.running-toolbar {
+  flex-wrap: wrap-reverse;
+}
+.running-toolbar > .filter-button {
+  min-width: var(--action-width);
+}
+/* Janela Importar do Strava: título com “?” livre do botão Fechar. */
+.strava-import > .help-heading {
+  margin-bottom: var(--space-3);
+  padding-right: 44px;
+}
+.strava-import__file {
+  margin-top: var(--space-4);
 }
 /* Mapa cardiorrespiratório: cabeçalho, modos e legenda do mapa muscular
    (.muscle-v2-*); cores das faixas por `.muscle-tone-*`; somente tokens. */

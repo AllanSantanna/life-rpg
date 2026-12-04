@@ -3,6 +3,7 @@ import { ActionButton } from '../../../shared/components/ActionButton';
 import { ActionMenu } from '../../../shared/components/ActionMenu';
 import { ConfirmAction } from '../../../shared/components/ConfirmAction';
 import { FormDialog } from '../../../shared/components/FormDialog';
+import { Icon } from '../../../shared/components/Icon';
 import { plural } from '../../../shared/lib/plural';
 import { displayDate } from '../../records/dates';
 import { Empty, Summary } from '../../records/RecordUI';
@@ -21,6 +22,7 @@ import {
 import { CardioMap } from './CardioMap';
 import { RunEvolution, RunRecords } from './RunCharts';
 import { RunForm } from './RunForm';
+import { StravaImport } from './StravaImport';
 import { runKindLabels, type CardioSession } from './types';
 
 type RunningTab = 'evolution' | 'records' | 'map' | 'history';
@@ -62,6 +64,7 @@ export function RunningSection({
   const [confirming, setConfirming] = useState<string | null>(null);
   const [shown, setShown] = useState(RUN_HISTORY_PAGE);
   const [tab, setTab] = useState<RunningTab>('evolution');
+  const [importing, setImporting] = useState(false);
   const history = runHistory(sessions);
   const week = weeklyRunSummary(sessions, today);
   const editing =
@@ -74,7 +77,15 @@ export function RunningSection({
       className="panel record-section strength-workspace running-workspace"
       aria-label="Corrida"
     >
-      <div className="strength-heading strength-toolbar">
+      <div className="strength-heading strength-toolbar running-toolbar">
+        <button
+          type="button"
+          className="filter-button"
+          onClick={() => setImporting(true)}
+        >
+          <Icon name="download" size={16} />
+          Importar do Strava
+        </button>
         <ActionButton icon="footprints" onClick={() => setForm(null)}>
           Registrar corrida
         </ActionButton>
@@ -205,6 +216,14 @@ export function RunningSection({
             onSaved={close}
             onCancel={close}
           />
+        </FormDialog>
+      )}
+      {importing && (
+        <FormDialog
+          title="Importar do Strava"
+          onClose={() => setImporting(false)}
+        >
+          <StravaImport onClose={() => setImporting(false)} />
         </FormDialog>
       )}
     </section>

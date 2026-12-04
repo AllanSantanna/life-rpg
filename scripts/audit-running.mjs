@@ -4,8 +4,9 @@ import { readSnapshot } from './audit-storage-helpers.mjs';
  * Audita a Corrida em Treinos com o fixture preenchido (seis corridas até
  * 16/11/2026, a mesma data da última sessão de musculação, para que a aba
  * inicial continue sendo Musculação). Percorre Evolução, Recordes, os dois
- * modos do Mapa cardiorrespiratório, Histórico e a janela de registro, sem
- * alterar dados persistidos.
+ * modos do Mapa cardiorrespiratório, Histórico, a janela de registro e a de
+ * Importar do Strava (com o passo a passo no “?”), sem alterar dados
+ * persistidos.
  */
 export async function auditRunning({ page, base, width, capture, check }) {
   const touch = width < 768;
@@ -79,6 +80,50 @@ export async function auditRunning({ page, base, width, capture, check }) {
   await capture(page, 'corrida-formulario', width);
   await press(form.getByRole('button', { name: 'Cancelar', exact: true }));
   await form.waitFor({ state: 'detached' });
+
+  // Barra: “Registrar corrida” (principal) nunca abaixo do secundário.
+  const [registerBox, importBox] = await Promise.all(
+    ['Registrar corrida', 'Importar do Strava'].map((name) =>
+      section.getByRole('button', { name, exact: true }).boundingBox(),
+    ),
+  );
+  check(
+    !!registerBox && !!importBox && registerBox.y <= importBox.y,
+    'corrida-barra',
+    width,
+    `Registrar corrida em y=${registerBox?.y}, Importar do Strava em y=${importBox?.y}.`,
+  );
+  await press(
+    section.getByRole('button', { name: 'Importar do Strava', exact: true }),
+  );
+  const strava = page.getByRole('dialog', { name: 'Importar do Strava' });
+  await strava.waitFor();
+  await capture(page, 'corrida-strava', width);
+  await press(
+    strava.getByRole('button', {
+      name: 'Passo a passo para exportar do Strava',
+      exact: true,
+    }),
+  );
+  const help = page.getByRole('dialog', { name: 'Como exportar do Strava' });
+  await help.waitFor();
+  await page.waitForTimeout(250);
+  await capture(page, 'corrida-strava-ajuda', width);
+  const viewport = page.viewportSize();
+  const box = await help.boundingBox();
+  check(
+    !!box &&
+      box.x >= 0 &&
+      box.y >= 0 &&
+      box.x + box.width <= viewport.width + 0.5 &&
+      box.y + box.height <= viewport.height + 0.5,
+    'corrida-strava-ajuda',
+    width,
+    `Ajuda do Strava fora da tela: ${JSON.stringify(box)}`,
+  );
+  await press(help.getByRole('button', { name: 'Fechar ajuda', exact: true }));
+  await press(strava.getByRole('button', { name: 'Cancelar', exact: true }));
+  await strava.waitFor({ state: 'detached' });
 
   check(
     (await readSnapshot(page)) === original,
