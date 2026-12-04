@@ -21,7 +21,6 @@ const race = (
   modality: 'running',
   distanceMeters: 5000,
   durationSeconds: 25 * 60,
-  kind: 'race',
   ...patch,
 });
 /** Fim do dia civil local, onde a carga de uma corrida sem horário começa. */
@@ -55,12 +54,11 @@ describe('Mapa cardiorrespiratório: VDOT (Daniels e Gilbert)', () => {
     expect(formatVdot(value)).toBe('38,3');
   });
 
-  it('considera só provas dentro da faixa do método', () => {
-    expect(vdot(race('a', { kind: 'easy' }))).toBeNull();
-    const untyped = race('a');
-    delete untyped.kind;
-    expect(vdot(untyped)).toBeNull();
-    expect(vdot(race('a', { kind: 'other' }))).toBeNull();
+  it('considera todas as corridas dentro da faixa do método, com ou sem tipo', () => {
+    const value = vdot(race('a'));
+    // Registros antigos com tipo valem como os demais.
+    expect(vdot(race('a', { kind: 'easy' }))).toBe(value);
+    expect(vdot(race('a', { kind: 'race' }))).toBe(value);
     expect(
       vdot(race('a', { distanceMeters: 1400, durationSeconds: 300 })),
     ).toBeNull();
@@ -77,24 +75,24 @@ describe('Mapa cardiorrespiratório: VDOT (Daniels e Gilbert)', () => {
 });
 
 describe('Mapa cardiorrespiratório: condicionamento', () => {
-  it('fica indeterminado sem prova válida', () => {
-    expect(fitnessEstimate([race('a', { kind: 'long' })], today)).toMatchObject(
-      { best: null, current: null, percent: null, races: 0 },
-    );
+  it('fica indeterminado sem corrida dentro da faixa do método', () => {
+    expect(
+      fitnessEstimate([race('a', { distanceMeters: 1000 })], today),
+    ).toMatchObject({ best: null, current: null, percent: null, runs: 0 });
   });
 
-  it('compara a melhor prova dos últimos 90 dias com o melhor histórico', () => {
+  it('compara a melhor corrida dos últimos 90 dias com o melhor histórico', () => {
     const old = race('old', { date: '2026-06-01', durationSeconds: 22 * 60 });
     const recent = race('recent', { date: '2026-11-20' });
     const result = fitnessEstimate([recent, old], today);
     expect(result.best?.session.id).toBe('old');
     expect(result.current?.session.id).toBe('recent');
-    expect(result.races).toBe(2);
+    expect(result.runs).toBe(2);
     expect(result.percent).toBe(Math.round((100 * vdot(recent)!) / vdot(old)!));
     expect(result.percent).toBeLessThan(90);
   });
 
-  it('mostra só o histórico quando a última prova tem mais de 90 dias', () => {
+  it('mostra só o histórico quando a última corrida tem mais de 90 dias', () => {
     const result = fitnessEstimate(
       [race('old', { date: '2026-09-05' })],
       today,
@@ -107,9 +105,9 @@ describe('Mapa cardiorrespiratório: condicionamento', () => {
     ).toBe(100);
   });
 
-  it('ignora provas com data futura', () => {
+  it('ignora corridas com data futura', () => {
     expect(
-      fitnessEstimate([race('next', { date: '2026-12-05' })], today).races,
+      fitnessEstimate([race('next', { date: '2026-12-05' })], today).runs,
     ).toBe(0);
   });
 });

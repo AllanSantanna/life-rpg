@@ -6,7 +6,11 @@
 export type CardioModality = 'running';
 export const cardioModalities: readonly CardioModality[] = ['running'];
 
-/** Tipo opcional da corrida, só para organização do histórico. */
+/**
+ * Tipo opcional da corrida (legado). Saiu do formulário e do histórico: não é
+ * mais pedido nem exibido, mas registros antigos que o têm continuam válidos e
+ * mantêm o valor ao serem corrigidos.
+ */
 export type RunKind =
   'easy' | 'long' | 'intervals' | 'tempo' | 'race' | 'other';
 export const runKinds: readonly RunKind[] = [
@@ -17,15 +21,6 @@ export const runKinds: readonly RunKind[] = [
   'race',
   'other',
 ];
-export const runKindLabels: Record<RunKind, string> = {
-  easy: 'Leve',
-  long: 'Longão',
-  intervals: 'Intervalado',
-  tempo: 'Ritmo forte',
-  race: 'Prova',
-  other: 'Outro',
-};
-
 export interface CardioSession {
   id: string;
   date: string;

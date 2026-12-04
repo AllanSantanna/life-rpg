@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { CustomSelect } from '../../../shared/components/CustomSelect';
 import { CustomTimePicker } from '../../../shared/components/CustomTimePicker';
 import { NumberStepper } from '../../../shared/components/NumberStepper';
 import { durationSeconds, secondsToDuration } from '../../../shared/dates/time';
@@ -14,14 +13,7 @@ import {
   parseDistanceKm,
   speedKmh,
 } from './calculations';
-import {
-  RUN_EFFORT_MAX,
-  RUN_EFFORT_MIN,
-  runKindLabels,
-  runKinds,
-  type CardioSession,
-  type RunKind,
-} from './types';
+import { RUN_EFFORT_MAX, RUN_EFFORT_MIN, type CardioSession } from './types';
 
 /** Limite de horas do seletor de tempo (ultramaratonas incluídas). */
 const RUN_MAX_HOURS = 99;
@@ -75,8 +67,8 @@ export function RunForm({
           distanceMeters,
           durationSeconds: time,
         };
-        const kind = formText(data, 'kind');
-        if (kind) value.kind = kind as RunKind;
+        // O tipo saiu do formulário; registros antigos mantêm o valor gravado.
+        if (session?.kind) value.kind = session.kind;
         const effort = formText(data, 'effort');
         if (effort) value.effort = Number(effort);
         const notes = formText(data, 'notes');
@@ -114,20 +106,6 @@ export function RunForm({
         {preview}
       </p>
       <DateField today={today} value={session?.date} />
-      <Field label="Tipo (opcional)">
-        <CustomSelect
-          label="Tipo (opcional)"
-          name="kind"
-          defaultValue={session?.kind ?? ''}
-          options={[
-            { value: '', label: 'Não informado' },
-            ...runKinds.map((kind) => ({
-              value: kind,
-              label: runKindLabels[kind],
-            })),
-          ]}
-        />
-      </Field>
       <Field label="Esforço percebido, de 1 a 10 (opcional)">
         <NumberStepper
           label="Esforço percebido"

@@ -13,7 +13,7 @@ import {
   PLAYER_STORAGE_VERSION,
   type PlayerState,
 } from '../../../app/playerState';
-import { selectOption, selectTime } from '../../../test/selectOption';
+import { selectTime } from '../../../test/selectOption';
 import { initialModality } from './calculations';
 import type { CardioSession } from './types';
 
@@ -121,7 +121,7 @@ describe('Treinos: seção de Corrida', () => {
       within(form).getByRole('combobox', { name: 'Tempo' }),
     ).toHaveTextContent('28 min 30 s');
     expect(form).toHaveTextContent('Ritmo 5:29 /km · 10,9 km/h');
-    selectOption(within(form).getByLabelText('Tipo (opcional)'), 'Longão');
+    expect(within(form).queryByLabelText('Tipo (opcional)')).toBeNull();
     fireEvent.click(
       within(form).getByRole('button', { name: 'Adicionar corrida' }),
     );
@@ -131,16 +131,16 @@ describe('Treinos: seção de Corrida', () => {
         modality: 'running',
         distanceMeters: 5200,
         durationSeconds: 1710,
-        kind: 'long',
       }),
     ]);
+    expect(saved().records.cardioSessions?.[0]).not.toHaveProperty('kind');
     expect(saved().records.workouts).toEqual([{ date: today, trained: true }]);
     expect(
       screen.queryByRole('form', { name: 'Registrar corrida' }),
     ).toBeNull();
     const list = history();
     expect(list).toHaveTextContent('5,2 km · 28:30');
-    expect(list).toHaveTextContent('5:29 /km · Longão');
+    expect(list).toHaveTextContent('13/11/2026 · 5:29 /km');
     expect(runTab()).toHaveTextContent('Corrida (1)');
     // O calendário mostra o dia como treinado.
     expect(
@@ -164,8 +164,10 @@ describe('Treinos: seção de Corrida', () => {
   });
 
   it('corrige e exclui uma corrida pelo menu de ações', () => {
-    // Corrigir uma corrida importada preserva o vínculo com o Strava.
-    open(withRuns([run('r1', { notes: 'Parque.', stravaId: '42' })]));
+    // Corrigir preserva o vínculo com o Strava e o tipo de registros antigos.
+    open(
+      withRuns([run('r1', { notes: 'Parque.', stravaId: '42', kind: 'long' })]),
+    );
     const label = 'corrida de 5,2 km em 13/11/2026';
     fireEvent.click(
       within(history()).getByRole('button', { name: `Ações da ${label}` }),
@@ -183,7 +185,12 @@ describe('Treinos: seção de Corrida', () => {
       within(form).getByRole('button', { name: 'Salvar corrida' }),
     );
     expect(saved().records.cardioSessions).toEqual([
-      run('r1', { distanceMeters: 6000, notes: 'Parque.', stravaId: '42' }),
+      run('r1', {
+        distanceMeters: 6000,
+        notes: 'Parque.',
+        stravaId: '42',
+        kind: 'long',
+      }),
     ]);
     const edited = 'corrida de 6 km em 13/11/2026';
     fireEvent.click(
@@ -493,7 +500,6 @@ describe('Treinos: seção de Corrida', () => {
     open(
       withRuns([
         run('prova', {
-          kind: 'race',
           distanceMeters: 5000,
           durationSeconds: 1500,
         }),
@@ -519,7 +525,7 @@ describe('Treinos: seção de Corrida', () => {
       }),
     ).toBeVisible();
     expect(map).toHaveTextContent(
-      'VDOT atual 38,3 (prova de 5 km em 13/11/2026).',
+      'VDOT atual 38,3 (corrida de 5 km em 13/11/2026).',
     );
     expect(map).toHaveTextContent('Estimativa alta');
     expect(map).toHaveTextContent(
@@ -542,14 +548,16 @@ describe('Treinos: seção de Corrida', () => {
       }),
     ).toBeVisible();
     expect(map).toHaveTextContent('2 corridas nos últimos 14 dias');
-    // A prova não informa esforço: o cálculo assume esforço 5 e avisa.
+    // Uma corrida não informa esforço: o cálculo assume esforço 5 e avisa.
     expect(map).toHaveTextContent(
       '1 corrida sem esforço informado: considerado esforço 5.',
     );
   });
 
-  it('pede uma prova quando não há como estimar o condicionamento', () => {
-    open(withRuns([run('leve', { kind: 'easy' })]));
+  it('pede uma corrida de 1,5 km quando não há como estimar o condicionamento', () => {
+    open(
+      withRuns([run('curta', { distanceMeters: 1000, durationSeconds: 300 })]),
+    );
     fireEvent.click(runTab());
     fireEvent.click(
       screen.getByRole('tab', { name: 'Mapa cardiorrespiratório' }),
@@ -563,7 +571,7 @@ describe('Treinos: seção de Corrida', () => {
       }),
     ).toBeVisible();
     expect(map).toHaveTextContent(
-      'Registre uma corrida do tipo Prova (esforço máximo, a partir de 1,5 km) para estimar o condicionamento.',
+      'Registre uma corrida a partir de 1,5 km para estimar o condicionamento.',
     );
   });
 });

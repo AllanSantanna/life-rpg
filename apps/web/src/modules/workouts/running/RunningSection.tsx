@@ -23,7 +23,7 @@ import { CardioMap } from './CardioMap';
 import { RunEvolution, RunRecords } from './RunCharts';
 import { RunForm } from './RunForm';
 import { StravaImport } from './StravaImport';
-import { runKindLabels, type CardioSession } from './types';
+import type { CardioSession } from './types';
 
 type RunningTab = 'evolution' | 'records' | 'map' | 'history';
 
@@ -141,7 +141,6 @@ export function RunningSection({
                         <p>
                           {displayDate(item.date)} ·{' '}
                           {formatPace(paceSecondsPerKm(item))}
-                          {item.kind ? ` · ${runKindLabels[item.kind]}` : ''}
                           {item.effort ? ` · esforço ${item.effort}/10` : ''}
                         </p>
                         {item.notes && (

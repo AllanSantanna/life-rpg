@@ -41,7 +41,9 @@ abrindo em Evolução:
 - **Histórico:** só aparece quando a aba é escolhida; Editar e Excluir
   (`ActionMenu` e `ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até
   três casas) e tempo (`CustomTimePicker` com `withSeconds`, digitação `mm:ss`);
-  tipo, esforço percebido (1 a 10, `NumberStepper`) e observações são opcionais.
+  esforço percebido (1 a 10, `NumberStepper`) e observações são opcionais. O
+  tipo da corrida (leve, longão, prova…) saiu do formulário e do histórico;
+  registros antigos mantêm o `kind` gravado, inclusive ao serem corrigidos.
   Ritmo e velocidade aparecem enquanto a pessoa preenche e nunca são gravados.
   Gravar uma corrida marca o dia como treinado no mesmo comando; excluir não
   desmarca. Velocidades acima de 50 km/h são recusadas como provável erro de
@@ -85,11 +87,12 @@ tela diz isso. Cálculos em [running/cardio.ts](running/cardio.ts).
   equações de Daniels e Gilbert (1979): custo de oxigênio
   `−4,6 + 0,182258·v + 0,000104·v²` (v em m/min) dividido pela fração
   sustentável `0,8 + 0,1894393·e^(−0,012778·t) + 0,2989558·e^(−0,1932605·t)`
-  (t em minutos). Exemplo verificado em teste: 5 km em 25:00 dá 38,3. Só entram
-  corridas do tipo **Prova**, de 1,5 km e 3,5 min a 300 min (faixa em que as
-  equações foram ajustadas), porque treinos leves subestimam o resultado. O
+  (t em minutos). Exemplo verificado em teste: 5 km em 25:00 dá 38,3. Entram
+  **todas as corridas** de 1,5 km e 3,5 min a 300 min (faixa em que as equações
+  foram ajustadas), inclusive as importadas do Strava. Uma corrida leve dá um
+  VDOT menor que uma prova, por isso vale o melhor de cada período. O
   percentual é o melhor VDOT dos últimos 90 dias em relação ao melhor de todo o
-  histórico (100%). Sem prova recente, mostra só o melhor histórico.
+  histórico (100%). Sem corrida recente, mostra só o melhor histórico.
   **Pendência:** os coeficientes foram conferidos pelo exemplo de 5 km, não
   contra a tabela oficial completa de Daniels.
 - **Recuperação aeróbica:** carga de cada corrida dos últimos 14 dias pelo

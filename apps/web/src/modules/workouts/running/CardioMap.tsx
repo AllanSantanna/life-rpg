@@ -86,8 +86,8 @@ function Legend({ mode }: { mode: CardioMode }) {
   );
 }
 
-const raceText = (session: CardioSession) =>
-  `prova de ${formatDistance(session.distanceMeters)} em ${displayDate(session.date)}`;
+const runText = (session: CardioSession) =>
+  `corrida de ${formatDistance(session.distanceMeters)} em ${displayDate(session.date)}`;
 
 /**
  * Mapa cardiorrespiratório da Corrida: Condicionamento (VDOT atual em relação
@@ -114,16 +114,16 @@ export function CardioMap({
     const { best, current } = fitness;
     details = !best
       ? [
-          'Registre uma corrida do tipo Prova (esforço máximo, a partir de 1,5 km) para estimar o condicionamento.',
+          'Registre uma corrida a partir de 1,5 km para estimar o condicionamento.',
         ]
       : !current
         ? [
-            `Sem prova nos últimos ${FITNESS_WINDOW_DAYS} dias.`,
-            `Seu melhor: VDOT ${formatVdot(best.value)} (${raceText(best.session)}).`,
+            `Sem corrida nos últimos ${FITNESS_WINDOW_DAYS} dias.`,
+            `Seu melhor: VDOT ${formatVdot(best.value)} (${runText(best.session)}).`,
           ]
         : [
-            `VDOT atual ${formatVdot(current.value)} (${raceText(current.session)}).`,
-            `Seu melhor: VDOT ${formatVdot(best.value)} (${raceText(best.session)}).`,
+            `VDOT atual ${formatVdot(current.value)} (${runText(current.session)}).`,
+            `Seu melhor: VDOT ${formatVdot(best.value)} (${runText(best.session)}).`,
           ];
   } else
     details =
@@ -151,8 +151,8 @@ export function CardioMap({
           <div>
             <h3>Mapa cardiorrespiratório</h3>
             <p>
-              Estime o condicionamento pelas suas provas e a recuperação
-              aeróbica pela carga das corridas recentes.
+              Estime o condicionamento pelo desempenho nas corridas e a
+              recuperação aeróbica pela carga das corridas recentes.
             </p>
           </div>
         </div>
@@ -238,11 +238,11 @@ function Method() {
         <p>
           O VDOT (VO2máx estimado pelo desempenho, em ml/kg/min) usa as equações
           de Daniels e Gilbert (1979): custo de oxigênio pela velocidade e
-          fração do VO2máx sustentável pela duração. Só entram corridas do tipo
-          Prova, de 1,5 km a 5 horas, porque treinos leves subestimam o
-          resultado. O percentual compara o melhor VDOT dos últimos{' '}
-          {FITNESS_WINDOW_DAYS} dias com o seu melhor de todo o histórico
-          (100%).
+          fração do VO2máx sustentável pela duração. Entram todas as corridas de
+          1,5 km a 5 horas. Uma corrida leve dá um VDOT menor que uma prova, por
+          isso vale o melhor de cada período. O percentual compara o melhor VDOT
+          dos últimos {FITNESS_WINDOW_DAYS} dias com o seu melhor de todo o
+          histórico (100%).
         </p>
         <h4>Recuperação aeróbica</h4>
         <p>

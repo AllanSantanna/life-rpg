@@ -38,11 +38,12 @@ export const VDOT_MIN_MINUTES = 3.5;
 export const VDOT_MAX_MINUTES = 300;
 
 /**
- * VDOT de uma corrida em esforço máximo (tipo Prova), ou `null` fora da faixa
- * do método. Corridas de treino subestimam o condicionamento e não entram.
+ * VDOT de uma corrida, ou `null` fora da faixa do método. Todas as corridas
+ * entram; uma corrida leve dá um VDOT menor que uma prova, por isso o mapa usa
+ * o melhor valor de cada período.
  */
 export function vdot(session: CardioSession): number | null {
-  if (session.modality !== 'running' || session.kind !== 'race') return null;
+  if (session.modality !== 'running') return null;
   const minutes = session.durationSeconds / 60;
   if (
     session.distanceMeters < VDOT_MIN_METERS ||
@@ -55,7 +56,7 @@ export function vdot(session: CardioSession): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
-/** Janela do nível atual: provas mais antigas mostram só o histórico. */
+/** Janela do nível atual: corridas mais antigas mostram só o histórico. */
 export const FITNESS_WINDOW_DAYS = 90;
 
 export interface FitnessEstimate {
@@ -63,10 +64,10 @@ export interface FitnessEstimate {
   best: { value: number; session: CardioSession } | null;
   /** Melhor VDOT dos últimos 90 dias. */
   current: { value: number; session: CardioSession } | null;
-  /** Atual em relação ao melhor, 0 a 100; `null` sem prova recente. */
+  /** Atual em relação ao melhor, 0 a 100; `null` sem corrida recente. */
   percent: number | null;
-  /** Provas válidas consideradas no histórico. */
-  races: number;
+  /** Corridas dentro da faixa do método consideradas no histórico. */
+  runs: number;
 }
 
 function strongest(sessions: readonly CardioSession[]) {
@@ -85,12 +86,12 @@ export function fitnessEstimate(
   sessions: readonly CardioSession[],
   today: string,
 ): FitnessEstimate {
-  const races = sessions.filter(
+  const runs = sessions.filter(
     (item) => item.date <= today && vdot(item) !== null,
   );
-  const best = strongest(races);
+  const best = strongest(runs);
   const from = shiftDate(today, -(FITNESS_WINDOW_DAYS - 1));
-  const current = strongest(races.filter((item) => item.date >= from));
+  const current = strongest(runs.filter((item) => item.date >= from));
   return {
     best,
     current,
@@ -98,7 +99,7 @@ export function fitnessEstimate(
       best && current
         ? Math.min(100, Math.round((100 * current.value) / best.value))
         : null,
-    races: races.length,
+    runs: runs.length,
   };
 }
 
