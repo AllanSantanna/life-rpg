@@ -1,5 +1,5 @@
 /**
- * Modalidades de cardio (v11). A lista `records.cardioSessions` foi pensada
+ * Modalidades de cardio (v11; `stravaId` desde a v12). A lista `records.cardioSessions` foi pensada
  * para receber outras modalidades (caminhada, bicicleta…); hoje só há corrida.
  * Ampliar o vocabulário exige nova versão de armazenamento.
  */
@@ -38,7 +38,15 @@ export interface CardioSession {
   /** Esforço percebido de 1 (muito leve) a 10 (máximo). */
   effort?: number;
   notes?: string;
+  /**
+   * “ID da atividade” no Strava, quando a corrida veio do `activities.csv`
+   * (v12). Só dígitos; evita importar a mesma atividade duas vezes.
+   */
+  stravaId?: string;
 }
+
+/** Formato do ID da atividade do Strava (só dígitos). */
+export const STRAVA_ID_PATTERN = /^\d{1,20}$/;
 
 /** Até 1.000 km por registro. */
 export const RUN_DISTANCE_MAX_METERS = 1_000_000;

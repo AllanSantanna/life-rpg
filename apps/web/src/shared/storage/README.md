@@ -124,7 +124,7 @@ da versão nova. Não há backend nem sincronização entre dispositivos. Veja o
 
 1. Abra no mesmo endereço usado anteriormente. O progresso deve refletir apenas
    seus registros e missões confirmadas, mantendo o perfil e os quatro pilares.
-2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 11 e a revisão. A chave legada deve permanecer igual. Recarregue:
+2. Em DevTools → Application → IndexedDB → `life-rpg:records` → `state`, confira o envelope versão 12 e a revisão. A chave legada deve permanecer igual. Recarregue:
    XP/nível devem permanecer iguais, sem novo crédito ou migração.
 3. Em uma origem/navegador sem dados, confira nível 1/0 XP, Radar zero e conquistas
    bloqueadas. Registre um treino: 150 XP. Sua quest automática de treino não duplica esse prêmio.
@@ -173,7 +173,7 @@ envelope original.
 `records.advancedWorkouts` é opcional, com contrato interno `version: 1`.
 Guarda a preferência, exercícios personalizados, fichas e snapshots de sessões
 com séries, cargas, repetições, RIR e observações. A ausência do campo representa
-modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v11 hoje),
+modo desativado sem dados; dados anteriores continuam válidos no envelope (v7 na época, v12 hoje),
 sem migração ou gravação na montagem. Desativar o modo preserva o conteúdo.
 Recordes, volumes e evolução são projeções; não existe crédito de XP avançado.
 A conclusão pode atualizar atomicamente o registro diário existente por data.
@@ -224,3 +224,16 @@ O XP continua sendo 1 por dia treinado. A v10 é válida sem alteração: a
 migração apenas valida os dados e troca o envelope; a abertura não regrava e a
 primeira ação grava a v11. Uma versão anterior do app vê a v11 como
 desconhecida e não grava por cima das corridas.
+
+## ID do Strava e migração v11 → v12
+
+A v12 acrescenta `stravaId`, opcional, a cada item de `records.cardioSessions`:
+o “ID da atividade” do Strava (só dígitos, até 20), gravado quando a corrida
+vem do `activities.csv`. Um mesmo `stravaId` não se repete na lista, e a
+importação recusa o lote inteiro se alguma atividade já tiver sido importada.
+Corrigir uma corrida importada preserva o campo. O comando
+`importCardioSessions` grava o lote e marca os dias como treinados num único
+passo, como gravar uma corrida; não há crédito de XP próprio (continua 1 por dia
+treinado). A v11 é válida sem alteração: a migração apenas valida os dados e
+troca o envelope; a abertura não regrava e a primeira ação grava a v12. Uma
+versão anterior do app vê a v12 como desconhecida e não grava por cima dos IDs.

@@ -80,6 +80,7 @@ export function commandPillar(command: RecordCommand): MissionCategory | null {
     case 'saveWorkout':
     case 'deleteWorkout':
     case 'saveCardioSession':
+    case 'importCardioSessions':
     case 'deleteCardioSession':
       return 'Treinos';
     case 'saveSleep':

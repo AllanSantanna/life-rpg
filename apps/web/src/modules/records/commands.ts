@@ -44,6 +44,8 @@ import {
   RUN_EFFORT_MIN,
   RUN_SPEED_MAX_KMH,
   runKinds,
+  STRAVA_ID_PATTERN,
+  type CardioSession,
 } from '../workouts/running/types';
 import { speedKmh } from '../workouts/running/calculations';
 
@@ -604,10 +606,20 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
           (Number.isSafeInteger(item.effort) &&
             Number(item.effort) >= RUN_EFFORT_MIN &&
             Number(item.effort) <= RUN_EFFORT_MAX)) &&
-        optionalNotes(item.notes),
+        optionalNotes(item.notes) &&
+        (item.stravaId === undefined ||
+          (typeof item.stravaId === 'string' &&
+            STRAVA_ID_PATTERN.test(item.stravaId))),
     )
   )
     return false;
+  // Cada atividade do Strava aparece uma vez só (v12).
+  const stravaIds = Array.isArray(value.cardioSessions)
+    ? value.cardioSessions.flatMap((item: Record<string, unknown>) =>
+        item.stravaId === undefined ? [] : [item.stravaId],
+      )
+    : [];
+  if (new Set(stravaIds).size !== stravaIds.length) return false;
   if (
     value.pastReads !== undefined &&
     !list(
@@ -646,6 +658,18 @@ export function isLifeRecords(value: unknown): value is LifeRecords {
             sum + Number(entry.pages),
           0,
         ) <= Number(book.totalPages),
+  );
+}
+/** Mensagens claras para corridas que a validação dos registros recusaria. */
+function assertRun(value: CardioSession) {
+  assert(
+    value.distanceMeters > 0 && value.durationSeconds > 0,
+    'Informe a distância e o tempo da corrida.',
+  );
+  const speed = speedKmh(value);
+  assert(
+    speed !== null && speed <= RUN_SPEED_MAX_KMH,
+    `Confira distância e tempo: a velocidade passaria de ${RUN_SPEED_MAX_KMH} km/h.`,
   );
 }
 function upsert<T>(items: readonly T[], value: T, key: keyof T): T[] {
@@ -1355,17 +1379,7 @@ export function applyRecordCommand(
       };
       break;
     case 'saveCardioSession': {
-      const speed = speedKmh(command.value);
-      // A validação dos registros recusa valores fora do formato; aqui ficam
-      // só as mensagens claras para o formulário.
-      assert(
-        command.value.distanceMeters > 0 && command.value.durationSeconds > 0,
-        'Informe a distância e o tempo da corrida.',
-      );
-      assert(
-        speed !== null && speed <= RUN_SPEED_MAX_KMH,
-        `Confira distância e tempo: a velocidade passaria de ${RUN_SPEED_MAX_KMH} km/h.`,
-      );
+      assertRun(command.value);
       next = {
         ...records,
         cardioSessions: upsert(
@@ -1377,6 +1391,39 @@ export function applyRecordCommand(
           records.workouts,
           { date: command.value.date, trained: true },
           'date',
+        ),
+      };
+      break;
+    }
+    case 'importCardioSessions': {
+      assert(command.values.length > 0, 'Nenhuma corrida para importar.');
+      command.values.forEach(assertRun);
+      const sessions = records.cardioSessions ?? [];
+      const known = new Set(sessions.map((item) => item.stravaId));
+      assert(
+        command.values.every(
+          (item) => item.stravaId === undefined || !known.has(item.stravaId),
+        ),
+        'Algumas corridas já foram importadas. Escolha o arquivo de novo.',
+      );
+      assert(
+        command.values.every((item) => item.date <= today),
+        'O arquivo tem corridas com data futura.',
+      );
+      const trained = new Set(
+        records.workouts
+          .filter((item) => item.trained)
+          .map((item) => item.date),
+      );
+      const days = [...new Set(command.values.map((item) => item.date))]
+        .filter((date) => !trained.has(date))
+        .map((date) => ({ date, trained: true }));
+      next = {
+        ...records,
+        cardioSessions: [...sessions, ...command.values],
+        workouts: days.reduce(
+          (workouts, day) => upsert(workouts, day, 'date'),
+          records.workouts,
         ),
       };
       break;

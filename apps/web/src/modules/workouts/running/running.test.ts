@@ -265,6 +265,88 @@ describe('Corrida: registros', () => {
   });
 });
 
+describe('Armazenamento v12', () => {
+  it('migra a v11 sem alterar os dados e aceita o ID do Strava', () => {
+    const v11 = createInitialPlayerState();
+    v11.records = apply(emptyRecords(), save(run('r1', { notes: 'Parque' })));
+    expect(migratePlayerState(11, structuredClone(v11))).toEqual(v11);
+    expect(migratePlayerState(11, { quebrado: true })).toBeNull();
+    expect(
+      isPlayerState({
+        ...v11,
+        records: apply(v11.records, save(run('r2', { stravaId: '123' }))),
+      }),
+    ).toBe(true);
+  });
+
+  it('recusa ID do Strava fora do formato ou repetido', () => {
+    const broken = (patch: Record<string, unknown>) => ({
+      ...emptyRecords(),
+      cardioSessions: [{ ...run('r1'), ...patch }],
+    });
+    expect(isLifeRecords(broken({ stravaId: '' }))).toBe(false);
+    expect(isLifeRecords(broken({ stravaId: '12a' }))).toBe(false);
+    expect(isLifeRecords(broken({ stravaId: 123 }))).toBe(false);
+    const records = apply(emptyRecords(), save(run('r1', { stravaId: '7' })));
+    expect(() => apply(records, save(run('r2', { stravaId: '7' })))).toThrow();
+  });
+});
+
+describe('Importação de corridas', () => {
+  const imported = (id: string, date: string, overrides = {}) =>
+    run(id, { date, stravaId: id.replace(/\D/g, ''), ...overrides });
+
+  it('grava todas as corridas e marca cada dia como treinado de uma vez', () => {
+    const before = apply(emptyRecords(), {
+      type: 'saveWorkout',
+      value: { date: '2026-12-01', trained: false },
+    });
+    const next = apply(before, {
+      type: 'importCardioSessions',
+      values: [
+        imported('s1', '2026-12-01'),
+        imported('s2', '2026-12-02'),
+        imported('s3', '2026-12-02'),
+      ],
+    });
+    expect(next.cardioSessions?.map((item) => item.stravaId)).toEqual([
+      '1',
+      '2',
+      '3',
+    ]);
+    expect(next.workouts).toEqual([
+      { date: '2026-12-01', trained: true },
+      { date: '2026-12-02', trained: true },
+    ]);
+    expect(isLifeRecords(next)).toBe(true);
+  });
+
+  it('recusa o lote inteiro com corrida repetida, futura ou impossível', () => {
+    const records = apply(emptyRecords(), {
+      type: 'importCardioSessions',
+      values: [imported('s1', '2026-12-01')],
+    });
+    const attempt = (values: CardioSession[]) => () =>
+      apply(records, { type: 'importCardioSessions', values });
+    expect(attempt([])).toThrow('Nenhuma corrida');
+    expect(attempt([imported('s1', '2026-12-02')])).toThrow('já foram');
+    expect(attempt([imported('s2', '2026-12-05')])).toThrow('data futura');
+    expect(
+      attempt([imported('s2', '2026-12-02', { durationSeconds: 60 })]),
+    ).toThrow('velocidade');
+    expect(records.cardioSessions).toHaveLength(1);
+  });
+
+  it('pertence ao pilar Treinos', () => {
+    expect(() =>
+      assertPillarCommand(
+        { disabledPillars: ['Treinos'] },
+        { type: 'importCardioSessions', values: [run('r1')] },
+      ),
+    ).toThrow();
+  });
+});
+
 describe('Armazenamento v11', () => {
   it('migra a v10 sem alterar os dados e aceita corridas', () => {
     const v10 = createInitialPlayerState();

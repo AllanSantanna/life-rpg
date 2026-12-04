@@ -81,6 +81,8 @@ export function RunForm({
         if (effort) value.effort = Number(effort);
         const notes = formText(data, 'notes');
         if (notes) value.notes = notes;
+        // Corrigir uma corrida importada mantém o vínculo com o Strava.
+        if (session?.stravaId) value.stravaId = session.stravaId;
         const error = run({ type: 'saveCardioSession', value });
         if (!error) onSaved?.();
         return error;

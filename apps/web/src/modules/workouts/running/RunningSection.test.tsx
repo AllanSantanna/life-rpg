@@ -155,7 +155,8 @@ describe('Treinos: seção de Corrida', () => {
   });
 
   it('corrige e exclui uma corrida pelo menu de ações', () => {
-    open(withRuns([run('r1', { notes: 'Parque.' })]));
+    // Corrigir uma corrida importada preserva o vínculo com o Strava.
+    open(withRuns([run('r1', { notes: 'Parque.', stravaId: '42' })]));
     const label = 'corrida de 5,2 km em 13/11/2026';
     fireEvent.click(
       within(history()).getByRole('button', { name: `Ações da ${label}` }),
@@ -173,7 +174,7 @@ describe('Treinos: seção de Corrida', () => {
       within(form).getByRole('button', { name: 'Salvar corrida' }),
     );
     expect(saved().records.cardioSessions).toEqual([
-      run('r1', { distanceMeters: 6000, notes: 'Parque.' }),
+      run('r1', { distanceMeters: 6000, notes: 'Parque.', stravaId: '42' }),
     ]);
     const edited = 'corrida de 6 km em 13/11/2026';
     fireEvent.click(

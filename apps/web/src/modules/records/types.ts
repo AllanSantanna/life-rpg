@@ -39,7 +39,7 @@ export interface LifeRecords {
   studySessions?: StudySession[];
   /** Livros lidos em anos anteriores (só registro, sem XP), v10. */
   pastReads?: PastRead[];
-  /** Sessões de cardio (corrida), v11. Ausente = nenhuma. */
+  /** Sessões de cardio (corrida), v11; `stravaId` desde a v12. Ausente = nenhuma. */
   cardioSessions?: CardioSession[];
 }
 export type RecordCommand =
@@ -110,6 +110,8 @@ export type RecordCommand =
   | { type: 'deletePastRead'; id: string }
   /** Grava uma corrida e marca o dia como treinado (atômico). */
   | { type: 'saveCardioSession'; value: CardioSession }
+  /** Importa corridas do Strava e marca os dias como treinados (atômico). */
+  | { type: 'importCardioSessions'; values: CardioSession[] }
   | { type: 'deleteCardioSession'; id: string };
 /** Resultado da gravação local do estado atual (ver `usePlayerState`). */
 export type SaveOutcome = 'saved' | 'failed' | 'conflict';

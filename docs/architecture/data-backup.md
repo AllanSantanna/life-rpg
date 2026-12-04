@@ -30,10 +30,10 @@ offline quando o aplicativo já está disponível offline.
 
 ## O que entra no backup
 
-O payload é o `PlayerState` completo, versão 11, exatamente como está no
+O payload é o `PlayerState` completo, versão 12, exatamente como está no
 canônico `state/current`. Um canônico de versão anterior que ainda não foi
-regravado (a abertura não regrava; a primeira ação grava a v11) é exportado já
-migrado para a v11 pelas migrações oficiais; conteúdo inválido ou de versão
+regravado (a abertura não regrava; a primeira ação grava a v12) é exportado já
+migrado para a v12 pelas migrações oficiais; conteúdo inválido ou de versão
 futura continua recusado:
 
 | Área                     | Conteúdo                                                                                                                          |

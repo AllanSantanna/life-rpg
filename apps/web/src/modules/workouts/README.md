@@ -46,7 +46,7 @@ abrindo em Evolução:
   Gravar uma corrida marca o dia como treinado no mesmo comando; excluir não
   desmarca. Velocidades acima de 50 km/h são recusadas como provável erro de
   digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
-  `records.cardioSessions` (armazenamento v11, ver
+  `records.cardioSessions` (armazenamento v12, ver
   [persistência](../../shared/storage/README.md)).
 
 ## Importar do Strava

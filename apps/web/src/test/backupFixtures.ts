@@ -118,6 +118,7 @@ export function syntheticPlayer(scale = 1): PlayerState {
     distanceMeters: 3000 + (i % 20) * 250,
     durationSeconds: 1200 + (i % 30) * 45,
     ...(i % 3 ? { kind: 'easy' as const } : {}),
+    ...(i % 4 === 0 ? { stravaId: String(9_000_000_000 + i) } : {}),
   }));
   const advanced = testState();
   advanced.sessions = range(scale).map((i) => ({
