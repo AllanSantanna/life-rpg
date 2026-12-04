@@ -11,26 +11,46 @@ export function ProgressChart({
   points,
   label,
   unit,
+  format = number,
+  fitToData = false,
+  lowerIsBetter = false,
+  emptyText = 'Nenhum registro para este exercício e período. O gráfico usa apenas séries válidas de sessões concluídas.',
+  hint = 'Cada ponto representa uma sessão registrada, em ordem cronológica.',
 }: {
   points: ProgressPoint[];
   label: string;
   unit: string;
+  /** Texto de um valor (eixo, leitores de tela e dica). Padrão: número pt-BR. */
+  format?: (value: number) => string;
+  /**
+   * Eixo ajustado aos valores (mínimo a máximo) em vez de começar em zero:
+   * mostra variações pequenas, como o ritmo de corrida.
+   */
+  fitToData?: boolean;
+  /** Valores menores ficam no alto (ritmo: menos segundos por km é melhor). */
+  lowerIsBetter?: boolean;
+  emptyText?: string;
+  /** Primeira frase da explicação abaixo do gráfico. */
+  hint?: string;
 }) {
   const id = useId();
   const [activeId, setActiveId] = useState<string | null>(null);
   const refs = useRef<(SVGCircleElement | null)[]>([]);
-  if (!points.length)
-    return (
-      <p className="record-empty">
-        Nenhum registro para este exercício e período. O gráfico usa apenas
-        séries válidas de sessões concluídas.
-      </p>
-    );
+  if (!points.length) return <p className="record-empty">{emptyText}</p>;
   const active = points.find((p) => p.id === activeId);
-  const max = Math.max(...points.map((p) => p.value), 1);
+  const values = points.map((p) => p.value);
+  const highest = Math.max(...values);
+  const lowest = Math.min(...values);
+  // Folga de 15% (ou 5% do valor, com um único valor) acima e abaixo.
+  const pad = (highest - lowest) * 0.15 || highest * 0.05 || 1;
+  const min = fitToData ? Math.max(0, lowest - pad) : 0;
+  const max = fitToData ? highest + pad : Math.max(highest, 1);
   const x = (i: number) =>
     points.length === 1 ? 320 : 65 + (i / (points.length - 1)) * 540;
-  const y = (v: number) => 200 - (v / max) * 170;
+  const y = (v: number) => {
+    const share = (v - min) / (max - min);
+    return 200 - (lowerIsBetter ? 1 - share : share) * 170;
+  };
   const path = points
     .map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.value)}`)
     .join(' ');
@@ -45,20 +65,23 @@ export function ProgressChart({
           role="group"
           aria-label={`${label}: ${points.length} ${points.length === 1 ? 'ponto registrado' : 'pontos registrados'}`}
         >
-          {[0, 0.5, 1].map((t) => (
-            <g key={t}>
-              <line
-                x1={65}
-                x2={605}
-                y1={y(t * max)}
-                y2={y(t * max)}
-                className="strength-chart-grid"
-              />
-              <text x={55} y={y(t * max) + 4} textAnchor="end">
-                {number(t * max)}
-              </text>
-            </g>
-          ))}
+          {[0, 0.5, 1].map((t) => {
+            const value = min + t * (max - min);
+            return (
+              <g key={t}>
+                <line
+                  x1={65}
+                  x2={605}
+                  y1={y(value)}
+                  y2={y(value)}
+                  className="strength-chart-grid"
+                />
+                <text x={55} y={y(value) + 4} textAnchor="end">
+                  {format(value)}
+                </text>
+              </g>
+            );
+          })}
           {points.length > 1 && (
             <path d={path} className="strength-chart-line" fill="none" />
           )}
@@ -80,7 +103,7 @@ export function ProgressChart({
                 fill="transparent"
                 role="button"
                 tabIndex={0}
-                aria-label={`${displayDate(p.date)} · ${p.name}: ${number(p.value)} ${unit}`}
+                aria-label={`${displayDate(p.date)} · ${p.name}: ${format(p.value)} ${unit}`}
                 aria-describedby={
                   active?.id === p.id ? `${id}-tooltip` : undefined
                 }
@@ -128,14 +151,13 @@ export function ProgressChart({
         <p id={`${id}-tooltip`} role="tooltip" className="strength-tooltip">
           {displayDate(active.date)} · {active.name} ·{' '}
           <strong>
-            {number(active.value)} {unit}
+            {format(active.value)} {unit}
           </strong>
         </p>
       )}
       <p className="record-hint">
-        Cada ponto representa uma sessão registrada, em ordem cronológica.
-        Toque, passe o mouse ou use Tab e as setas para consultar valores.{' '}
-        {points.length === 1 ? 'Seu primeiro ponto já está aqui.' : ''}
+        {hint} Toque, passe o mouse ou use Tab e as setas para consultar
+        valores. {points.length === 1 ? 'Seu primeiro ponto já está aqui.' : ''}
       </p>
     </figure>
   );
