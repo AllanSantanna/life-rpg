@@ -1,0 +1,6 @@
+{
+  "decision": "covered-by-existing-release",
+  "release": "2026-12-02",
+  "reviewedAt": "2026-12-04",
+  "reason": "Versão 1.2.1: corrige a escolha do livro em Registrar leitura, recurso anunciado em 2026-12-02, e passa a exibir o número da versão nas Novidades."
+}

@@ -77,7 +77,8 @@ Quando o usuário solicitar publicação, merge ou deploy de uma nova versão,
 2. Examinar todas as alterações que serão publicadas desde essa versão.
 3. Analisar os commits e diffs relevantes.
 4. Agrupar funcionalidades relacionadas.
-5. Criar uma única entrada no catálogo para a publicação.
+5. Definir a nova versão em SemVer (`MAJOR.MINOR.PATCH`) e criar uma única
+   entrada no catálogo para a publicação, com essa `version`.
 6. Escrever descrições curtas, voltadas aos usuários.
 7. Evitar duplicações e funcionalidades já publicadas.
 8. Executar os testes relevantes e `npm run release-notes:check`.

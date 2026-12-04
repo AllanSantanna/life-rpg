@@ -231,6 +231,7 @@ describe('useWhatsNew', () => {
     seed(current);
     const next: Release = {
       id: '2027-01-15',
+      version: '1.3.0',
       groups: [
         {
           title: 'Treinos',
