@@ -502,3 +502,12 @@ O [Mapa muscular](../../apps/web/src/modules/workouts/advanced/muscle-map/README
 local de 24 px, detalhes abaixo em contêineres menores e painel lateral a partir
 de 820 px de largura disponível. A geometria anatômica não dita o tamanho dos
 controles alternativos. Cores e borda de seleção também possuem rótulos textuais.
+
+O mapa cardiorrespiratório da Corrida
+([CardioMap](../../apps/web/src/modules/workouts/running/CardioMap.tsx)) usa o
+mesmo cabeçalho, abas de modo, legenda e faixas de cor (`.muscle-v2-*`,
+`.muscle-tone-*`). A figura é uma ilustração anatômica em domínio público
+([procedência](../../apps/web/src/modules/workouts/running/art/PROVENANCE.md)),
+em cinza por cima de uma camada da cor da faixa recortada pela própria imagem
+(`mask`), com crédito visível abaixo. Não é interativa: a leitura em texto
+acompanha a figura.

@@ -13,12 +13,14 @@ As modalidades ficam em abas oficiais (`Tabs`, bloco `workout-modality`):
 abaixo das abas e valem para todas. A aba inicial é a modalidade registrada
 mais recentemente (`initialModality`); sem corridas, abre em Musculação.
 
-**Corrida:** resumo dos últimos 7 dias (distância, número de corridas, tempo e
-ritmo médio ponderado pela distância), “Registrar corrida” numa janela
-(`FormDialog`) e três abas (`Tabs`, bloco `running-tabs`), abrindo em
-Evolução:
+**Corrida:** mesmo espaço visual da Musculação avançada (`.strength-workspace`):
+“Registrar corrida” no topo, numa janela (`FormDialog`), e quatro abas com
+ícone ([WorkoutTabs](WorkoutTabs.tsx), compartilhado com a Musculação),
+abrindo em Evolução:
 
-- **Evolução:** período de Meu Progresso (`PeriodControl`, padrão 1M), totais
+- **Evolução:** resumo dos últimos 7 dias (distância, número de corridas, tempo
+  e ritmo médio ponderado pela distância), período de Meu Progresso
+  (`PeriodControl`, padrão 1M), totais
   do período, **Distância por semana** (semanas iniciadas na segunda-feira, com
   zero nas semanas sem corrida; em 7D, por dia), no visual de barras do volume,
   e **Ritmo por corrida** (`ProgressChart` com eixo ajustado aos valores e
@@ -28,6 +30,7 @@ Evolução:
   melhor ritmo (a partir de 1 km), melhor ritmo em 5 km, 10 km, meia e
   maratona ou mais, maior semana e total. Sem parciais, o recorde de 5 km é o
   melhor ritmo entre corridas de 5 km ou mais; em empate, vale a mais antiga.
+- **Mapa (cardiorrespiratório):** ver [Mapa cardiorrespiratório](#mapa-cardiorrespiratório).
 - **Histórico:** só aparece quando a aba é escolhida; Editar e Excluir
   (`ActionMenu` e `ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até
   três casas) e tempo (`CustomTimePicker` com `withSeconds`, digitação `mm:ss`);
@@ -38,6 +41,35 @@ Evolução:
   digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
   `records.cardioSessions` (armazenamento v11, ver
   [persistência](../../shared/storage/README.md)).
+
+## Mapa cardiorrespiratório
+
+Leitura somente de consulta, com o cabeçalho, as abas de modo, a legenda e as
+faixas de cor da Recuperação do mapa muscular (≥ 90%, 70–89%, 50–69%, < 50%,
+indeterminado). Não grava nada e não altera XP, Radar, níveis ou classes. Não
+mede capacidade nem volume pulmonar, que só a espirometria avalia; o texto da
+tela diz isso. Cálculos em [running/cardio.ts](running/cardio.ts).
+
+- **Condicionamento:** VDOT (VO2máx estimado pelo desempenho, ml/kg/min) pelas
+  equações de Daniels e Gilbert (1979): custo de oxigênio
+  `−4,6 + 0,182258·v + 0,000104·v²` (v em m/min) dividido pela fração
+  sustentável `0,8 + 0,1894393·e^(−0,012778·t) + 0,2989558·e^(−0,1932605·t)`
+  (t em minutos). Exemplo verificado em teste: 5 km em 25:00 dá 38,3. Só entram
+  corridas do tipo **Prova**, de 1,5 km e 3,5 min a 300 min (faixa em que as
+  equações foram ajustadas), porque treinos leves subestimam o resultado. O
+  percentual é o melhor VDOT dos últimos 90 dias em relação ao melhor de todo o
+  histórico (100%). Sem prova recente, mostra só o melhor histórico.
+  **Pendência:** os coeficientes foram conferidos pelo exemplo de 5 km, não
+  contra a tabela oficial completa de Daniels.
+- **Recuperação aeróbica:** carga de cada corrida dos últimos 14 dias pelo
+  método session-RPE de Foster (esforço percebido × minutos; sem esforço
+  informado, vale 5 e a tela avisa), com meia-vida de 48 horas contada do fim
+  do dia da corrida (estimativa conservadora, como no mapa muscular sem
+  horário). Índice `100 × e^(−carga residual ÷ 300)`, limitado a 99%. Escala,
+  meia-vida e esforço padrão são escolhas do aplicativo, não medida fisiológica
+  validada.
+- **Ilustração:** “Human Lungs”, NIAID NIH BioArt Source, domínio público
+  ([procedência e adaptações](running/art/PROVENANCE.md)), com crédito visível.
 
 ## Organização
 

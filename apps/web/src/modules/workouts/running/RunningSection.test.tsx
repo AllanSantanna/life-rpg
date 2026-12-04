@@ -302,4 +302,110 @@ describe('Treinos: seção de Corrida', () => {
     );
     expect(row('Total acumulado')).toHaveTextContent('17,5 km em 3 corridas');
   });
+
+  it('segue as abas com ícone da Musculação avançada, com teclado', () => {
+    open(withRuns([run('a')]));
+    fireEvent.click(runTab());
+    const tabs = screen.getByRole('tablist', {
+      name: 'Acompanhamento da corrida',
+    });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((tab) => tab.getAttribute('aria-label')),
+    ).toEqual([
+      'Evolução',
+      'Recordes',
+      'Mapa cardiorrespiratório',
+      'Histórico (1)',
+    ]);
+    const evolution = within(tabs).getByRole('tab', { name: 'Evolução' });
+    expect(evolution).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(evolution, { key: 'ArrowRight' });
+    const records = within(tabs).getByRole('tab', { name: 'Recordes' });
+    expect(records).toHaveAttribute('aria-selected', 'true');
+    expect(records).toHaveFocus();
+    fireEvent.keyDown(records, { key: 'End' });
+    expect(within(tabs).getByRole('tab', { name: /^Histórico/ })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(evolution).toHaveFocus();
+  });
+
+  it('mostra o mapa cardiorrespiratório por condicionamento e recuperação', () => {
+    open(
+      withRuns([
+        run('prova', {
+          kind: 'race',
+          distanceMeters: 5000,
+          durationSeconds: 1500,
+        }),
+        run('leve', { date: '2026-11-12', effort: 4 }),
+      ]),
+    );
+    fireEvent.click(runTab());
+    fireEvent.click(
+      screen.getByRole('tab', { name: 'Mapa cardiorrespiratório' }),
+    );
+    const map = screen.getByRole('region', {
+      name: 'Mapa cardiorrespiratório',
+    });
+    const modes = within(map).getByRole('tablist', {
+      name: 'Modo do mapa cardiorrespiratório',
+    });
+    expect(
+      within(modes).getByRole('tab', { name: 'Condicionamento' }),
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(map).getByRole('img', {
+        name: 'Pulmões e vias aéreas · Condicionamento: 100%',
+      }),
+    ).toBeVisible();
+    expect(map).toHaveTextContent(
+      'VDOT atual 38,3 (prova de 5 km em 13/11/2026).',
+    );
+    expect(map).toHaveTextContent('Estimativa alta');
+    expect(map).toHaveTextContent(
+      'Ilustração: NIAID NIH BioArt Source (bioart.niaid.nih.gov/bioart/231)',
+    );
+    expect(map).toHaveTextContent('Não mede capacidade pulmonar');
+
+    fireEvent.keyDown(
+      within(modes).getByRole('tab', { name: 'Condicionamento' }),
+      { key: 'ArrowRight' },
+    );
+    const recovery = within(modes).getByRole('tab', {
+      name: 'Recuperação aeróbica',
+    });
+    expect(recovery).toHaveAttribute('aria-selected', 'true');
+    expect(recovery).toHaveFocus();
+    expect(
+      within(map).getByRole('img', {
+        name: /^Pulmões e vias aéreas · Recuperação aeróbica: \d+%$/,
+      }),
+    ).toBeVisible();
+    expect(map).toHaveTextContent('2 corridas nos últimos 14 dias');
+    // A prova não informa esforço: o cálculo assume esforço 5 e avisa.
+    expect(map).toHaveTextContent(
+      '1 corrida sem esforço informado: considerado esforço 5.',
+    );
+  });
+
+  it('pede uma prova quando não há como estimar o condicionamento', () => {
+    open(withRuns([run('leve', { kind: 'easy' })]));
+    fireEvent.click(runTab());
+    fireEvent.click(
+      screen.getByRole('tab', { name: 'Mapa cardiorrespiratório' }),
+    );
+    const map = screen.getByRole('region', {
+      name: 'Mapa cardiorrespiratório',
+    });
+    expect(
+      within(map).getByRole('img', {
+        name: 'Pulmões e vias aéreas · Condicionamento: Sem dados suficientes',
+      }),
+    ).toBeVisible();
+    expect(map).toHaveTextContent(
+      'Registre uma corrida do tipo Prova (esforço máximo, a partir de 1,5 km) para estimar o condicionamento.',
+    );
+  });
 });
