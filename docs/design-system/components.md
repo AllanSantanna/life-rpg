@@ -202,7 +202,7 @@ largura, teclado, toque e contraste no celular.
 | Título de seção           | [SectionHeading](../../apps/web/src/shared/components/SectionHeading.tsx)                                                                                                          |
 | Barra com valor acessível | [ProgressBar](../../apps/web/src/shared/components/ProgressBar.tsx)                                                                                                                |
 | Navegação principal       | [Navigation](../../apps/web/src/app/Navigation.tsx), botões com `aria-current`                                                                                                     |
-| Abas de treino            | [AdvancedWorkouts](../../apps/web/src/modules/workouts/advanced/AdvancedWorkouts.tsx), `tablist/tab/tabpanel` e teclado                                                            |
+| Abas de treino            | [WorkoutTabs](../../apps/web/src/modules/workouts/WorkoutTabs.tsx): abas com ícone da Musculação avançada e da Corrida, `tablist/tab/tabpanel` e teclado                           |
 | Listas e resumos          | `.record-list` e `Summary` com `dl/dt/dd`                                                                                                                                          |
 | Linhas de séries          | `SessionPanel`, grade CSS com grupos rotulados e cabeçalho visual; não é tabela HTML genérica                                                                                      |
 | Gráfico financeiro        | [FinancialChart](../../apps/web/src/modules/finances/FinancialChart.tsx), modelo separado em `chartModel.ts`                                                                       |

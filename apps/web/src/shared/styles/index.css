@@ -5026,7 +5026,8 @@ input.custom-date-picker__validation {
 }
 .strength-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Quantidade de abas definida por WorkoutTabs (5 na Musculação). */
+  grid-template-columns: repeat(var(--strength-tab-count, 5), minmax(0, 1fr));
   gap: 8px;
   overflow: visible;
   padding-bottom: 18px;
@@ -5698,7 +5699,7 @@ input.custom-date-picker__validation {
     border-radius: 13px;
   }
   .strength-tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--strength-tab-count, 5), minmax(0, 1fr));
     gap: 6px;
   }
   .strength-tabs button {
