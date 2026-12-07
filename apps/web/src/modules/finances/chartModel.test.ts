@@ -45,6 +45,28 @@ function chartRecords(): LifeRecords {
     ],
   };
 }
+function investedRecords(): LifeRecords {
+  return {
+    ...chartRecords(),
+    investments: [{ id: 'a', name: 'Ação', category: 'Ações' }],
+    investmentEntries: [
+      {
+        id: 'buy',
+        investmentId: 'a',
+        kind: 'contribution',
+        amountCents: 5000,
+        date: '2026-10-25',
+      },
+      {
+        id: 'more',
+        investmentId: 'a',
+        kind: 'contribution',
+        amountCents: 2000,
+        date: '2026-11-05',
+      },
+    ],
+  };
+}
 describe('Projeção do gráfico de patrimônio', () => {
   it('filtra 7/30/365 dias sem adicionar datas ou usar resultado mensal como patrimônio', () => {
     const records = chartRecords();
@@ -162,5 +184,24 @@ describe('Projeção do gráfico de patrimônio', () => {
         { x: 180, y: 80 },
       ]),
     ).toBe('M 0 100 C 30 100, 60 20, 90 20 C 120 20, 150 80, 180 80');
+  });
+  it('patrimônio investido ignora o saldo e as datas de receitas e despesas', () => {
+    const model = wealthChartModel(investedRecords(), today, 30, 'invested');
+    expect(model.points.map((p) => [p.date, p.value])).toEqual([
+      ['2026-10-25', 5000],
+      ['2026-11-05', 7000],
+    ]);
+    expect(model.currentValue).toBe(7000);
+    expect(model.change).toBe(2000);
+    // A visão de patrimônio total continua somando o saldo (os aportes
+    // saíram dele, então o total não muda).
+    const total = wealthChartModel(investedRecords(), today, 30);
+    expect(total.currentValue).toBe(120000);
+    expect(total.current.cash).toBe(113000);
+  });
+  it('patrimônio investido fica vazio sem investimentos', () => {
+    const model = wealthChartModel(chartRecords(), today, 365, 'invested');
+    expect(model.points).toEqual([]);
+    expect(model.currentValue).toBe(0);
   });
 });

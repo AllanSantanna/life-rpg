@@ -256,13 +256,34 @@ const topics = {
       </p>
     ),
   },
+  investedChart: {
+    title: 'Patrimônio investido',
+    body: (
+      <>
+        <p>
+          Mostra somente o valor dos seus investimentos, pelo mesmo cálculo de
+          Valor dos investimentos. O saldo disponível da Carteira não entra.
+        </p>
+        <p>
+          Cada ponto é uma data com operação, avaliação ou cotação. A mudança
+          inclui aportes e retiradas e não representa rentabilidade.
+          Investimentos sem avaliação atual entram pelo custo de aquisição.
+        </p>
+        <p>
+          Semanal, Mensal e Anual usam os últimos 7, 30 e 365 dias. Toque, passe
+          o mouse ou use as setas para ver cada ponto.
+        </p>
+      </>
+    ),
+  },
   investmentCharts: {
     title: 'Gráficos de investimentos',
     body: (
       <>
         <p>
-          <strong>Evolução</strong>: patrimônio total ao longo do tempo (a visão
-          de saldo disponível segue no mesmo gráfico).
+          <strong>Patrimônio investido</strong>: valor dos seus investimentos ao
+          longo do tempo. O saldo da Carteira não entra; para vê-lo, use
+          Evolução financeira na aba Carteira.
         </p>
         <p>
           <strong>Distribuição dos investimentos</strong>: mostra como o valor

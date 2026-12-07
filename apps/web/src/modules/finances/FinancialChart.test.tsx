@@ -166,4 +166,64 @@ describe('Evolução financeira automática', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Anual' }));
     expect(screen.getByRole('img')).toHaveAccessibleName(/2 pontos/);
   });
+  it('na aba Investimentos mostra só o patrimônio investido, sem alternar para o saldo', () => {
+    const state = records();
+    state.investments = [{ id: 'a', name: 'Ação', category: 'Ações' }];
+    state.investmentEntries = [
+      {
+        id: 'buy',
+        investmentId: 'a',
+        kind: 'contribution',
+        amountCents: 5000,
+        date: '2026-10-25',
+      },
+      {
+        id: 'more',
+        investmentId: 'a',
+        kind: 'contribution',
+        amountCents: 2000,
+        date: '2026-11-05',
+      },
+    ];
+    render(
+      <FinancialChart records={state} today={today} defaultView="invested" />,
+    );
+    const chart = screen.getByRole('region', { name: 'Patrimônio investido' });
+    expect(
+      within(chart).queryByRole('group', { name: 'Visualização financeira' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(chart).getByText('Patrimônio investido atual').nextElementSibling
+        ?.textContent,
+    ).toMatch(/R\$\s70,00/);
+    expect(within(chart).getByRole('img')).toHaveAccessibleName(
+      /Patrimônio investido em reais; 2 pontos/,
+    );
+    const points = within(
+      screen.getByRole('group', { name: 'Pontos do patrimônio investido' }),
+    ).getAllByRole('button');
+    fireEvent.click(points[1]!);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveTextContent('05/11/2026');
+    expect(tooltip).not.toHaveTextContent('Disponível');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ajuda sobre patrimônio investido' }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Patrimônio investido' }),
+    ).toHaveTextContent('saldo disponível da Carteira não entra');
+  });
+  it('patrimônio investido sem investimentos orienta o primeiro cadastro', () => {
+    render(
+      <FinancialChart
+        records={records()}
+        today={today}
+        defaultView="invested"
+      />,
+    );
+    expect(screen.getByText('Seu histórico começa aqui')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Cadastre o primeiro investimento/),
+    ).toBeInTheDocument();
+  });
 });

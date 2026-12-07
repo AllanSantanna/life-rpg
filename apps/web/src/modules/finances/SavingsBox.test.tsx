@@ -120,11 +120,10 @@ describe('Caixinhas pela interface', () => {
     expect(stored().records.movements).toEqual([]);
     expect(stored().records.workouts).toEqual(state.records.workouts);
     expect(stored().records.finance.valuations).toHaveLength(2);
-    const chart = screen.getByRole('region', { name: 'Evolução financeira' });
-    fireEvent.click(
-      within(chart).getByRole('button', { name: 'Patrimônio total' }),
-    );
-    expect(chart).toHaveTextContent('R$ 3.015,00');
+    // Patrimônio investido: só a caixinha; o saldo de R$ 2.000,00 não entra.
+    const chart = screen.getByRole('region', { name: 'Patrimônio investido' });
+    expect(chart).toHaveTextContent('R$ 1.015,00');
+    expect(chart).not.toHaveTextContent('R$ 3.015,00');
     cardMenuAction('Caixinha Reserva', 'Editar investimento Reserva');
     form = screen.getByRole('form', { name: 'Editar investimento' });
     input(form, 'Instituição financeira (opcional)', 'Banco diferente');

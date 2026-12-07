@@ -11,7 +11,7 @@ import { PieChart } from './PieChart';
 import { investmentCategories } from './types';
 
 const chartKinds = [
-  { id: 'evolution', label: 'Evolução' },
+  { id: 'evolution', label: 'Patrimônio investido' },
   { id: 'distribution', label: 'Distribuição' },
   { id: 'cost', label: 'Custo × valor' },
 ] as const;
@@ -58,7 +58,11 @@ export function InvestmentCharts({
         </div>
       </div>
       {kind === 'evolution' ? (
-        <FinancialChart records={records} today={today} defaultView="wealth" />
+        <FinancialChart
+          records={records}
+          today={today}
+          defaultView="invested"
+        />
       ) : !rows.length ? (
         <div className="panel record-section">
           <Empty>
