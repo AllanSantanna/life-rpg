@@ -23,7 +23,7 @@ import type { LifeRecords, RecordCommand } from '../../modules/records/types';
 import type { WorkoutPlan } from '../../modules/workouts/advanced/types';
 import { QUICK_ACTIONS_KEY } from './quickActionsPreference';
 import { QuickActions } from './QuickActions';
-import { selectOption } from '../../test/selectOption';
+import { selectOption, selectTime } from '../../test/selectOption';
 
 /**
  * Ações rápidas pela interface. Dados sintéticos; a data dos testes é
@@ -275,7 +275,11 @@ describe('ação rápida: Treino', () => {
       .getAllByRole('button')
       .map((b) => b.querySelector('strong')?.textContent)
       .filter(Boolean);
-    expect(options).toEqual(['Iniciar Treino A', 'Iniciar Treino B']);
+    expect(options).toEqual([
+      'Iniciar Treino A',
+      'Iniciar Treino B',
+      'Registrar corrida',
+    ]);
     const start = within(menu()).getByRole('button', {
       name: /Iniciar Treino B/,
     });
@@ -309,6 +313,29 @@ describe('ação rápida: Treino', () => {
       plans: [],
       sessions: [],
     });
+  });
+});
+
+describe('ação rápida: Corrida', () => {
+  it('registra uma corrida pelo passo Treino e confirma depois de salvar', async () => {
+    seed();
+    openMenu();
+    choose(/^Treino/);
+    choose(/Registrar corrida/);
+    const form = quickForm('Registrar corrida');
+    fireEvent.change(within(form).getByLabelText('Distância (km)'), {
+      target: { value: '10' },
+    });
+    selectTime(within(form).getByRole('combobox', { name: 'Tempo' }), '55:00');
+    expect(form).toHaveTextContent('Ritmo 5:30 /km');
+    fireEvent.click(
+      within(form).getByRole('button', { name: 'Adicionar corrida' }),
+    );
+    expect(await screen.findByText('Corrida registrada.')).toBeInTheDocument();
+    expect(stored().records.cardioSessions).toEqual([
+      expect.objectContaining({ distanceMeters: 10000, durationSeconds: 3300 }),
+    ]);
+    expect(stored().records.workouts).toEqual([{ date: today, trained: true }]);
   });
 });
 

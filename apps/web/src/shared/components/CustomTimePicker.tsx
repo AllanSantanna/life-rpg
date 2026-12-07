@@ -14,13 +14,18 @@ import {
   DURATION_MAX_HOURS,
   durationHours,
   formatDuration,
+  formatDurationSeconds,
   hours,
+  isDurationSecondsValue,
   isDurationValue,
   isTimeValue,
+  maskDurationSecondsText,
+  parseDurationSecondsText,
   parseDurationText,
   maskTimeText,
   minutes,
   parseTimeText,
+  seconds,
 } from '../dates/time';
 
 interface Props {
@@ -38,8 +43,22 @@ interface Props {
   mode?: 'time' | 'duration';
   /** Só no modo `duration`: maior número de horas (padrão 23, até 99). */
   maxHours?: number;
+  /**
+   * Só no modo `duration`: acrescenta a coluna de segundos e usa o valor
+   * "HH:mm:ss" (ex.: tempo de uma corrida). Na digitação, "28:30" significa
+   * 28 min 30 s.
+   */
+  withSeconds?: boolean;
 }
-type Column = 'hour' | 'minute';
+type Column = 'hour' | 'minute' | 'second';
+const columnText: Record<
+  Column,
+  { title: string; list: string; unit: string }
+> = {
+  hour: { title: 'Hora', list: 'Horas', unit: 'horas' },
+  minute: { title: 'Min', list: 'Minutos', unit: 'minutos' },
+  second: { title: 'Seg', list: 'Segundos', unit: 'segundos' },
+};
 const pageStep = 5;
 /** Altura aproximada do painel completo; abaixo disso, o campo sobe antes de abrir. */
 const panelHeight = 440;
@@ -64,6 +83,12 @@ const modeText = {
   },
 } as const;
 
+/** Textos da duração com segundos (`withSeconds`). */
+const secondsText = {
+  ...modeText.duration,
+  invalid: 'Informe a duração como mm:ss (28:30) ou HH:mm:ss (1:05:12).',
+} as const;
+
 /**
  * Seletor de horário de 24 horas no padrão visual do CustomDatePicker. No
  * modo `duration`, o mesmo controle escolhe quanto tempo algo durou.
@@ -77,12 +102,24 @@ export function CustomTimePicker({
   describedBy,
   mode = 'time',
   maxHours = DURATION_MAX_HOURS,
+  withSeconds = false,
 }: Props) {
-  const texts = modeText[mode];
   const duration = mode === 'duration';
+  const precise = duration && withSeconds;
+  const texts = precise ? secondsText : modeText[mode];
   // Duração aceita horas acima de 23 (ex.: audiolivros); horário, não.
   const valid = (candidate: string) =>
-    duration ? isDurationValue(candidate, maxHours) : isTimeValue(candidate);
+    precise
+      ? isDurationSecondsValue(candidate, maxHours)
+      : duration
+        ? isDurationValue(candidate, maxHours)
+        : isTimeValue(candidate);
+  const order: Column[] = precise
+    ? ['hour', 'minute', 'second']
+    : ['hour', 'minute'];
+  const zero = precise ? '00:00:00' : '00:00';
+  const format = (candidate: string) =>
+    precise ? formatDurationSeconds(candidate) : formatDuration(candidate);
   const hourList = duration ? durationHours(maxHours) : hours;
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -100,15 +137,30 @@ export function CustomTimePicker({
     beforeClose: hideDialog,
   });
   const initial = () =>
-    valid(value) ? value : duration ? '00:30' : currentTime();
+    valid(value)
+      ? value
+      : precise
+        ? '00:30:00'
+        : duration
+          ? '00:30'
+          : currentTime();
   const [draft, setDraft] = useState(initial);
   const [focusColumn, setFocusColumn] = useState<Column>('hour');
   const [text, setText] = useState(value);
   const [error, setError] = useState('');
   // showModal() foca o primeiro botão; na abertura o foco deve ir à hora.
   const focusOnOpen = useRef(false);
-  const hour = draft.slice(0, 2),
-    minute = draft.slice(3, 5);
+  const units: Record<Column, string> = {
+    hour: draft.slice(0, 2),
+    minute: draft.slice(3, 5),
+    second: draft.slice(6, 8),
+  };
+  const hour = units.hour,
+    minute = units.minute;
+  const compose = (next: Record<Column, string>) =>
+    order.map((column) => next[column]).join(':');
+  const nextColumn = (column: Column) => order[order.indexOf(column) + 1];
+  const previousColumn = (column: Column) => order[order.indexOf(column) - 1];
   const close = (restore = true) => popover.close(restore);
   function begin() {
     if (disabled) return;
@@ -135,7 +187,7 @@ export function CustomTimePicker({
       setError(texts.invalid);
       return;
     }
-    if ((!next && required) || (duration && next === '00:00')) {
+    if ((!next && required) || (duration && next === zero)) {
       setError(texts.required);
       return;
     }
@@ -144,20 +196,24 @@ export function CustomTimePicker({
     close();
   }
   function applyText() {
-    const parsed = duration
-      ? parseDurationText(text, maxHours)
-      : parseTimeText(text);
+    const parsed = precise
+      ? parseDurationSecondsText(text, maxHours)
+      : duration
+        ? parseDurationText(text, maxHours)
+        : parseTimeText(text);
     if (!text.trim()) commit('');
     else if (parsed === null) setError(texts.invalid);
     else commit(parsed);
   }
+  const listOf = (column: Column) =>
+    column === 'hour' ? hourList : column === 'minute' ? minutes : seconds;
   function pick(column: Column, unit: string) {
-    setDraft(column === 'hour' ? `${unit}:${minute}` : `${hour}:${unit}`);
+    setDraft(compose({ ...units, [column]: unit }));
     setError('');
   }
   function columnKey(column: Column, event: KeyboardEvent<HTMLDivElement>) {
-    const list = column === 'hour' ? hourList : minutes;
-    const index = list.indexOf(column === 'hour' ? hour : minute);
+    const list = listOf(column);
+    const index = list.indexOf(units[column]);
     const last = list.length - 1;
     const target: Record<string, number> = {
       ArrowUp: Math.max(0, index - 1),
@@ -172,14 +228,15 @@ export function CustomTimePicker({
       pick(column, list[target[event.key]!]!);
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (column === 'hour') setFocusColumn('minute');
+      const next = nextColumn(column);
+      if (next) setFocusColumn(next);
       else commit(draft);
-    } else if (event.key === 'ArrowRight' && column === 'hour') {
+    } else if (event.key === 'ArrowRight' && nextColumn(column)) {
       event.preventDefault();
-      setFocusColumn('minute');
-    } else if (event.key === 'ArrowLeft' && column === 'minute') {
+      setFocusColumn(nextColumn(column)!);
+    } else if (event.key === 'ArrowLeft' && previousColumn(column)) {
       event.preventDefault();
-      setFocusColumn('hour');
+      setFocusColumn(previousColumn(column)!);
     }
   }
   function backdrop(event: {
@@ -262,10 +319,7 @@ export function CustomTimePicker({
     focusOnOpen.current = false;
   }, [popover.open, focusColumn, draft]);
   const shown = valid(value) ? value : '';
-  const columns: { key: Column; title: string; list: string[] }[] = [
-    { key: 'hour', title: 'Hora', list: hourList },
-    { key: 'minute', title: 'Min', list: minutes },
-  ];
+  const columns = order.map((key) => ({ key, list: listOf(key) }));
   return (
     <span className="custom-date-picker custom-time-picker">
       <button
@@ -299,7 +353,7 @@ export function CustomTimePicker({
               : 'custom-date-picker__placeholder'
           }
         >
-          {(duration ? formatDuration(shown) : shown) || texts.empty}
+          {(duration ? format(shown) : shown) || texts.empty}
         </span>
         <Icon name="chevron" size={14} className="custom-select__chevron" />
       </button>
@@ -338,7 +392,7 @@ export function CustomTimePicker({
             </div>
             <p className="custom-time-picker__preview" aria-live="polite">
               {duration ? (
-                formatDuration(draft)
+                format(draft)
               ) : (
                 <>
                   {hour}
@@ -347,19 +401,23 @@ export function CustomTimePicker({
                 </>
               )}
             </p>
-            <div className="custom-time-picker__columns">
-              {columns.map(({ key, title, list }) => {
-                const selected = key === 'hour' ? hour : minute;
+            <div
+              className="custom-time-picker__columns"
+              data-columns={order.length}
+            >
+              {columns.map(({ key, list }) => {
+                const selected = units[key];
+                const next = nextColumn(key);
                 return (
                   <div
                     key={key}
                     className="custom-time-picker__column"
                     data-column={key}
                   >
-                    <span aria-hidden="true">{title}</span>
+                    <span aria-hidden="true">{columnText[key].title}</span>
                     <div
                       role="listbox"
-                      aria-label={key === 'hour' ? 'Horas' : 'Minutos'}
+                      aria-label={columnText[key].list}
                       onKeyDown={(event) => columnKey(key, event)}
                     >
                       {list.map((unit) => (
@@ -367,13 +425,13 @@ export function CustomTimePicker({
                           role="option"
                           key={unit}
                           aria-selected={unit === selected}
-                          aria-label={`${unit} ${key === 'hour' ? 'horas' : 'minutos'}`}
+                          aria-label={`${unit} ${columnText[key].unit}`}
                           tabIndex={unit === selected ? 0 : -1}
                           data-selected={unit === selected}
                           onClick={() => {
                             pick(key, unit);
-                            if (key === 'hour') setFocusColumn('minute');
-                            else commit(`${hour}:${unit}`);
+                            if (next) setFocusColumn(next);
+                            else commit(compose({ ...units, [key]: unit }));
                           }}
                         >
                           {unit}
@@ -391,13 +449,17 @@ export function CustomTimePicker({
                   id={`${id}-typed`}
                   inputMode="numeric"
                   autoComplete="off"
-                  maxLength={5}
-                  placeholder="HH:mm"
+                  maxLength={precise ? 8 : 5}
+                  placeholder={precise ? 'mm:ss' : 'HH:mm'}
                   value={text}
                   aria-invalid={!!error || undefined}
                   aria-describedby={error ? `${id}-error` : undefined}
                   onChange={(event) => {
-                    setText(maskTimeText(event.target.value));
+                    setText(
+                      precise
+                        ? maskDurationSecondsText(event.target.value)
+                        : maskTimeText(event.target.value),
+                    );
                     setError('');
                   }}
                   onKeyDown={(event) => {

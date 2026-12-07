@@ -8,6 +8,7 @@ import {
   compareProgress,
   exerciseRecords,
   loadPoints,
+  recordHighlights,
   topSet,
   trainedExercises,
   volumeSummary,
@@ -248,6 +249,59 @@ describe('Recordes', () => {
     expect(exerciseRecords(edited, today)[0]!.load.weight).toBe(50);
     expect(exerciseRecords([before[0]!], today)[0]!.load.weight).toBe(50);
     expect(exerciseRecords([], today)).toEqual([]);
+  });
+
+  it('destaques: maior carga entre exercícios e sessão com mais carga movimentada', () => {
+    const sessions = [
+      {
+        ...session(
+          'a',
+          '2026-10-01',
+          [testSet('a1', 100, 5), testSet('a2', 100, 5)],
+          'squat',
+        ),
+        planName: 'Treino Pernas',
+      },
+      // Mesma carga máxima depois: o destaque continua sendo o mais antigo.
+      session('b', '2026-11-10', [testSet('b1', 100, 3)]),
+      session('c', '2026-11-12', [testSet('c1', 0, 20)], 'row'),
+    ];
+    const highlights = recordHighlights(
+      exerciseRecords(sessions, today),
+      sessions,
+      today,
+    );
+    expect(highlights.heaviest).toMatchObject({
+      weight: 100,
+      reps: 5,
+      date: '2026-10-01',
+      planName: 'Treino Pernas',
+      exercise: { id: 'squat' },
+    });
+    // 100×5 + 100×5; o 0 kg conta como série, mas não soma carga.
+    expect(highlights.bestSession).toEqual({
+      volume: 1000,
+      date: '2026-10-01',
+      planName: 'Treino Pernas',
+    });
+  });
+
+  it('destaques vazios sem carga registrada; aquecimento e sessões abertas ficam fora', () => {
+    const sessions = [
+      session('a', '2026-11-01', [testSet('a1', 0, 15)], 'row'),
+      session('b', '2026-11-02', [testSet('b1', 80, 10, 'warmup')]),
+      {
+        ...session('c', '2026-11-03', [testSet('c1', 90, 10)]),
+        status: 'in_progress' as const,
+      },
+    ];
+    expect(
+      recordHighlights(exerciseRecords(sessions, today), sessions, today),
+    ).toEqual({ heaviest: null, bestSession: null });
+    expect(recordHighlights([], [], today)).toEqual({
+      heaviest: null,
+      bestSession: null,
+    });
   });
 
   it('preserva os recordes secundários existentes sem estimativas', () => {

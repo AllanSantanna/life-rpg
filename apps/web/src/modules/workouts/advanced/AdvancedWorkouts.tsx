@@ -1,9 +1,5 @@
 import { planStart } from './startSession';
-import {
-  Icon as WorkoutIcon,
-  type IconName as WorkoutIconName,
-} from '../../../shared/components/Icon';
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActionButton } from '../../../shared/components/ActionButton';
 import { StatusDialog } from '../../../shared/components/StatusDialog';
 import { plural } from '../../../shared/lib/plural';
@@ -16,7 +12,9 @@ import { SessionPanel } from './SessionPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { StatisticsPanels } from './StatisticsPanels';
 import { MyProgress } from './MyProgress';
+import { StrengthRecords } from './StrengthRecords';
 import type { AdvancedCommandHandler, AdvancedWorkoutState } from './types';
+import { WorkoutTabs, type WorkoutTab } from '../WorkoutTabs';
 const tabs = [
   { id: 'plans', label: 'Minhas fichas', short: 'Fichas', icon: 'dumbbell' },
   {
@@ -26,20 +24,21 @@ const tabs = [
     icon: 'play',
   },
   { id: 'history', label: 'Histórico', short: 'Histórico', icon: 'history' },
-  // Evolução, Recordes e Volume reunidos numa única aba.
+  // Evolução e Volume do período; Recordes (todo o histórico) logo depois.
   {
     id: 'progress',
     label: 'Meu Progresso',
     short: 'Progresso',
     icon: 'chart',
   },
+  { id: 'records', label: 'Recordes', short: 'Recordes', icon: 'trophy' },
   {
     id: 'muscles',
     label: 'Mapa muscular',
     short: 'Mapa muscular',
     icon: 'body',
   },
-] as const;
+] as const satisfies readonly WorkoutTab<string>[];
 type Tab = (typeof tabs)[number]['id'];
 export function AdvancedWorkouts({
   state,
@@ -62,7 +61,6 @@ export function AdvancedWorkouts({
   const [sessionId, setSessionId] = useState<string | null>(
     activeSession?.id ?? null,
   );
-  const id = useId();
   const [importing, setImporting] = useState(false);
   const importButton = useRef<HTMLButtonElement>(null);
   // Fica no componente pai para sobreviver ao fechamento da importação.
@@ -84,23 +82,6 @@ export function AdvancedWorkouts({
     setSessionId(focusId);
     setTab('session');
   }, [focusNonce, focusId]);
-  function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const next =
-      event.key === 'ArrowRight'
-        ? (index + 1) % tabs.length
-        : event.key === 'ArrowLeft'
-          ? (index + tabs.length - 1) % tabs.length
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? tabs.length - 1
-              : null;
-    if (next !== null) {
-      event.preventDefault();
-      setTab(tabs[next]!.id);
-      document.getElementById(`${id}-tab-${tabs[next]!.id}`)?.focus();
-    }
-  }
   return (
     <section
       className="panel record-section strength-workspace"
@@ -134,31 +115,11 @@ export function AdvancedWorkouts({
               Importar treino
             </ActionButton>
           </div>
-          <div role="tablist" aria-label="Musculação" className="strength-tabs">
-            {tabs.map((t, index) => (
-              <button
-                type="button"
-                role="tab"
-                key={t.id}
-                id={`${id}-tab-${t.id}`}
-                aria-label={t.label}
-                aria-controls={`${id}-panel`}
-                aria-selected={tab === t.id}
-                tabIndex={tab === t.id ? 0 : -1}
-                onClick={() => setTab(t.id)}
-                onKeyDown={(e) => moveTab(e, index)}
-              >
-                <WorkoutIcon name={t.icon as WorkoutIconName} />
-                <span>{t.short}</span>
-              </button>
-            ))}
-          </div>
-          <div
-            id={`${id}-panel`}
-            role="tabpanel"
-            aria-labelledby={`${id}-tab-${tab}`}
-            tabIndex={0}
-            className="strength-tabpanel"
+          <WorkoutTabs
+            label="Musculação"
+            tabs={tabs}
+            active={tab}
+            onChange={setTab}
           >
             {tab === 'plans' && (
               <PlansPanel
@@ -182,10 +143,13 @@ export function AdvancedWorkouts({
               <HistoryPanel state={state} onCommand={onCommand} onOpen={open} />
             )}
             {tab === 'progress' && <MyProgress state={state} today={today} />}
+            {tab === 'records' && (
+              <StrengthRecords state={state} today={today} />
+            )}
             {tab === 'muscles' && (
               <StatisticsPanels state={state} today={today} />
             )}
-          </div>
+          </WorkoutTabs>
         </>
       )}
       {imported && (

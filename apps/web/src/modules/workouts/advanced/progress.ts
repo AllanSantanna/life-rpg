@@ -4,6 +4,7 @@ import {
   exerciseHistory,
   periodDays,
   personalRecords,
+  sessionVolume,
   volumeForDays,
   type TrainingPeriod,
 } from './calculations';
@@ -170,6 +171,43 @@ export function exerciseRecords(
         sensitivity: 'base',
       }),
     );
+}
+
+export interface RecordHighlights {
+  /** Maior carga entre todos os exercícios; no empate, a mais antiga. */
+  heaviest: (TopSet & { exercise: Exercise }) | null;
+  /** Sessão com mais carga movimentada (séries válidas); no empate, a mais antiga. */
+  bestSession: { volume: number; date: string; planName: string } | null;
+}
+
+/**
+ * Destaques dos Recordes, do histórico completo. A maior carga sai das marcas
+ * de cada exercício (`exerciseRecords`; exercícios só com 0 kg não contam) e a
+ * melhor sessão usa o mesmo volume válido da carga movimentada (`sessionVolume`).
+ */
+export function recordHighlights(
+  records: readonly ExerciseRecord[],
+  sessions: readonly WorkoutSession[],
+  today: string,
+): RecordHighlights {
+  let heaviest: RecordHighlights['heaviest'] = null;
+  for (const record of records) {
+    if (record.unloaded) continue;
+    const { load } = record;
+    if (
+      !heaviest ||
+      load.weight > heaviest.weight ||
+      (load.weight === heaviest.weight && load.date < heaviest.date)
+    )
+      heaviest = { ...load, exercise: record.exercise };
+  }
+  let bestSession: RecordHighlights['bestSession'] = null;
+  for (const session of completedSessions(sessions, today)) {
+    const volume = sessionVolume(session);
+    if (volume > 0 && (!bestSession || volume > bestSession.volume))
+      bestSession = { volume, date: session.date, planName: session.planName };
+  }
+  return { heaviest, bestSession };
 }
 
 /**

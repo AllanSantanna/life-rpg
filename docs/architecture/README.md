@@ -75,7 +75,7 @@ excessiva.
 ## Persistência
 
 [playerState.ts](../../apps/web/src/app/playerState.ts) define `PlayerState`,
-validação, migração, `PLAYER_STORAGE_KEY = 'life-rpg:player-state'` e versão 10.
+validação, migração, `PLAYER_STORAGE_KEY = 'life-rpg:player-state'` e versão 12.
 O envelope é `{ version, data }`.
 [transactionalStateStorage.ts](../../apps/web/src/shared/storage/transactionalStateStorage.ts)
 é a fonte de verdade do jogador em IndexedDB. Importação com cópia original,

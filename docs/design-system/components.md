@@ -41,6 +41,7 @@ aparência. Esta tabela é obrigatória para qualquer formulário novo; o ESLint
 | Ano                                        | `CustomDatePicker mode="year"`                                                        | `input type="number"`, select de anos      |
 | Horário (hora do dia)                      | `CustomTimePicker` (modo `time`)                                                      | `input type="time"`, dois campos numéricos |
 | Duração ou tempo decorrido                 | `CustomTimePicker mode="duration"`; `maxHours` acima de 23 h (até 99)                 | `input type="number"` em minutos ou horas  |
+| Duração com segundos (tempo de corrida)    | `CustomTimePicker mode="duration" withSeconds` (valor `HH:mm:ss`; digitação `mm:ss`)  | Campos separados de minutos e segundos     |
 | Posição numa mídia (“Parei em 3 h 5 min”)  | `CustomTimePicker mode="duration"` (o app calcula a diferença)                        | Pedir que a pessoa calcule o tempo         |
 | Quantidade inteira (páginas, séries, dias) | `NumberStepper` (“−” campo “+”, teclado numérico, `min`/`max`)                        | `input type="number"` (setas nativas)      |
 | Quantidade decimal (carga, horas de sono)  | Texto com `inputMode="decimal"` (aceita vírgula)                                      | `input type="number"`                      |
@@ -49,8 +50,8 @@ aparência. Esta tabela é obrigatória para qualquer formulário novo; o ESLint
 | Texto longo                                | `textarea` com a classe do módulo (ex.: `.knowledge-notes`)                           | `input` para anotações                     |
 
 Se nenhum controle atender, **evolua o componente oficial** (novo `mode`,
-nova prop) e documente aqui, como foi feito com `mode="year"` e
-`mode="duration"`. Não crie um campo paralelo nem desative a regra para o
+nova prop) e documente aqui, como foi feito com `mode="year"`,
+`mode="duration"` e `withSeconds`. Não crie um campo paralelo nem desative a regra para o
 módulo. As horas de sono continuam decimais (`7,5`) por serem uma quantidade
 de horas, não um horário nem uma duração escolhida em colunas.
 
@@ -109,7 +110,8 @@ novas, ou ao mexer num desses campos, use `NumberStepper`.
   escolhe o bloco de estilos (`{className}__list`, `__actions`, `__panel`).
   `actions` opcional coloca controles que não são abas ao lado da lista, fora
   do `tablist` (ex.: o botão de privacidade de Finanças). Usado em
-  Finanças (`FinanceTabs`) e na “Biblioteca e histórico” de Conhecimento.
+  Finanças (`FinanceTabs`), na “Biblioteca e histórico” de Conhecimento e nas
+  modalidades de Treinos (Musculação | Corrida, bloco `workout-modality`).
   Reutilize em vez de criar abas locais.
 - [Disclosure](../../apps/web/src/shared/components/Disclosure.tsx): componente
   **oficial** de seção recolhível, usado em Finanças e no Mapa muscular. Botão com
@@ -200,7 +202,8 @@ largura, teclado, toque e contraste no celular.
 | Título de seção           | [SectionHeading](../../apps/web/src/shared/components/SectionHeading.tsx)                                                                                                          |
 | Barra com valor acessível | [ProgressBar](../../apps/web/src/shared/components/ProgressBar.tsx)                                                                                                                |
 | Navegação principal       | [Navigation](../../apps/web/src/app/Navigation.tsx), botões com `aria-current`                                                                                                     |
-| Abas de treino            | [AdvancedWorkouts](../../apps/web/src/modules/workouts/advanced/AdvancedWorkouts.tsx), `tablist/tab/tabpanel` e teclado                                                            |
+| Abas de treino            | [WorkoutTabs](../../apps/web/src/modules/workouts/WorkoutTabs.tsx): abas com ícone da Musculação avançada e da Corrida, `tablist/tab/tabpanel` e teclado                           |
+| Cartões de recorde        | [RecordCard](../../apps/web/src/modules/workouts/RecordCard.tsx): Recordes da Corrida e da Musculação; `primary`, `locked` e selo “Recente”                                        |
 | Listas e resumos          | `.record-list` e `Summary` com `dl/dt/dd`                                                                                                                                          |
 | Linhas de séries          | `SessionPanel`, grade CSS com grupos rotulados e cabeçalho visual; não é tabela HTML genérica                                                                                      |
 | Gráfico financeiro        | [FinancialChart](../../apps/web/src/modules/finances/FinancialChart.tsx), modelo separado em `chartModel.ts`                                                                       |
@@ -208,6 +211,7 @@ largura, teclado, toque e contraste no celular.
 | Cotação de ativos         | [MarketCharts](../../apps/web/src/modules/finances/MarketCharts.tsx): `PriceSparkline` no cartão e `MarketChart` com classes do `FinancialChart`                                   |
 | Radar                     | [EvolutionRadar](../../apps/web/src/modules/evolution/EvolutionRadar.tsx), SVG e valores acessíveis                                                                                |
 | Evolução/volume de treino | [ProgressChart](../../apps/web/src/modules/workouts/advanced/ProgressChart.tsx) e [VolumeChart](../../apps/web/src/modules/workouts/advanced/VolumeChart.tsx)                      |
+| Evolução da corrida       | `ProgressChart` com `fitToData`, `lowerIsBetter` e `format` (ritmo) e barras no visual `.volume-chart` ([RunCharts](../../apps/web/src/modules/workouts/running/RunCharts.tsx))    |
 
 Não existe tabela compartilhada. Para novos dados tabulares, preserve semântica
 de cabeçalhos, leitura e rolagem; não transforme a grade de séries em padrão
@@ -499,3 +503,12 @@ O [Mapa muscular](../../apps/web/src/modules/workouts/advanced/muscle-map/README
 local de 24 px, detalhes abaixo em contêineres menores e painel lateral a partir
 de 820 px de largura disponível. A geometria anatômica não dita o tamanho dos
 controles alternativos. Cores e borda de seleção também possuem rótulos textuais.
+
+O mapa cardiorrespiratório da Corrida
+([CardioMap](../../apps/web/src/modules/workouts/running/CardioMap.tsx)) usa o
+mesmo cabeçalho, abas de modo, legenda e faixas de cor (`.muscle-v2-*`,
+`.muscle-tone-*`). A figura é uma ilustração anatômica em domínio público
+([procedência](../../apps/web/src/modules/workouts/running/art/PROVENANCE.md)),
+em cinza por cima de uma camada da cor da faixa recortada pela própria imagem
+(`mask`), com crédito visível abaixo. Não é interativa: a leitura em texto
+acompanha a figura.

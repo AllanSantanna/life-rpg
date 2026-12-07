@@ -111,6 +111,15 @@ export function syntheticPlayer(scale = 1): PlayerState {
     subject: `Estudo sintético ${i}`,
     minutes: 20 + (i % 40),
   }));
+  r.cardioSessions = range(scale).map((i) => ({
+    id: `run-${i}`,
+    date: day(i),
+    modality: 'running' as const,
+    distanceMeters: 3000 + (i % 20) * 250,
+    durationSeconds: 1200 + (i % 30) * 45,
+    ...(i % 3 ? { kind: 'easy' as const } : {}),
+    ...(i % 4 === 0 ? { stravaId: String(9_000_000_000 + i) } : {}),
+  }));
   const advanced = testState();
   advanced.sessions = range(scale).map((i) => ({
     ...testSession(`session-${i}`, day(i), [testSet(`set-${i}`, 40 + i, 10)]),

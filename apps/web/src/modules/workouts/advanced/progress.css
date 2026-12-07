@@ -119,59 +119,13 @@
   max-width: 720px;
 }
 
-/* Recordes: linhas compactas, em ordem alfabética. */
-.progress-records {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.progress-record {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
-  border-radius: 10px;
-  background: var(--color-background);
-}
-.progress-record__main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-.progress-record__main h4 {
-  min-width: 0;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.progress-record__main p {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
-}
-.progress-record__main small {
-  color: var(--color-muted);
-  font-size: 11px;
-}
-.progress-record__main strong {
-  color: var(--color-focus);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-}
-.progress-record__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 12px;
+/* Recordes: cartões compartilhados (RecordCard, `.record-card`); aqui só
+   os detalhes recolhidos de “Outras marcas” de cada exercício. */
+.progress-record__details {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-foreground) 9%, transparent);
 }
 .progress-record__details summary {
   display: inline-flex;
@@ -205,7 +159,7 @@
 .progress-record__details dd {
   margin: 0;
 }
-.progress-record__details h5 {
+.progress-record__details h6 {
   margin: 0 0 var(--space-1);
   font-size: 12px;
   font-weight: 600;

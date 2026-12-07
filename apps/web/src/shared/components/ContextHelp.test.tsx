@@ -27,6 +27,24 @@ describe('ContextHelp', () => {
     expect(dialog).toHaveFocus();
   });
 
+  it('dentro de uma janela modal, monta a ajuda no próprio diálogo', () => {
+    render(
+      <dialog open aria-label="Importar">
+        <ContextHelp title="Como exportar">
+          <p>Passo a passo.</p>
+        </ContextHelp>
+      </dialog>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ajuda sobre como exportar' }),
+    );
+    const help = screen.getByRole('dialog', { name: 'Como exportar' });
+    expect(help.parentElement?.closest('dialog')).toHaveAttribute(
+      'aria-label',
+      'Importar',
+    );
+  });
+
   it('fecha por Esc e pelo botão, devolvendo o foco ao “?”', () => {
     render(
       <ContextHelp title="Orçamento" label="Ajuda sobre orçamento mensal">

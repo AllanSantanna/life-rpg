@@ -1,7 +1,7 @@
 /**
- * Audita Meu Progresso (Treinos avançados) já aberto: três seções, Antes ×
- * Agora com a diferença real do fixture, recordes, volume em destaque e a
- * ajuda contextual aberta dentro da tela, sem alterar dados.
+ * Audita Meu Progresso (Treinos avançados) já aberto: duas seções, Antes ×
+ * Agora com a diferença real do fixture, volume em destaque e a ajuda
+ * contextual aberta dentro da tela, sem alterar dados.
  */
 export async function auditProgress({ page, width, capture, check }) {
   const touch = width < 768;
@@ -19,25 +19,11 @@ export async function auditProgress({ page, width, capture, check }) {
       }),
     );
   check(
-    sections.join('|') === 'Evolução|Recordes|Volume de treino',
+    sections.join('|') === 'Evolução|Volume de treino',
     'progresso-secoes',
     width,
     `Seções: ${sections.join(', ')}`,
   );
-  // Recordes começam recolhidos; abrir mostra a lista do fixture.
-  const recordsToggle = page.getByRole('button', {
-    name: 'Recordes',
-    exact: true,
-  });
-  check(
-    (await recordsToggle.getAttribute('aria-expanded')) === 'false',
-    'progresso-recordes-recolhidos',
-    width,
-    'Recordes devem começar recolhidos.',
-  );
-  await press(recordsToggle);
-  await page.locator('.progress-record').first().waitFor();
-  await capture(page, 'treinos-progresso-recordes', width);
   const evolution = page.getByRole('region', { name: 'Evolução' });
   // Fixture: 65 kg × 8 e depois 70 kg × 8 no supino.
   check(
@@ -88,5 +74,46 @@ export async function auditProgress({ page, width, capture, check }) {
     'progresso-ajuda-foco',
     width,
     'Fechar a ajuda deve devolver o foco ao “?”.',
+  );
+}
+
+/**
+ * Audita a aba Recordes da Musculação já aberta: três destaques, cartões por
+ * exercício e as seis abas em duas linhas de três até 600 px (uma linha
+ * acima), com os rótulos inteiros.
+ */
+export async function auditStrengthRecords({ page, width, check }) {
+  const records = page.getByRole('region', { name: 'Recordes', exact: true });
+  await records.locator('.record-card').first().waitFor();
+  const highlights = await records
+    .getByRole('list', { name: 'Destaques', exact: true })
+    .getByRole('listitem')
+    .count();
+  check(
+    highlights === 3 &&
+      (await records.getByRole('heading', { level: 5 }).count()) > 0,
+    'recordes-cartoes',
+    width,
+    `Recordes: ${highlights} destaques e cartões por exercício esperados.`,
+  );
+  const tabs = await page
+    .getByRole('tablist', { name: 'Musculação', exact: true })
+    .getByRole('tab')
+    .evaluateAll((elements) =>
+      elements.map((element) => ({
+        top: Math.round(element.getBoundingClientRect().top),
+        clipped: [...element.querySelectorAll('span')].some(
+          (span) => span.scrollWidth > span.clientWidth + 1,
+        ),
+      })),
+    );
+  const rows = new Set(tabs.map((tab) => tab.top)).size;
+  check(
+    tabs.length === 6 &&
+      rows === (width <= 600 ? 2 : 1) &&
+      tabs.every((tab) => !tab.clipped),
+    'recordes-abas',
+    width,
+    `Abas da Musculação: ${tabs.length} em ${rows} linha(s); rótulo cortado: ${tabs.some((tab) => tab.clipped)}.`,
   );
 }

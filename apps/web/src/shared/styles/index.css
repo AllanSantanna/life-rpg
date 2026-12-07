@@ -1432,7 +1432,8 @@
     align-items: center;
     gap: var(--space-2);
   }
-  .knowledge-notes {
+  .knowledge-notes,
+  .run-notes {
     width: 100%;
     min-width: 0;
     min-height: 88px;
@@ -1444,7 +1445,8 @@
     font-size: 14px;
     resize: vertical;
   }
-  .knowledge-notes:focus {
+  .knowledge-notes:focus,
+  .run-notes:focus {
     border-color: var(--area-color, var(--color-primary));
   }
   /* Título com sugestões: lista logo abaixo do campo, no fluxo da página. */
@@ -2521,12 +2523,16 @@
   outline-offset: 1px;
 }
 .context-help__body p,
-.context-help__body ul {
+.context-help__body :is(ul, ol) {
   margin: var(--space-2) 0 0;
 }
-.context-help__body ul {
+.context-help__body :is(ul, ol) {
   padding-left: var(--space-4);
   list-style: disc;
+}
+/* Passo a passo numerado (ex.: exportar do Strava). */
+.context-help__body ol {
+  list-style: decimal;
 }
 .context-help__body li + li {
   margin-top: var(--space-1);
@@ -4198,6 +4204,9 @@ input.custom-date-picker__validation {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+.custom-time-picker__columns[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .custom-time-picker__column > span {
   display: block;
   margin-bottom: 4px;
@@ -4421,7 +4430,8 @@ input.custom-date-picker__validation {
   flex: 1;
 }
 /* Visualmente oculto, mas ainda acionável por .click() em navegadores móveis. */
-.data-backup__file {
+.data-backup__file,
+.strava-import__input {
   position: absolute;
   top: 0;
   left: 0;
@@ -4442,23 +4452,37 @@ input.custom-date-picker__validation {
   margin-bottom: 0;
   overflow-wrap: anywhere;
 }
-.data-backup__preview {
+/* Prévia de arquivo antes de gravar (backup e importação do Strava). */
+.data-backup__preview,
+.strava-import__summary {
   flex-basis: 100%;
   display: grid;
   gap: var(--space-2);
   margin: 0;
 }
-.data-backup__preview > div {
+.data-backup__preview > div,
+.strava-import__summary > div {
   display: grid;
   grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
   gap: var(--space-3);
 }
-.data-backup__preview dt {
+.data-backup__preview dt,
+.strava-import__summary dt {
   color: var(--color-muted);
 }
-.data-backup__preview dd {
+.data-backup__preview dd,
+.strava-import__summary dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+/* Abaixo de 480 px, a coluna de 160 px deixaria valores como datas partidos
+   no meio: rótulo e valor empilham. */
+@media (max-width: 479px) {
+  .data-backup__preview > div,
+  .strava-import__summary > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
 }
 /* Mesmas dimensões de controle dos tokens; sem isso .record-primary fica sem
    padding fora de .strength-workspace. */
@@ -4489,6 +4513,290 @@ input.custom-date-picker__validation {
   .data-backup__preview > div {
     gap: 2px;
   }
+}
+
+/* Modalidades de Treinos (Musculação | Corrida): abas oficiais, como em
+   Finanças; o painel empilha o conteúdo da modalidade com o espaçamento da
+   página. */
+.workout-modality,
+.workout-modality__panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.workout-modality__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 480px;
+}
+/* Corrida: usa o espaço da Musculação avançada (.strength-workspace,
+   .strength-tabs com ícones); aqui só o conteúdo próprio das abas. */
+.running-evolution,
+.cardio-map__panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* Barra da Corrida: “Importar do Strava” (secundário) com a largura do
+   “Registrar corrida”; quando não cabem lado a lado, a ação principal fica
+   em cima (wrap-reverse). */
+.strength-heading.running-toolbar {
+  flex-wrap: wrap-reverse;
+}
+.running-toolbar > .filter-button {
+  min-width: var(--action-width);
+}
+/* Janela Importar do Strava: título com “?” livre do botão Fechar. */
+.strava-import > .help-heading {
+  margin-bottom: var(--space-3);
+  padding-right: 44px;
+}
+.strava-import__file {
+  margin-top: var(--space-4);
+}
+.strava-import__preview {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.strava-import__preview h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.strava-import > .record-error,
+.strava-import > .record-feedback,
+.strava-import > [role='status'] {
+  margin-top: var(--space-3);
+}
+/* Mapa cardiorrespiratório: cabeçalho, modos e legenda do mapa muscular
+   (.muscle-v2-*); cores das faixas por `.muscle-tone-*`; somente tokens. */
+/* “Recuperação aeróbica” é mais longo que os modos do Mapa muscular: os
+   botões podem encolher e quebrar a linha em vez de alargar a página. */
+.cardio-map .muscle-v2-modes,
+.cardio-map .muscle-v2-modes button {
+  min-width: 0;
+}
+.cardio-map .muscle-v2-modes button {
+  text-align: center;
+  line-height: 1.2;
+}
+.cardio-map__body {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+.cardio-map__figure {
+  margin: 0;
+  min-width: 0;
+}
+.cardio-map__figure figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: 11px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* Base anatômica como no mapa muscular: a cor da faixa, com volume em cada
+   pulmão, fica embaixo e a ilustração em cinza entra por cima em luz suave
+   (brônquios mais claros, contornos e anéis mais escuros). */
+.cardio-map__art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 300px;
+  margin-inline: auto;
+  aspect-ratio: 620 / 824;
+  filter: drop-shadow(
+    0 12px 22px color-mix(in srgb, var(--muscle-color) 22%, transparent)
+  );
+}
+.cardio-map__tint,
+.cardio-map__base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cardio-map__tint {
+  --cardio-light: color-mix(
+    in srgb,
+    var(--muscle-color) 78%,
+    var(--color-foreground)
+  );
+  --cardio-shade: color-mix(
+    in srgb,
+    var(--muscle-color) 30%,
+    var(--color-background)
+  );
+  background:
+    radial-gradient(
+        ellipse 75% 55% at 58% 58%,
+        var(--cardio-light),
+        var(--muscle-color) 38%,
+        var(--cardio-shade)
+      )
+      left / 50% 100% no-repeat,
+    radial-gradient(
+        ellipse 75% 55% at 42% 58%,
+        var(--cardio-light),
+        var(--muscle-color) 38%,
+        var(--cardio-shade)
+      )
+      right / 50% 100% no-repeat;
+  -webkit-mask: var(--cardio-art) center / 100% 100% no-repeat;
+  mask: var(--cardio-art) center / 100% 100% no-repeat;
+}
+.cardio-map__base {
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: soft-light;
+  filter: grayscale(1) brightness(0.56) contrast(3);
+}
+.cardio-map__value {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.cardio-map__reading > strong {
+  display: block;
+  margin: var(--space-2) 0;
+}
+@media (max-width: 640px) {
+  .cardio-map__body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .cardio-map__figure {
+    width: min(240px, 80%);
+  }
+}
+/* Cartões de recorde (RecordCard) da Corrida e da Musculação, em grade:
+   destaques com brilho vermelho; marcas ainda não alcançadas com borda
+   tracejada e progresso até elas. */
+.record-cards,
+.record-cards__section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.record-cards__section h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 16px;
+  font-weight: 600;
+}
+.record-cards__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 9%, transparent);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-foreground) 4%, var(--color-background)),
+    var(--color-background)
+  );
+}
+.record-card[data-primary='true'] {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      color-mix(in srgb, var(--color-primary) 24%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
+}
+.record-card[data-locked='true'] {
+  border-style: dashed;
+  background: var(--color-background);
+}
+.record-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.record-card__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.record-card__label svg,
+.record-card__chip svg {
+  flex: 0 0 auto;
+  color: var(--color-focus);
+}
+.record-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border-radius: 999px;
+  color: var(--color-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.record-card[data-locked='true'] .record-card__chip {
+  border-color: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  color: var(--color-muted);
+}
+.record-card[data-locked='true'] .record-card__chip svg {
+  color: var(--color-muted);
+}
+.record-card__badge {
+  padding: 2px var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  color: var(--color-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+.record-card__value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.record-card[data-primary='true'] .record-card__value {
+  font-size: 32px;
+}
+.record-card[data-locked='true'] .record-card__value {
+  color: var(--color-muted);
+  font-size: 18px;
+  font-weight: 600;
+}
+.record-card__meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.run-form__pace {
+  color: var(--color-workouts);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Musculação opcional: mantém o formulário diário independente. */
@@ -4965,7 +5273,7 @@ input.custom-date-picker__validation {
 .advanced-training-page {
   gap: 18px;
 }
-.advanced-training-page > .strength-mode {
+.advanced-training-page .strength-mode {
   border-color: #6e292b;
   background: linear-gradient(110deg, #1d1919, #111);
 }
@@ -4976,7 +5284,9 @@ input.custom-date-picker__validation {
 }
 .strength-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Quantidade de abas definida por WorkoutTabs (6 na Musculação, 4 na
+     Corrida). */
+  grid-template-columns: repeat(var(--strength-tab-count, 5), minmax(0, 1fr));
   gap: 8px;
   overflow: visible;
   padding-bottom: 18px;
@@ -5647,8 +5957,13 @@ input.custom-date-picker__validation {
     padding: 14px;
     border-radius: 13px;
   }
+  /* Seis abas ou mais viram duas linhas iguais (3 × 2): cada aba mantém
+     largura para o rótulo. Com menos abas, uma linha só. */
   .strength-tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(
+      var(--strength-tab-narrow-columns, var(--strength-tab-count, 5)),
+      minmax(0, 1fr)
+    );
     gap: 6px;
   }
   .strength-tabs button {

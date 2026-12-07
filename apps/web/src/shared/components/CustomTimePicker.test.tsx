@@ -10,7 +10,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CustomTimePicker } from './CustomTimePicker';
 import {
   durationMinutes,
+  durationSeconds,
   formatDuration,
+  formatDurationSeconds,
+  parseDurationSecondsText,
+  secondsToDuration,
   maskTimeText,
   minutesToDuration,
   parseTimeText,
@@ -312,5 +316,87 @@ describe('CustomTimePicker', () => {
     expect(formatDuration('02:00')).toBe('2 h');
     expect(formatDuration('01:05')).toBe('1 h 5 min');
     expect(formatDuration('')).toBe('');
+  });
+  it('withSeconds: terceira coluna, valor HH:mm:ss e digitação mm:ss', () => {
+    const changes: string[] = [];
+    function Run() {
+      const [value, setValue] = useState('');
+      return (
+        <CustomTimePicker
+          label="Tempo"
+          mode="duration"
+          withSeconds
+          required
+          value={value}
+          onChange={(next) => {
+            changes.push(next);
+            setValue(next);
+          }}
+        />
+      );
+    }
+    render(<Run />);
+    const trigger = screen.getByRole('combobox', { name: 'Tempo' });
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('listbox', { name: 'Segundos' }),
+    ).toBeVisible();
+    expect(dialog).toHaveTextContent('30 min');
+    const typed = within(dialog).getByRole('textbox', {
+      name: 'Digitar duração',
+    });
+    fireEvent.change(typed, { target: { value: '0:00' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Escolha uma duração maior que zero.',
+    );
+    fireEvent.change(typed, { target: { value: '28:30' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(changes.at(-1)).toBe('00:28:30');
+    expect(trigger).toHaveTextContent('28 min 30 s');
+  });
+  it('withSeconds: escolhe hora, minuto e segundo pelo teclado e confirma', () => {
+    const onChange = vi.fn();
+    render(
+      <CustomTimePicker
+        label="Tempo"
+        mode="duration"
+        withSeconds
+        value="00:20:00"
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('combobox', { name: 'Tempo' }));
+    const dialog = screen.getByRole('dialog');
+    const hours = within(dialog).getByRole('listbox', { name: 'Horas' });
+    fireEvent.keyDown(hours, { key: 'Enter' });
+    const minutes = within(dialog).getByRole('listbox', { name: 'Minutos' });
+    fireEvent.keyDown(minutes, { key: 'ArrowDown' });
+    fireEvent.keyDown(minutes, { key: 'ArrowRight' });
+    const secondsList = within(dialog).getByRole('listbox', {
+      name: 'Segundos',
+    });
+    fireEvent.keyDown(secondsList, { key: 'End' });
+    fireEvent.keyDown(secondsList, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith('00:21:59');
+  });
+  it('converte e interpreta durações com segundos', () => {
+    expect(parseDurationSecondsText('28:30')).toBe('00:28:30');
+    expect(parseDurationSecondsText('1:05:12')).toBe('01:05:12');
+    expect(parseDurationSecondsText('2830')).toBe('00:28:30');
+    expect(parseDurationSecondsText('10512')).toBe('01:05:12');
+    expect(parseDurationSecondsText('28:60')).toBeNull();
+    expect(parseDurationSecondsText('abc')).toBeNull();
+    expect(parseDurationSecondsText('30:00:00')).toBeNull();
+    expect(parseDurationSecondsText('30:00:00', 99)).toBe('30:00:00');
+    expect(durationSeconds('00:28:30')).toBe(1710);
+    expect(durationSeconds('00:28')).toBeNull();
+    expect(secondsToDuration(1710)).toBe('00:28:30');
+    expect(secondsToDuration(3912)).toBe('01:05:12');
+    expect(formatDurationSeconds('00:28:30')).toBe('28 min 30 s');
+    expect(formatDurationSeconds('01:05:00')).toBe('1 h 5 min');
+    expect(formatDurationSeconds('00:00:45')).toBe('45 s');
+    expect(formatDurationSeconds('')).toBe('');
   });
 });

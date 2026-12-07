@@ -26,6 +26,10 @@ pilares não dependem dessas integrações.
   registro; excluir remove. Calendário mensal navegável e clicável, frequência nos
   últimos 7 dias e mês selecionado, total e consistência mensal. Consistência =
   dias treinados / dias decorridos do mês. Ausência de registro difere de Não.
+  As modalidades ficam em abas: **Musculação** (Modo Avançado opcional) e
+  **Corrida** (distância, tempo, tipo, esforço e observações; ritmo e velocidade
+  calculados). Registrar uma corrida marca o dia como Sim; o XP continua sendo
+  um por dia treinado, sem somar por corrida.
 - **Descanso:** um registro de 0–24 horas por data, aceitando vírgula decimal.
   Médias incluem apenas dias registrados; a interface informa a quantidade de
   amostras. Consistência = dias com horas >= meta / dias decorridos do mês. Meta
@@ -124,7 +128,7 @@ Todo jogador começa no nível 1/0 XP; a origem fictícia anterior é removida p
 | Área         | XP por dia qualificado | Condição                                             |
 | ------------ | ---------------------: | ---------------------------------------------------- |
 | Finanças     |                     80 | Ao menos uma movimentação, aporte ou retirada válida |
-| Treinos      |                    150 | Dia marcado Sim                                      |
+| Treinos      |                    150 | Dia marcado Sim (inclusive por corrida)              |
 | Descanso     |                    120 | Sono >= meta pessoal atual                           |
 | Conhecimento |                    100 | Ao menos uma leitura ou sessão de estudo             |
 

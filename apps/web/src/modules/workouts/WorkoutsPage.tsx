@@ -15,6 +15,9 @@ import {
 import { displayDate, monthDates } from '../records/dates';
 import { workoutStats } from './calculations';
 import { plural } from '../../shared/lib/plural';
+import { Tabs } from '../../shared/components/Tabs';
+import { RunningSection } from './running/RunningSection';
+import { initialModality, type WorkoutModality } from './running/calculations';
 export function WorkoutsPage({
   records,
   today,
@@ -29,6 +32,16 @@ export function WorkoutsPage({
   const [month, setMonth] = useState(today.slice(0, 7));
   const { run, message } = useCommand(onCommand);
   const advanced = records.advancedWorkouts ?? emptyAdvancedWorkouts();
+  const runs = records.cardioSessions ?? [];
+  const [modality, setModality] = useState<WorkoutModality>(() =>
+    // Uma sessão de musculação focada pelas Ações rápidas abre Musculação.
+    sessionFocus
+      ? 'strength'
+      : initialModality(
+          runs,
+          advanced.sessions.map((item) => item.date),
+        ),
+  );
   const selected = records.workouts.find((item) => item.date === date);
   const stats = workoutStats(records.workouts, today, month);
   const calendar = monthDates(month);
@@ -53,43 +66,65 @@ export function WorkoutsPage({
   );
   return (
     <div
-      className={`pillar-page ${advanced.enabled ? 'advanced-training-page' : ''}`}
+      className={`pillar-page ${advanced.enabled && modality === 'strength' ? 'advanced-training-page' : ''}`}
       data-area="Treinos"
     >
-      <section
-        className="panel strength-mode"
-        aria-label="Modo Avançado de Treinos"
+      <Tabs
+        label="Modalidade de treino"
+        className="workout-modality"
+        active={modality}
+        onChange={setModality}
+        tabs={[
+          { id: 'strength', label: 'Musculação' },
+          { id: 'running', label: `Corrida (${runs.length})` },
+        ]}
       >
-        <label className="strength-switch">
-          <span>
-            <strong>Modo Avançado</strong>
-            <small>Fichas, histórico, evolução e mais</small>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            aria-label="Modo Avançado"
-            checked={advanced.enabled}
-            onChange={(event) =>
-              run({
-                type: 'advancedWorkout',
-                command: { type: 'setEnabled', enabled: event.target.checked },
-              })
-            }
-          />
-          <span aria-hidden="true" className="strength-switch-track" />
-        </label>
-      </section>
+        {modality === 'running' ? (
+          <RunningSection sessions={runs} today={today} run={run} />
+        ) : (
+          <>
+            <section
+              className="panel strength-mode"
+              aria-label="Modo Avançado de Treinos"
+            >
+              <label className="strength-switch">
+                <span>
+                  <strong>Modo Avançado</strong>
+                  <small>Fichas, histórico, evolução e mais</small>
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label="Modo Avançado"
+                  checked={advanced.enabled}
+                  onChange={(event) =>
+                    run({
+                      type: 'advancedWorkout',
+                      command: {
+                        type: 'setEnabled',
+                        enabled: event.target.checked,
+                      },
+                    })
+                  }
+                />
+                <span aria-hidden="true" className="strength-switch-track" />
+              </label>
+            </section>
+            {advanced.enabled && (
+              <AdvancedWorkouts
+                state={advanced}
+                today={today}
+                onCommand={(command) =>
+                  run({ type: 'advancedWorkout', command })
+                }
+                {...(whenSaved ? { whenSaved } : {})}
+                focus={sessionFocus}
+              />
+            )}
+          </>
+        )}
+      </Tabs>
       <RecordFeedback message={message} />
-      {advanced.enabled && (
-        <AdvancedWorkouts
-          state={advanced}
-          today={today}
-          onCommand={(command) => run({ type: 'advancedWorkout', command })}
-          {...(whenSaved ? { whenSaved } : {})}
-          focus={sessionFocus}
-        />
-      )}
 
       {frequencySummary}
       <RecordForm title="Treinou hoje?" onSubmit={() => null}>
