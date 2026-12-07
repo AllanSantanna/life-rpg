@@ -106,18 +106,27 @@ describe('Posições iniciais na interface', () => {
       amountCents: 23954,
       quantity: 0.00061258,
     });
-    const chart = screen.getByRole('region', { name: 'Evolução financeira' });
-    // Na aba Investimentos o gráfico abre no patrimônio; a visão de saldo segue disponível.
+    // Na aba Investimentos o gráfico mostra só os investimentos, sem o saldo.
+    const invested = screen.getByRole('region', {
+      name: 'Patrimônio investido',
+    });
+    expect(
+      within(invested).queryByRole('button', { name: 'Saldo disponível' }),
+    ).not.toBeInTheDocument();
+    expect(invested).toHaveTextContent('R$ 238,90');
+    // Saldo e patrimônio total seguem no gráfico da aba Carteira.
+    financeTab('Carteira');
+    let chart = screen.getByRole('region', { name: 'Evolução financeira' });
     const cashView = within(chart).getByRole('button', {
       name: 'Saldo disponível',
     });
-    fireEvent.click(cashView);
     expect(cashView).toHaveAttribute('aria-pressed', 'true');
     expect(chart).toHaveTextContent('R$ 200,00');
     fireEvent.click(
       within(chart).getByRole('button', { name: 'Patrimônio total' }),
     );
     expect(chart).toHaveTextContent('R$ 438,90');
+    financeTab('Investimentos');
     form = cardAction('Investimento BTC anterior', 'Comprar mais BTC anterior');
     expect(
       within(form).getByLabelText('Tipo de registro do investimento'),
@@ -127,9 +136,8 @@ describe('Posições iniciais na interface', () => {
     fireEvent.click(
       within(form).getByRole('button', { name: 'Registrar operação' }),
     );
-    fireEvent.click(
-      within(chart).getByRole('button', { name: 'Saldo disponível' }),
-    );
+    financeTab('Carteira');
+    chart = screen.getByRole('region', { name: 'Evolução financeira' });
     expect(chart).toHaveTextContent('R$ 150,00');
     expect(stored().movements).toEqual([]);
   });

@@ -819,7 +819,7 @@ try {
       for (const [name, slug] of [
         ['Distribuição', 'financas-grafico-distribuicao'],
         ['Custo × valor', 'financas-grafico-custo'],
-        ['Evolução', null],
+        ['Patrimônio investido', null],
       ]) {
         await page.getByRole('button', { name, exact: true }).click();
         if (slug) {

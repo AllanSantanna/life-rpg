@@ -111,11 +111,10 @@ describe('Finanças pela interface', () => {
     );
     confirmDeletion();
     expect(investmentCard(btc)).toHaveTextContent('0.00200000 BTC');
-    const graph = screen.getByRole('region', { name: 'Evolução financeira' });
-    click(graph, 'Patrimônio total');
+    const graph = screen.getByRole('region', { name: 'Patrimônio investido' });
     click(graph, 'Anual');
     expect(within(graph).getByRole('img')).toHaveAccessibleName(
-      /Patrimônio financeiro em reais/,
+      /Patrimônio investido em reais/,
     );
   });
   it('continua atualizando a cada hora fora de Finanças sem gerar XP', async () => {

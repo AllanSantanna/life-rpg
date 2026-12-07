@@ -1,6 +1,6 @@
 import type { LifeRecords } from '../records/types';
 import { daysBetween } from '../records/dates';
-import { financialHistory, financialSummary } from './ledger';
+import { financialHistory, financialSummary, localQuoteDate } from './ledger';
 
 export const chartPeriods = [
   { days: 7, label: 'Semanal' },
@@ -8,16 +8,48 @@ export const chartPeriods = [
   { days: 365, label: 'Anual' },
 ] as const;
 export type ChartPeriod = (typeof chartPeriods)[number]['days'];
-export type ChartView = 'cash' | 'wealth';
+export type ChartView = 'cash' | 'wealth' | 'invested';
+/**
+ * Datas em que o valor dos investimentos pode mudar: operações, avaliações e
+ * cotações, a partir da primeira operação. Receitas, despesas e contas não
+ * criam pontos na visão de patrimônio investido.
+ */
+function investedDates(records: LifeRecords) {
+  const first = records.investmentEntries
+    .map((item) => item.date)
+    .sort()
+    .at(0);
+  const ledger = records.finance;
+  const dates = new Set([
+    ...records.investmentEntries.map((item) => item.date),
+    ...(ledger?.valuations ?? []).map((item) => item.date),
+    ...[
+      ...(ledger?.quotes ?? []),
+      ...(ledger?.usdQuotes ?? []),
+      ...(ledger?.marketQuotes ?? []),
+    ].map((item) => localQuoteDate(item.observedAt)),
+  ]);
+  return (date: string) =>
+    first !== undefined && date >= first && dates.has(date);
+}
+type Summary = ReturnType<typeof financialSummary>;
+function viewValue(summary: Summary, view: ChartView) {
+  if (view === 'cash') return summary.cash;
+  if (view === 'wealth') return summary.wealth;
+  return summary.unpriced ? null : summary.investments;
+}
 export function wealthChartModel(
   records: LifeRecords,
   today: string,
   days: ChartPeriod,
   view: ChartView = 'wealth',
 ) {
+  const relevant = view === 'invested' ? investedDates(records) : () => true;
   const points = financialHistory(records, today).flatMap((point) => {
-    const value = view === 'cash' ? point.cash : point.wealth;
-    return value !== null && daysBetween(today, point.date) < days
+    const value = viewValue(point, view);
+    return value !== null &&
+      relevant(point.date) &&
+      daysBetween(today, point.date) < days
       ? [{ ...point, value }]
       : [];
   });
@@ -34,7 +66,7 @@ export function wealthChartModel(
   return {
     points,
     current,
-    currentValue: view === 'cash' ? current.cash : current.wealth,
+    currentValue: viewValue(current, view),
     change,
     percent,
     trend:
