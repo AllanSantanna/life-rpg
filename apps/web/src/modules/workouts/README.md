@@ -1,9 +1,109 @@
-# Treinos simples e musculação opcional
+# Treinos: registro diário, Musculação e Corrida
 
 A página mantém o registro diário **Treinou hoje? Sim/Não**, o calendário e as
 estatísticas de frequência. A chave **Modo Avançado — Acompanhamento detalhado de
 musculação** começa desativada e salva a preferência automaticamente. Desativá-la
 oculta as ferramentas e conserva todos os dados.
+
+## Modalidades
+
+As modalidades ficam em abas oficiais (`Tabs`, bloco `workout-modality`):
+**Musculação** (a chave do Modo Avançado e as ferramentas abaixo) e
+**Corrida** ([running/](running/)). O registro diário e o calendário ficam
+abaixo das abas e valem para todas. A aba inicial é a modalidade registrada
+mais recentemente (`initialModality`); sem corridas, abre em Musculação.
+
+**Corrida:** mesmo espaço visual da Musculação avançada (`.strength-workspace`):
+“Registrar corrida” no topo, numa janela (`FormDialog`), ao lado de
+“Importar do Strava” (secundário, ver [Importar do Strava](#importar-do-strava)),
+e quatro abas com
+ícone ([WorkoutTabs](WorkoutTabs.tsx), compartilhado com a Musculação),
+abrindo em Evolução:
+
+- **Evolução:** resumo dos últimos 7 dias (distância, número de corridas, tempo
+  e ritmo médio ponderado pela distância), período de Meu Progresso
+  (`PeriodControl`, padrão 1M), totais
+  do período, **Distância por semana** (semanas iniciadas na segunda-feira, com
+  zero nas semanas sem corrida; em 7D, por dia), no visual de barras do volume,
+  e **Ritmo por corrida** (`ProgressChart` com eixo ajustado aos valores e
+  ritmo menor no alto). Distância e ritmo ficam em gráficos separados, sem
+  dois eixos.
+- **Recordes:** todo o histórico, em cartões ([RecordCard](RecordCard.tsx),
+  compartilhado com Meu Progresso). **Destaques:** corrida mais
+  longa, melhor ritmo (a partir de 1 km) e total acumulado. **Marcas por
+  distância:** melhor ritmo em 5 km, 10 km, meia e maratona ou mais; a marca
+  ainda não alcançada aparece bloqueada, com `ProgressBar` da maior corrida
+  até a distância. **Outras marcas:** mais tempo correndo e maior semana. O
+  selo “Recente” marca recordes dos últimos 14 dias. Sem parciais, o recorde
+  de 5 km é o melhor ritmo entre corridas de 5 km ou mais; em empate, vale a
+  mais antiga.
+- **Mapa (cardiorrespiratório):** ver [Mapa cardiorrespiratório](#mapa-cardiorrespiratório).
+- **Histórico:** só aparece quando a aba é escolhida; Editar e Excluir
+  (`ActionMenu` e `ConfirmAction`), 10 por vez. O formulário pede distância (texto decimal, até
+  três casas) e tempo (`CustomTimePicker` com `withSeconds`, digitação `mm:ss`);
+  esforço percebido (1 a 10, `NumberStepper`) e observações são opcionais. O
+  tipo da corrida (leve, longão, prova…) saiu do formulário e do histórico;
+  registros antigos mantêm o `kind` gravado, inclusive ao serem corrigidos.
+  Ritmo e velocidade aparecem enquanto a pessoa preenche e nunca são gravados.
+  Gravar uma corrida marca o dia como treinado no mesmo comando; excluir não
+  desmarca. Velocidades acima de 50 km/h são recusadas como provável erro de
+  digitação. A corrida também está nas Ações rápidas, no passo Treino. Dados em
+  `records.cardioSessions` (armazenamento v12, ver
+  [persistência](../../shared/storage/README.md)).
+
+## Importar do Strava
+
+Botão secundário (`.filter-button`, com a largura do `ActionButton`) ao lado de
+“Registrar corrida”; no celular, a ação principal fica em cima. Abre uma janela
+([StravaImport](running/StravaImport.tsx)) com o passo a passo para exportar o
+arquivo da conta no “?” (`ContextHelp`, montado dentro da janela) e a escolha do
+`activities.csv`. Sem API do Strava: o arquivo é lido só no navegador
+([stravaCsv](running/stravaCsv.ts), cabeçalho em português ou inglês, até 20 MB).
+
+- **Seleção:** só o tipo “Corrida” com elevação registrada (sinal de GPS). Sem
+  elevação é esteira; trilha, corrida virtual, treino, caminhada e pedalada
+  ficam de fora.
+- **Valores:** distância em metros (a segunda coluna “Distância”, arredondada) e
+  tempo em movimento (o decorrido só quando falta). A data é a escrita no
+  arquivo, sem horário nem conversão de fuso.
+- **Prévia:** corridas novas, distância total, período e o que ficou de fora
+  (esteira, outras atividades por tipo, já importadas, sem dados válidos).
+  Nada é gravado antes da confirmação.
+- **Gravação:** `importCardioSessions` grava o lote e marca os dias como
+  treinados num único comando. Cada corrida guarda o `stravaId` (armazenamento
+  v12), que impede importar a mesma atividade de novo; corrigir a corrida
+  preserva o vínculo. Rotas, localização, frequência cardíaca e os demais campos
+  do arquivo não são guardados.
+
+## Mapa cardiorrespiratório
+
+Leitura somente de consulta, com o cabeçalho, as abas de modo, a legenda e as
+faixas de cor da Recuperação do mapa muscular (≥ 90%, 70–89%, 50–69%, < 50%,
+indeterminado). Não grava nada e não altera XP, Radar, níveis ou classes. Não
+mede capacidade nem volume pulmonar, que só a espirometria avalia; o texto da
+tela diz isso. Cálculos em [running/cardio.ts](running/cardio.ts).
+
+- **Condicionamento:** VDOT (VO2máx estimado pelo desempenho, ml/kg/min) pelas
+  equações de Daniels e Gilbert (1979): custo de oxigênio
+  `−4,6 + 0,182258·v + 0,000104·v²` (v em m/min) dividido pela fração
+  sustentável `0,8 + 0,1894393·e^(−0,012778·t) + 0,2989558·e^(−0,1932605·t)`
+  (t em minutos). Exemplo verificado em teste: 5 km em 25:00 dá 38,3. Entram
+  **todas as corridas** de 1,5 km e 3,5 min a 300 min (faixa em que as equações
+  foram ajustadas), inclusive as importadas do Strava. Uma corrida leve dá um
+  VDOT menor que uma prova, por isso vale o melhor de cada período. O
+  percentual é o melhor VDOT dos últimos 90 dias em relação ao melhor de todo o
+  histórico (100%). Sem corrida recente, mostra só o melhor histórico.
+  **Pendência:** os coeficientes foram conferidos pelo exemplo de 5 km, não
+  contra a tabela oficial completa de Daniels.
+- **Recuperação aeróbica:** carga de cada corrida dos últimos 14 dias pelo
+  método session-RPE de Foster (esforço percebido × minutos; sem esforço
+  informado, vale 5 e a tela avisa), com meia-vida de 48 horas contada do fim
+  do dia da corrida (estimativa conservadora, como no mapa muscular sem
+  horário). Índice `100 × e^(−carga residual ÷ 300)`, limitado a 99%. Escala,
+  meia-vida e esforço padrão são escolhas do aplicativo, não medida fisiológica
+  validada.
+- **Ilustração:** “Human Lungs”, NIAID NIH BioArt Source, domínio público
+  ([procedência e adaptações](running/art/PROVENANCE.md)), com crédito visível.
 
 ## Organização
 
@@ -11,8 +111,10 @@ oculta as ferramentas e conserva todos os dados.
 comandos puros, cálculos e componentes. A importação usa Fuse.js no navegador;
 não há banco, autenticação, recomendações automáticas de carga ou cronômetro.
 
-As cinco abas usam navegação por teclado, seletores/calendários existentes e
-formulários responsivos. O registro diário permanece disponível fora das abas.
+As seis abas usam navegação por teclado, seletores/calendários existentes e
+formulários responsivos; até 600 px ficam em duas linhas de três
+(`--strength-tab-narrow-columns` em [WorkoutTabs](WorkoutTabs.tsx)) e, acima,
+numa linha só. O registro diário permanece disponível fora das abas.
 
 - **Minhas fichas:** nome, descrição, exercícios ordenáveis, séries e repetições
   planejadas, observações; criação, edição, duplicação e exclusão confirmada.
@@ -26,9 +128,12 @@ formulários responsivos. O registro diário permanece disponível fora das abas
 - **Histórico:** consulta, correção e exclusão confirmada de sessões. Cada sessão
   contém uma cópia do nome da ficha, exercícios, grupos musculares e planejamento.
   Editar/excluir fichas ou editar o catálogo não reescreve as sessões existentes.
-- **Meu Progresso:** Evolução, Recordes e Volume de treino numa única aba
-  ([detalhes](#meu-progresso)). Substitui as abas Evolução de cargas, Recordes
-  pessoais e Volume de treinamento, com os mesmos cálculos.
+- **Meu Progresso:** Evolução e Volume de treino do período escolhido
+  ([detalhes](#meu-progresso)), com os mesmos cálculos das antigas abas
+  Evolução de cargas e Volume de treinamento.
+- **Recordes:** marcas de todo o histórico, em cartões, numa aba própria
+  ([StrengthRecords](advanced/StrengthRecords.tsx), [detalhes](#recordes)).
+  Ficam fora de Meu Progresso porque não dependem do período.
 - **Mapa muscular:** anatomia frontal/traseira segmentada incorporada do MuscleMap
   (MIT), com seleção por região, Esforço relativo e Recuperação estimada.
   [Métodos, evidências, mapeamento, créditos e limites](advanced/muscle-map/README.md).
@@ -51,7 +156,7 @@ marcadas: uma série removida deixa de existir. Exercícios sem carga adicional
 são registrados com 0 kg; o peso corporal não é estimado.
 
 **Período:** o controle existente (7D, 1M, 3M, 6M, 1A; padrão 1M) vale para
-Evolução e Volume e aparece por extenso. Recordes usam todo o histórico.
+Evolução e Volume e aparece por extenso. A aba Recordes usa todo o histórico.
 
 **Evolução:** seletor com os exercícios já treinados (o mais recente primeiro).
 **Antes × Agora** usa a série mais pesada (no empate, a de mais repetições) da
@@ -73,15 +178,6 @@ principal (`ProgressChart`) mostra a maior carga de cada sessão, com datas,
 unidade e só pontos reais. “Outros indicadores” (recolhido) preserva repetições
 com a mesma carga, volume válido e RIR médio.
 
-**Recordes:** seção recolhível (`Disclosure`, fechada por padrão, com a
-contagem de exercícios e Mostrar/Ocultar), para a lista não ocupar a tela.
-Uma linha compacta por exercício, em ordem alfabética, com a **maior carga**
-registrada (série real; empate mantém a data mais antiga, como em
-`personalRecords`), repetições, data e treino de origem. Exercícios só com
-0 kg mostram “Sem carga” e o máximo de repetições. “Outras marcas” mantém maior
-volume em uma série, melhor sessão e mais repetições por carga. Não há 1RM nem
-outra estimativa, e recordes não dão XP; correções e exclusões recalculam tudo.
-
 **Volume de treino:** **séries válidas** em destaque e **carga movimentada**
 como complemento. A carga movimentada é a soma de carga × repetições das
 séries válidas (`volumeForDays`, o mesmo volume válido de antes, sem
@@ -89,6 +185,23 @@ aquecimento), exibida em kg; 0 kg conta como série, mas não soma carga.
 “Detalhes do volume” preserva a opção de incluir aquecimento, o gráfico por
 dia e o volume por sessão e exercício (kg·rep). Os totais fixos de 7 e 30 dias
 foram substituídos pelo período selecionado (Semanal = 7 dias, Mensal = 30).
+
+## Recordes
+
+Aba de [StrengthRecords](advanced/StrengthRecords.tsx), em cartões
+([RecordCard](RecordCard.tsx), o mesmo visual dos Recordes da Corrida), com as
+mesmas séries válidas de Meu Progresso. **Destaques:** maior carga entre todos os
+exercícios (exercícios só com 0 kg não contam), melhor sessão (maior carga
+movimentada, o mesmo volume válido do Volume de treino) e recordes recentes
+(quantos exercícios têm a marca nos últimos 14 dias); cálculo em
+`recordHighlights`. **Por exercício:** um cartão por exercício, em ordem
+alfabética, com a **maior carga** registrada (série real; empate mantém a
+data mais antiga, como em `personalRecords`), repetições, data e treino de
+origem. Exercícios só com 0 kg mostram “Sem carga” e o máximo de repetições.
+“Outras marcas”, recolhido em cada cartão, mantém maior volume em uma série,
+melhor sessão e mais repetições por carga. O selo “Recente” marca recordes
+dos últimos 14 dias. Não há 1RM nem outra estimativa, e recordes não dão XP;
+correções e exclusões recalculam tudo.
 
 ## Importação Rápida de Treinos
 

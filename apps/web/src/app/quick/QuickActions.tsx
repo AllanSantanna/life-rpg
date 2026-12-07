@@ -12,6 +12,7 @@ import type { StateStorage } from '../../shared/storage/localStateStorage';
 import { MovementForm } from '../../modules/finances/MovementsPanel';
 import { bookProgress } from '../../modules/knowledge/calculations';
 import { BookForm, ReadingForm } from '../../modules/knowledge/KnowledgeForms';
+import { RunForm } from '../../modules/workouts/running/RunForm';
 import { displayDate } from '../../modules/records/dates';
 import type {
   LifeRecords,
@@ -43,13 +44,15 @@ type QuickForm =
   | { type: 'sleep' }
   | { type: 'reading'; bookId?: string }
   | { type: 'book' }
-  | { type: 'movement'; kind: 'income' | 'expense' };
+  | { type: 'movement'; kind: 'income' | 'expense' }
+  | { type: 'run' };
 
 const formTitles: Record<QuickForm['type'], string> = {
   sleep: 'Registrar sono',
   reading: 'Registrar leitura',
   book: 'Cadastrar livro',
   movement: 'Nova movimentação',
+  run: 'Registrar corrida',
 };
 
 /** Mensagem de sucesso conforme o comando efetivamente aplicado. */
@@ -57,6 +60,8 @@ function successMessage(command: RecordCommand) {
   switch (command.type) {
     case 'saveSleep':
       return 'Sono registrado.';
+    case 'saveCardioSession':
+      return 'Corrida registrada.';
     case 'saveReading':
       return 'Leitura registrada.';
     case 'saveBook':
@@ -487,6 +492,23 @@ export function QuickActions({
                   </button>
                 </li>,
               ]}
+        <li>
+          <button
+            type="button"
+            data-quick-item
+            data-area="Treinos"
+            className="quick-actions__item"
+            onClick={() => openForm({ type: 'run' })}
+          >
+            <span className="quick-actions__glyph" aria-hidden="true">
+              <Icon name="footprints" size={18} />
+            </span>
+            <span className="quick-actions__text">
+              <strong>Registrar corrida</strong>
+              <small>Distância e tempo</small>
+            </span>
+          </button>
+        </li>
       </ul>
     );
 
@@ -596,6 +618,14 @@ export function QuickActions({
             </p>
           )}
           <div inert={saving} className="quick-dialog__body">
+            {form.type === 'run' && (
+              <RunForm
+                today={today}
+                run={run}
+                onSaved={() => void confirmSaved()}
+                onCancel={closeForm}
+              />
+            )}
             {form.type === 'sleep' && (
               <SleepForm
                 records={records}

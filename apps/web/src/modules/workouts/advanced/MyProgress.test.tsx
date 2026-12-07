@@ -37,11 +37,11 @@ const progression = () => [
 ];
 
 describe('Meu Progresso', () => {
-  it('organiza Evolução, Recordes e Volume com período visível', () => {
+  it('organiza Evolução e Volume com período visível', () => {
     show(progression());
     expect(
       screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
-    ).toEqual(['Evolução', 'Recordes (2)?Mostrar', 'Volume de treino']);
+    ).toEqual(['Evolução', 'Volume de treino']);
     expect(
       screen.getByText('Evolução e volume: últimos 30 dias, incluindo hoje.'),
     ).toBeInTheDocument();
@@ -132,49 +132,6 @@ describe('Meu Progresso', () => {
     ).toBeNull();
   });
 
-  it('Recordes começam recolhidos e podem ser mostrados ou ocultados', () => {
-    show(progression());
-    const toggle = screen.getByRole('button', { name: 'Recordes' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    const heading = toggle.closest('h3')!;
-    expect(toggle).toHaveTextContent('Recordes (2)');
-    expect(heading).toHaveTextContent('Mostrar');
-    expect(screen.queryByText('Supino reto', { selector: 'h4' })).toBeNull();
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(heading).toHaveTextContent('Ocultar');
-    expect(screen.getByText('Supino reto', { selector: 'h4' })).toBeVisible();
-    fireEvent.click(toggle);
-    expect(screen.queryByText('Supino reto', { selector: 'h4' })).toBeNull();
-    // A ajuda fica fora do botão de recolher.
-    expect(
-      screen.getByRole('button', { name: 'Ajuda sobre recordes' }),
-    ).toBeInTheDocument();
-  });
-
-  it('Recordes: maior carga, repetições, data e treino; detalhes secundários', () => {
-    show(progression());
-    fireEvent.click(screen.getByRole('button', { name: 'Recordes' }));
-    const records = region('Recordes');
-    expect(
-      records.getByText('Todo o histórico · maior carga registrada.'),
-    ).toBeInTheDocument();
-    const items = records
-      .getAllByRole('listitem')
-      .filter((li) => li.classList.contains('progress-record'));
-    expect(items.map((li) => li.querySelector('h4')!.textContent)).toEqual([
-      'Agachamento livre',
-      'Supino reto',
-    ]);
-    expect(items[1]).toHaveTextContent('Maior carga60 kg');
-    expect(items[1]).toHaveTextContent('10 repetições12/11/2026Treino A');
-    fireEvent.click(within(items[1]!).getByText('Outras marcas'));
-    expect(items[1]).toHaveTextContent('Maior volume em uma série600 kg·rep');
-    expect(items[1]).toHaveTextContent('Mais repetições por carga');
-    // Nenhuma estimativa apresentada como recorde.
-    expect(screen.queryByText(/1RM|estimad/i)).toBeNull();
-  });
-
   it('Volume: séries válidas em destaque e carga movimentada', () => {
     show(progression());
     const volume = region('Volume de treino');
@@ -204,10 +161,6 @@ describe('Meu Progresso', () => {
         'Conclua um treino com séries válidas para acompanhar sua evolução.',
       ),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Recordes' }));
-    expect(
-      region('Recordes').getByText(/Seus recordes aparecerão/),
-    ).toBeInTheDocument();
     expect(
       region('Volume de treino').getByText(
         'Nenhuma sessão concluída no período.',
@@ -219,7 +172,6 @@ describe('Meu Progresso', () => {
     show(progression());
     for (const name of [
       'Ajuda sobre evolução',
-      'Ajuda sobre recordes',
       'Ajuda sobre volume de treino',
       'Ajuda sobre séries válidas',
       'Ajuda sobre carga movimentada',

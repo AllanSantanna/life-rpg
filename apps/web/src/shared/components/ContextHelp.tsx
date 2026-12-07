@@ -1,4 +1,10 @@
-import { useEffect, useId, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useAnchoredPopover } from './useAnchoredPopover';
@@ -26,6 +32,11 @@ export function ContextHelp({
   children: ReactNode;
 }) {
   const id = useId();
+  /**
+   * Dentro de uma janela modal (top layer), a ajuda é montada no próprio
+   * diálogo; no `document.body` ficaria atrás dele, como no `CustomSelect`.
+   */
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const { anchor, panel, open, mounted, position, show, close } =
     useAnchoredPopover({
       minimumWidth: 260,
@@ -55,7 +66,14 @@ export function ContextHelp({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={mounted ? `${id}-help` : undefined}
-        onClick={() => (open ? close(true) : show())}
+        onClick={() => {
+          if (open) return close(true);
+          setPortalTarget(
+            anchor.current?.closest<HTMLElement>('dialog[open]') ??
+              document.body,
+          );
+          show();
+        }}
         onKeyDown={(event) => {
           if (open && event.key === 'Escape') onKeyDown(event);
         }}
@@ -90,7 +108,7 @@ export function ContextHelp({
             </div>
             <div className="context-help__body">{children}</div>
           </div>,
-          document.body,
+          portalTarget ?? document.body,
         )}
     </>
   );

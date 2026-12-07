@@ -89,11 +89,20 @@ avaliação após essas alterações. Na retirada de ativos manuais, o custo
 da parcela é calculado automaticamente (ver “Resgates simplificados e
 distribuição em pizza”); em BTC, o custo resgatado também é automático.
 
-O gráfico mostra **Saldo disponível** por padrão na aba Carteira (e Patrimônio
-total na aba Investimentos), com Mensal selecionado. Os botões Saldo
-disponível/Patrimônio total alternam o indicador
+Na aba Carteira, o gráfico mostra **Saldo disponível** por padrão, com Mensal
+selecionado. Os botões Saldo disponível/Patrimônio total alternam o indicador
 no mesmo gráfico. Patrimônio total inclui os investimentos; dinheiro disponível
-usa somente saldos de contas e movimentações reais. Os botões Semanal/Mensal/Anual usam janelas móveis de
+usa somente saldos de contas e movimentações reais.
+
+Na aba Investimentos, o mesmo `FinancialChart` usa a visão fixa
+`defaultView="invested"` (**Patrimônio investido**), sem os botões de
+alternância: mostra somente o valor dos investimentos (`investments` de
+`financialSummary`, o mesmo de “Valor dos investimentos”), sem o saldo da
+Carteira. Os pontos são as datas de operações, avaliações e cotações a partir da
+primeira operação; receitas e despesas não criam pontos. Com cotação pendente o
+ponto não é desenhado, como na visão de patrimônio.
+
+Nas duas abas, os botões Semanal/Mensal/Anual usam janelas móveis de
 7/30/365 dias, incluindo hoje. `chartModel.ts` reaproveita `financialHistory` e
 `financialSummary` sem alterar os cálculos ou o armazenamento.
 
@@ -604,8 +613,9 @@ comando ou formato de armazenamento mudou com a reorganização.
    investimento e da operação. Cada cartão mantém suas ações contextuais.
 3. Gráficos sempre visíveis: custo por categoria e **Gráficos de investimentos**
    (`InvestmentCharts`), com seletor de tipo (`aria-pressed`):
-   - **Evolução**: `FinancialChart` iniciando em Patrimônio total (a visão de
-     saldo segue disponível no mesmo gráfico);
+   - **Patrimônio investido**: `FinancialChart` na visão fixa `invested`, só
+     com o valor dos investimentos (o saldo e o patrimônio total ficam no
+     gráfico da aba Carteira);
    - **Distribuição**: pizza preenchida com a participação de cada categoria
      no valor atual (ver “Resgates simplificados e distribuição em pizza”);
    - **Custo × valor**: barras de custo e valor por categoria, com a diferença
@@ -883,11 +893,11 @@ testes existentes passaram a declarar dinheiro externo (`externalMoney`).
 As explicações conceituais saíram da página e ficam em botões “?”
 (`ContextHelp`), com os textos centralizados em `FinanceHelp.tsx`:
 
-| Aba           | Seções com ajuda                                                                                                                                                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Carteira      | Saldo disponível, Receitas do mês, Despesas do mês, Resultado mensal, Evolução financeira, Próximas movimentações, Orçamento mensal, Histórico de movimentações e Configurações financeiras                                                                                    |
-| Investimentos | Valor dos investimentos, Patrimônio financeiro total, Custo de aquisição atual, Total aportado conhecido, Resgates e retiradas, Gráficos de investimentos, Evolução financeira, Meus investimentos, Histórico de investimentos, Avaliações manuais e Configurações financeiras |
-| Formulários   | Repetir periodicamente, Recorrência, Utilizar saldo da Carteira, Enviar valor para a Carteira, Aportes e retiradas e Cadastro de investimento                                                                                                                                  |
+| Aba           | Seções com ajuda                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Carteira      | Saldo disponível, Receitas do mês, Despesas do mês, Resultado mensal, Evolução financeira, Próximas movimentações, Orçamento mensal, Histórico de movimentações e Configurações financeiras                                                                                     |
+| Investimentos | Valor dos investimentos, Patrimônio financeiro total, Custo de aquisição atual, Total aportado conhecido, Resgates e retiradas, Gráficos de investimentos, Patrimônio investido, Meus investimentos, Histórico de investimentos, Avaliações manuais e Configurações financeiras |
+| Formulários   | Repetir periodicamente, Recorrência, Utilizar saldo da Carteira, Enviar valor para a Carteira, Aportes e retiradas e Cadastro de investimento                                                                                                                                   |
 
 Continuam visíveis: valores, datas, vencimentos e a contagem de pendências
 vencidas, avisos (investimentos sem avaliação, estimativa parcial, saldo

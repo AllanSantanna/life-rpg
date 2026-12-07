@@ -9,7 +9,8 @@ import { auditStatistics } from './audit-statistics.mjs';
 import { auditMuscleMap } from './audit-muscle-map.mjs';
 import { auditTimePicker } from './audit-time-picker.mjs';
 import { auditSettings } from './audit-settings.mjs';
-import { auditProgress } from './audit-progress.mjs';
+import { auditProgress, auditStrengthRecords } from './audit-progress.mjs';
+import { auditRunning } from './audit-running.mjs';
 
 // Opcional: Playwright pertence ao ambiente de auditoria, não ao bundle do app.
 let chromium;
@@ -213,6 +214,30 @@ async function seed(page, populated) {
           testSet('s2', 65, 8),
         ]),
         testSession('old-b', '2026-11-16', [testSet('s3', 70, 8)]),
+      ];
+      // Corridas até a data da última sessão de musculação: no empate, Treinos
+      // continua abrindo em Musculação. Inclui provas (VDOT), meia maratona
+      // (maratona bloqueada), recordes recentes e uma corrida sem esforço.
+      const run = (id, date, meters, seconds, extra = {}) => ({
+        id,
+        date,
+        modality: 'running',
+        distanceMeters: meters,
+        durationSeconds: seconds,
+        ...extra,
+      });
+      state.records.cardioSessions = [
+        run('run-a', '2026-10-20', 5000, 1560, { kind: 'race', effort: 9 }),
+        run('run-b', '2026-10-28', 8000, 2880, { kind: 'easy', effort: 4 }),
+        run('run-c', '2026-11-03', 10000, 3300, { kind: 'tempo', effort: 7 }),
+        run('run-d', '2026-11-09', 21100, 7380, {
+          kind: 'long',
+          effort: 8,
+          notes:
+            'Longão de auditoria com observação extensa para conferir a quebra de texto no histórico da corrida',
+        }),
+        run('run-e', '2026-11-14', 5000, 1500, { kind: 'race', effort: 9 }),
+        run('run-f', '2026-11-16', 6000, 2160),
       ];
       const definition = {
         ...blankGoal(today),
@@ -750,12 +775,15 @@ try {
       for (const [name, label] of Object.entries({
         historico: 'Histórico',
         progresso: 'Meu Progresso',
+        recordes: 'Recordes',
         muscular: 'Mapa muscular',
       })) {
         await page.getByRole('tab', { name: label, exact: true }).click();
         await capture(page, `treinos-${name}`, width);
         if (name === 'progresso')
           await auditProgress({ page, width, capture, check });
+        if (name === 'recordes')
+          await auditStrengthRecords({ page, width, check });
         if (name === 'muscular')
           await auditMuscleMap({ page, width, capture, check });
       }
@@ -765,6 +793,7 @@ try {
         .click();
       await capture(page, 'sessao', width);
       await auditTimePicker({ page, width, capture, check });
+      await auditRunning({ page, base, width, capture, check });
       await page.goto(base + '/quests');
       await page
         .getByRole('button', { name: 'Criar minha quest', exact: true })
@@ -819,7 +848,7 @@ try {
       for (const [name, slug] of [
         ['Distribuição', 'financas-grafico-distribuicao'],
         ['Custo × valor', 'financas-grafico-custo'],
-        ['Evolução', null],
+        ['Patrimônio investido', null],
       ]) {
         await page.getByRole('button', { name, exact: true }).click();
         if (slug) {

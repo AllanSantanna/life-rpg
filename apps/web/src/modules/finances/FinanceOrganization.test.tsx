@@ -229,10 +229,19 @@ describe('Organização da página Finanças', () => {
       within(assets).getByText('Patrimônio financeiro total').nextElementSibling
         ?.textContent,
     ).toBe(money(expected.cash! + expected.investments));
-    const wealth = screen.getByRole('region', { name: 'Evolução financeira' });
+    // Na aba Investimentos o gráfico mostra só os investimentos, sem o saldo.
+    const invested = screen.getByRole('region', {
+      name: 'Patrimônio investido',
+    });
     expect(
-      within(wealth).getByRole('button', { name: 'Patrimônio total' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+      within(invested).queryByRole('group', {
+        name: 'Visualização financeira',
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(invested).getByText('Patrimônio investido atual')
+        .nextElementSibling?.textContent,
+    ).toBe(money(expected.investments));
     expect(
       screen.getByRole('region', { name: 'Investimentos por categoria' }),
     ).toBeInTheDocument();

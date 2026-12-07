@@ -259,12 +259,11 @@ describe('Finanças em duas abas', () => {
     const types = within(
       screen.getByRole('group', { name: 'Tipo de gráfico de investimentos' }),
     );
-    expect(types.getByRole('button', { name: 'Evolução' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
     expect(
-      screen.getByRole('region', { name: 'Evolução financeira' }),
+      types.getByRole('button', { name: 'Patrimônio investido' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('region', { name: 'Patrimônio investido' }),
     ).toBeInTheDocument();
     fireEvent.click(types.getByRole('button', { name: 'Distribuição' }));
     expect(types.getByRole('button', { name: 'Distribuição' })).toHaveAttribute(
@@ -272,7 +271,7 @@ describe('Finanças em duas abas', () => {
       'true',
     );
     expect(
-      screen.queryByRole('region', { name: 'Evolução financeira' }),
+      screen.queryByRole('region', { name: 'Patrimônio investido' }),
     ).not.toBeInTheDocument();
     const charts = screen.getByRole('region', {
       name: 'Gráficos de investimentos',

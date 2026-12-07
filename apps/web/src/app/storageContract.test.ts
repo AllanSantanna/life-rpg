@@ -23,7 +23,7 @@ describe('contrato do armazenamento versionado', () => {
       muscles: Object.keys(muscleLabels),
       investmentCategories,
     }).toEqual({
-      version: 10,
+      version: 12,
       state: [
         'activityHistory',
         'character',

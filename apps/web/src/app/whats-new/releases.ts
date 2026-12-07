@@ -260,6 +260,61 @@ export const releases: readonly Release[] = [
       },
     ],
   },
+  {
+    // Publicação após d9672f1 (1.2.1): Corrida em Treinos (registro, atalho,
+    // evolução, recordes, histórico e mapa cardiorrespiratório), importação
+    // de corridas do Strava, recordes de força em aba própria e gráfico de
+    // patrimônio investido na aba Investimentos.
+    id: '2026-12-07',
+    version: '1.3.0',
+    groups: [
+      {
+        title: 'Treinos',
+        items: [
+          {
+            id: 'workouts-running',
+            title: 'Corrida em Treinos',
+            description:
+              'Registre corridas com distância, tempo e esforço, também pelo atalho de Treino, e acompanhe ritmo, recordes e histórico.',
+            icon: 'footprints',
+          },
+          {
+            id: 'workouts-cardio-map',
+            title: 'Mapa cardiorrespiratório',
+            description:
+              'Veja estimativas do seu condicionamento a partir das corridas registradas, em um mapa próprio da Corrida.',
+            icon: 'heart',
+          },
+          {
+            id: 'workouts-strava-import',
+            title: 'Importar do Strava',
+            description:
+              'Traga suas corridas de rua pelo arquivo activities.csv do Strava, com prévia antes de confirmar e sem repetir corridas.',
+            icon: 'upload',
+          },
+          {
+            id: 'workouts-strength-records',
+            title: 'Recordes de força',
+            description:
+              'Os recordes de musculação ganharam uma aba própria, em cards mais fáceis de ler.',
+            icon: 'trophy',
+          },
+        ],
+      },
+      {
+        title: 'Finanças',
+        items: [
+          {
+            id: 'finances-invested-wealth',
+            title: 'Patrimônio investido',
+            description:
+              'O gráfico da aba Investimentos agora mostra só o valor dos seus investimentos, sem somar o saldo disponível.',
+            icon: 'chart',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** Entrada mais recente do catálogo (a última), ou `undefined` se vazio. */
